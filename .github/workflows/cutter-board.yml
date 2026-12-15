@@ -1,0 +1,116 @@
+name: Cutter board
+
+# Доска системы распила: карта, рейтинг и отчёт о границе займов, затем план записей на доску (dry-run)
+# или сами записи (apply). Запуск только вручную. Первый apply делает владелец после просмотра плана dry-run.
+# Процедура: monolith-cutter/docs/procedures/sync-board.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dry-run prints the plan and writes nothing; apply writes to the board'
+        type: choice
+        options:
+          - dry-run
+          - apply
+        default: dry-run
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cutter-board
+  cancel-in-progress: false
+
+jobs:
+  board:
+    name: Board ${{ inputs.mode }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: read # checkout of the monolith and the system
+      issues: write # board sync creates and updates the service issue with GITHUB_TOKEN
+    steps:
+      - name: Checkout with full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # частота изменений считается по полной истории; неполный клон команда rate отвергает
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: '21'
+          distribution: 'zulu'
+
+      # Без токенов: сборка и сквозной путь до доски.
+      - name: Map, rating and boundary report
+        run: |
+          set -euo pipefail
+          echo "evidence: head=$(git rev-parse HEAD) ref=$GITHUB_REF"
+          ./gradlew -p monolith-cutter installDist slice2 --no-daemon
+
+      # Токен проекта есть только в этом шаге.
+      - name: Board plan or apply
+        env:
+          MODE: ${{ inputs.mode }}
+          CUTTER_PROJECT_TOKEN: ${{ secrets.CUTTER_PROJECT_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ "$MODE" == "apply" ]]; then
+            if [[ "$GITHUB_REF" != "refs/heads/develop" ]]; then
+              echo "::error::apply runs only on develop, got $GITHUB_REF"
+              exit 1
+            fi
+            flag=--apply
+          else
+            flag=--dry-run
+          fi
+          bin=monolith-cutter/build/install/monolith-cutter/bin/monolith-cutter
+          journal="$RUNNER_TEMP/board/journal.jsonl"
+          mkdir -p "$(dirname "$journal")"
+          "$bin" board setup "$flag" --config monolith-cutter/config/board.yaml --journal "$journal"
+          "$bin" board sync "$flag" --config monolith-cutter/config/board.yaml --rating-dir monolith-cutter/build/slice2 --journal "$journal"
+
+      # После apply тот же вход ещё раз в dry-run: ноль записей значит, что доска и карточка находятся,
+      # а повторный запуск ничего не меняет. Иначе, например, если фильтр issue по автору не сработал,
+      # каждый apply создавал бы новую issue.
+      - name: Repeat check after apply
+        if: inputs.mode == 'apply'
+        env:
+          CUTTER_PROJECT_TOKEN: ${{ secrets.CUTTER_PROJECT_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          bin=monolith-cutter/build/install/monolith-cutter/bin/monolith-cutter
+          total=0
+          for action in setup sync; do
+            out=$("$bin" board "$action" --dry-run --config monolith-cutter/config/board.yaml --rating-dir monolith-cutter/build/slice2)
+            echo "$out"
+            n=$(echo "$out" | sed -n 's/^writes planned (dry-run, nothing written): \([0-9]*\)$/\1/p')
+            if [[ -z "$n" ]]; then
+              echo "::error::no write count in the output of board $action"
+              exit 1
+            fi
+            total=$((total + n))
+          done
+          echo "повтор: $total записей"
+          if [[ "$total" -ne 0 ]]; then
+            echo "::error::a repeated run after apply would write $total times; the board or the card is not found again"
+            exit 1
+          fi
+
+      - name: Upload journal and reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cutter-board-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/board/journal.jsonl
+            monolith-cutter/build/slice2/loanaccount/rating.json
+            monolith-cutter/build/slice2/loanaccount/rating.md
+            monolith-cutter/build/slice2/loanaccount/boundary-report.md
+          if-no-files-found: warn
+          retention-days: 90
