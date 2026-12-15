@@ -36,6 +36,7 @@ repositories {
 dependencies {
     implementation 'com.github.javaparser:javaparser-core:3.29.0'
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.18.2'
+    implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.18.2'
 
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -85,4 +86,28 @@ tasks.register('stage0', JavaExec) {
 
 tasks.named('check') {
     dependsOn 'stage0'
+}
+
+// Срез 2 на реальном монолите: карта, рейтинг, отчёт о границе. Доска — отдельный запуск команды board с токенами,
+// см. .github/workflows/cutter-board.yml. Нужна полная история git; в check не входит, потому что CI сборки
+// работает на неполном клоне.
+tasks.register('slice2', JavaExec) {
+    group = 'verification'
+    description = 'Runs the loanaccount piece through map, rating and boundary report on the monolith.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'org.apache.fineract.cutter.Main'
+    maxHeapSize = '3g'
+    def outDir = layout.buildDirectory.dir('slice2')
+    inputs.file('docs/decisions/boundaries/loanaccount.yaml')
+    outputs.dir(outDir)
+    outputs.upToDateWhen { false }
+    argumentProviders.add({
+        ['slice2',
+         '--repo', monolithRoot.absolutePath,
+         '--piece', 'org.apache.fineract.portfolio.loanaccount',
+         '--service', 'loanaccount',
+         '--commit', monolithCommit.get(),
+         '--boundary', file('docs/decisions/boundaries/loanaccount.yaml').absolutePath,
+         '--out-dir', outDir.get().asFile.absolutePath]
+    } as CommandLineArgumentProvider)
 }
