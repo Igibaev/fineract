@@ -127,6 +127,25 @@ class BoardTest {
     }
 
     @Test
+    void foreignIssueWithMarkerIsNotTaken() throws IOException {
+        // чужая issue с тем же маркером, раньше нашей; поддельный сервер фильтр creator не применяет
+        ObjectNode foreign = JSON.createObjectNode().put("number", 1).put("node_id", "I_1").put("title", "hello")
+                .put("body", "spam " + Board.marker("loanaccount"));
+        foreign.putObject("user").put("login", "mallory");
+        fake.issues.add(foreign);
+        board(true).setup();
+        board(true).sync(bodies());
+        assertEquals("hello", fake.issues.get(0).path("title").asText());
+        assertEquals("spam " + Board.marker("loanaccount"), fake.issues.get(0).path("body").asText());
+        assertFalse(fake.items.containsKey("I_1"));
+        assertEquals(2, fake.issues.size());
+        assertEquals("Сервис-кандидат: loanaccount", fake.issues.get(1).path("title").asText());
+        int before = fake.writes;
+        board(true).sync(bodies());
+        assertEquals(before, fake.writes);
+    }
+
+    @Test
     void dryRunWritesNothing() throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         Board setup = board(false, PROJECT_TOKEN, out);
@@ -277,6 +296,7 @@ class BoardTest {
                 int number = issues.size() + 1;
                 ObjectNode issue = JSON.createObjectNode().put("number", number).put("node_id", "I_" + number)
                         .put("title", request.path("title").asText()).put("body", request.path("body").asText());
+                issue.putObject("user").put("login", "github-actions[bot]");
                 issues.add(issue);
                 return issue;
             }

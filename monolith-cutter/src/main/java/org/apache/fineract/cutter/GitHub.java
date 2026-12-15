@@ -108,7 +108,8 @@ public final class GitHub {
         }
         if (status == 403 || status == 404) {
             throw new Failure(what + ": GitHub answered " + status + ", the token in " + tokenName
-                    + " has no access to this resource (for user projects: a classic token with the 'project' scope)");
+                    + " has no access to this resource (for user projects: a classic token with the 'project' scope),"
+                    + " or the request rate limit is exceeded");
         }
         if (status >= 300) {
             throw new Failure(what + ": GitHub answered " + status);

@@ -22,6 +22,9 @@ owner: Igibaev
 project: 6
 repo: Igibaev/fineract
 branch: develop
+# Единственный автор, чьи issue sync может менять: workflow пишет встроенным GITHUB_TOKEN.
+# Чужая issue с тем же маркером не считается карточкой (репозиторий публичный).
+issue_author: github-actions[bot]
 
 fields:
   - name: Статус

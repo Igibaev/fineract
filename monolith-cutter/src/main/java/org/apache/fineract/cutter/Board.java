@@ -25,6 +25,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -47,7 +48,8 @@ public final class Board {
 
     public record Service(String name, String title, String boundary, Map<String, String> values) {}
 
-    public record Config(String owner, int project, String repo, String branch, List<Field> fields, List<Service> services) {
+    public record Config(String owner, int project, String repo, String branch, String issueAuthor, List<Field> fields,
+            List<Service> services) {
 
         public static Config read(Path file) throws IOException {
             JsonNode root = new ObjectMapper(new YAMLFactory()).readTree(file.toFile());
@@ -64,7 +66,7 @@ public final class Board {
                 services.add(new Service(s.path("name").asText(), s.path("title").asText(), s.path("boundary").asText(), values));
             }
             return new Config(root.path("owner").asText(), root.path("project").asInt(), root.path("repo").asText(),
-                    root.path("branch").asText("develop"), List.copyOf(fields), List.copyOf(services));
+                    root.path("branch").asText("develop"), root.path("issue_author").asText(), List.copyOf(fields), List.copyOf(services));
         }
     }
 
@@ -278,12 +280,22 @@ public final class Board {
         }
     }
 
+    /**
+     * Карточка сервиса: самая старая issue автора из конфигурации с маркером. Репозиторий публичный, поэтому чужая issue
+     * с тем же маркером не считается: иначе её перезаписал бы sync.
+     */
     private Optional<JsonNode> findIssue(String service) throws IOException {
+        if (config.issueAuthor().isBlank()) {
+            throw new GitHub.Failure("board config needs issue_author: the only author whose issues sync may change");
+        }
         String marker = marker(service);
+        String creator = URLEncoder.encode(config.issueAuthor(), StandardCharsets.UTF_8);
         for (int page = 1;; page++) {
-            JsonNode issues = github.rest("list issues", "GET", "/repos/" + config.repo() + "/issues?state=all&per_page=100&page=" + page, null);
+            JsonNode issues = github.rest("list issues", "GET", "/repos/" + config.repo() + "/issues?state=all&creator=" + creator
+                    + "&sort=created&direction=asc&per_page=100&page=" + page, null);
             for (JsonNode issue : issues) {
-                if (!issue.has("pull_request") && issue.path("body").asText().contains(marker)) {
+                if (!issue.has("pull_request") && issue.path("user").path("login").asText().equals(config.issueAuthor())
+                        && issue.path("body").asText().contains(marker)) {
                     return Optional.of(issue);
                 }
             }

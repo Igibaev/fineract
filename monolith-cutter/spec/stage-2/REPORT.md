@@ -65,6 +65,13 @@
 - `sync`: issue «Сервис-кандидат: loanaccount» с маркером `<!-- cutter:service=loanaccount -->`, рейтингом и ссылкой на файл границы; элемент проекта; Статус = Предложено, Шаг пути = 1, Исполнитель = Человек, Сервис = loanaccount. Пишет только то, что отличается.
 - Журнал JSONL: `time, run_id, actor, action, resource, decision, rule, result`, по строке на каждую запись (в dry-run — с `result: not executed`).
 - Процедура `docs/procedures/sync-board.md`.
+- Карточкой считается только issue автора `issue_author` из конфигурации (`github-actions[bot]`): список запрашивается с `creator=`, автор проверяется ещё раз в коде. Репозиторий публичный, чужая issue с маркером иначе была бы перезаписана (замечание ревью).
+
+#### Ограничения (замечания ревью)
+
+- GitHub отвечает 403 и на вторичный лимит запросов: сообщение называет обе причины, но не различает их.
+- В проекте есть встроенное поле Status (Todo/In Progress/Done); наше «Статус» — второе поле рядом. Срез 4: виды группировать по «Статус», встроенное скрыть.
+- Тело issue ограничено 65 536 символами. `rating.md` одного куска далеко от предела; при росте рейтинга в срезе 3 обрезать с пометкой.
 
 #### Что проверено и как
 
@@ -76,6 +83,7 @@
 | `--dry-run` — ноль записей, план и журнал | `BoardTest.dryRunWritesNothing`: 7 + 6 записей в плане, 0 на сервере | PASS |
 | 401 — понятная ошибка без токена | `BoardTest.unauthorizedGivesClearErrorWithoutToken` | PASS |
 | Журнал apply без токена | `BoardTest.applyJournalHasEveryWriteWithoutToken` | PASS |
+| Чужая issue с маркером не перехватывает карточку | `BoardTest.foreignIssueWithMarkerIsNotTaken`: issue другого автора с маркером не меняется и не попадает в проект; засеянный дефект (без проверки автора) — тест красный | PASS |
 | Засеянные дефекты | `sync` всегда пишет поля — красный; dry-run выполняет записи — красный | PASS |
 | CLI без токена | `monolith-cutter board sync --dry-run ...` без переменных — `FAIL: read project: environment variable CUTTER_PROJECT_TOKEN is empty` | PASS |
 | Запросы к настоящему GitHub | — | NOT RUN: из облачной сессии проект недоступен; первый `dry-run` — в workflow (PR 2c) |
