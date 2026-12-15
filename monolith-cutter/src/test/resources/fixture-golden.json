@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "piece": "demo.loan",
+  "baseline_commit": "0000000000000000000000000000000000000000",
+  "description": "Учебный эталон для теста сверки. Факты выписаны руками по исходникам учебного монолита.",
+  "facts": [
+    {"id": "D-001", "kind": "entity_table", "subject": "Loan", "object": "m_demo_loan"},
+    {"id": "D-002", "kind": "entity_table", "subject": "Loan", "object": "m_demo_client"},
+    {"id": "D-003", "kind": "foreign_table_write", "subject": "LoanSqlJob", "object": "m_demo_loan"},
+    {"id": "D-004", "kind": "runtime_call", "subject": "LoanResource", "object": "RepayLoanHandler"},
+    {"id": "D-005", "kind": "module_dependency", "subject": "loan", "object": "ext/ops"},
+    {"id": "D-006", "kind": "table_created_in", "subject": "m_demo_loan", "object": "core/src/main/resources/db/changelog/tenant/0001_initial.xml"},
+    {"id": "D-007", "kind": "table_created_in", "subject": "m_demo_client", "object": "core/src/main/resources/db/changelog/tenant/0001_initial.xml"},
+    {"id": "D-008", "kind": "rest_entry", "subject": "LoanResource", "object": "/v1/loans"},
+    {"id": "D-009", "kind": "command_handler", "subject": "LOAN:CREATE", "object": "CreateLoanHandler"},
+    {"id": "D-010", "kind": "command_dispatch", "subject": "LoanBatch", "object": "CommandWrapperBuilder.createLoan"},
+    {"id": "D-011", "kind": "command_dispatch", "subject": "LoanBatch", "object": "CommandWrapperBuilder.createClient"},
+    {"id": "D-012", "kind": "class_dependency", "subject": "demo.ops.CreateLoanHandler", "object": "demo.loan.domain.LoanRepository"}
+  ]
+}
