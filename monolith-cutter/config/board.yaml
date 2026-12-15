@@ -1,0 +1,55 @@
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements. See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership. The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License. You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied. See the License for the
+# specific language governing permissions and limitations
+# under the License.
+
+# Доска системы распила: проект пользователя, поля из таблицы «Поля проекта» ТЗ и карточки сервисов.
+# Читает команда `board`. Токены сюда не пишутся: они только в переменных окружения.
+
+owner: Igibaev
+project: 6
+repo: Igibaev/fineract
+branch: develop
+
+fields:
+  - name: Статус
+    type: SINGLE_SELECT
+    options: [Предложено, На утверждении, Готово к работе, В работе, На ревью, Застрял, Готово, Отклонено]
+  - name: Шаг пути
+    type: SINGLE_SELECT
+    options: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
+  - name: Исполнитель
+    type: SINGLE_SELECT
+    options: [Агент, Человек]
+  # Начала строк первого столбца таблицы «Застревание агента» ТЗ.
+  - name: Причина застревания
+    type: SINGLE_SELECT
+    options: [Не может идти дальше, Ходит по кругу, Молчит, Вышел за лимит, Расползся, Ждёт человека]
+  - name: Попытки
+    type: NUMBER
+  - name: Расход
+    type: NUMBER
+  - name: Сервис
+    type: TEXT
+
+services:
+  - name: loanaccount
+    title: "Сервис-кандидат: loanaccount"
+    boundary: monolith-cutter/docs/decisions/boundaries/loanaccount.yaml
+    values:
+      Статус: Предложено
+      Шаг пути: "1"
+      Исполнитель: Человек
+      Сервис: loanaccount
