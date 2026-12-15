@@ -88,6 +88,19 @@
 | CLI без токена | `monolith-cutter board sync --dry-run ...` без переменных — `FAIL: read project: environment variable CUTTER_PROJECT_TOKEN is empty` | PASS |
 | Запросы к настоящему GitHub | — | NOT RUN: из облачной сессии проект недоступен; первый `dry-run` — в workflow (PR 2c) |
 
+### PR 2c. Workflow `Cutter board`
+
+PR 10, только `.github/workflows/cutter-board.yml` (защищённый путь). Запуск вручную, `mode: dry-run | apply`, по
+умолчанию `dry-run`; `apply` только на `develop`; права job `contents: read`, `issues: write`; `CUTTER_PROJECT_TOKEN`
+только в шагах board; после `apply` — повторный `dry-run` с порогом «повтор: 0 записей». zizmor 1.33.1 `--offline`:
+без находок; `--persona auditor`: `secrets-outside-env` (environment для секрета — настройка владельца).
+
+#### Не проверено до первого реального запуска
+
+- Workflow не запускался: из облачной сессии Actions API закрыт.
+- Фильтр `creator=github-actions[bot]` на настоящем API не проверен. Если GitHub вернёт пустой список, каждый `apply` создавал бы новую issue; это ловит шаг «Repeat check after apply».
+- Схема GraphQL-запросов (`ProjectV2FieldCommon`, вход `createProjectV2Field`) проверена только по документации и поддельным сервером.
+
 ### T2.0. Проверка API GitHub по документации (15.12.2026)
 
 | Вопрос | Что подтвердилось | Источник |
