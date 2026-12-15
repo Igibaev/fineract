@@ -13,6 +13,8 @@
 ## Маршруты
 
 - Что строим и почему: [spec/tz-adapted.md](spec/tz-adapted.md), полный текст — [spec/tz-original.md](spec/tz-original.md).
+- Задание на текущий срез: [spec/slices/README.md](spec/slices/README.md).
+- Принятые решения: [docs/decisions/](docs/decisions/).
 - Когда работа готова: [docs/DOD.md](docs/DOD.md).
 - Как проверить ступень: [docs/procedures/verify-stage.md](docs/procedures/verify-stage.md).
 - Как менять эталон и проверки: [docs/procedures/change-protected.md](docs/procedures/change-protected.md).
