@@ -28,6 +28,8 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Командная строка системы.
@@ -37,10 +39,12 @@ import java.util.Map;
  * stage0         --repo DIR --piece PACKAGE --commit SHA --golden FILE --out-dir DIR
  * rate           --map FILE --repo DIR --out-dir DIR
  * boundary-diff  --base MAP --head MAP --boundary FILE --out FILE.md
+ * board setup|sync --dry-run|--apply --config FILE [--rating-dir DIR] [--journal FILE] [--api-url URL]
  * slice2         --repo DIR --piece PACKAGE --service NAME --commit SHA --boundary FILE --out-dir DIR
  * </pre>
  *
- * {@code slice2} проводит кусок через карту, рейтинг и отчёт о границе.
+ * {@code board} берёт токены только из окружения: {@code CUTTER_PROJECT_TOKEN} для проекта, {@code GITHUB_TOKEN} для
+ * issues. {@code slice2} проводит кусок через карту, рейтинг и отчёт о границе; доска — отдельным запуском {@code board}.
  *
  * {@code stage0} строит карту дважды, требует побайтного совпадения и сверяет её с эталоном. Код выхода: 0 — команда
  * выполнена, 1 — карта не повторилась, 2 — ошибка запуска. Расхождения с эталоном код выхода не меняют: на ступени 0
@@ -68,6 +72,7 @@ public final class Main {
                     Path.of(required(options, "out-dir")));
             case "boundary-diff" -> write(Path.of(required(options, "out")), BoundaryDiff.report(MapFile.read(Path.of(required(options, "base"))),
                     MapFile.read(Path.of(required(options, "head"))), Boundary.read(Path.of(required(options, "boundary")))));
+            case "board" -> board(args, options);
             case "slice2" -> slice2(options);
             default -> usage();
         }
@@ -84,6 +89,36 @@ public final class Main {
         write(outDir.resolve("rating.json"), rating.toJson());
         write(outDir.resolve("rating.md"), rating.toMarkdown());
         return rating;
+    }
+
+    private static void board(String[] args, Map<String, String> options) throws IOException {
+        String action = args.length > 1 ? args[1] : "";
+        boolean apply = options.containsKey("apply");
+        if (!(action.equals("setup") || action.equals("sync")) || apply == options.containsKey("dry-run")) {
+            fail("usage: board setup|sync --dry-run|--apply --config FILE [--rating-dir DIR] [--journal FILE] [--api-url URL]");
+        }
+        Board.Config config = Board.Config.read(Path.of(required(options, "config")));
+        GitHub github = new GitHub(options.getOrDefault("api-url", "https://api.github.com"), System.getenv("CUTTER_PROJECT_TOKEN"),
+                System.getenv("GITHUB_TOKEN"));
+        String runId = Optional.ofNullable(System.getenv("GITHUB_RUN_ID")).orElse(UUID.randomUUID().toString());
+        String actor = Optional.ofNullable(System.getenv("GITHUB_ACTOR")).orElse("local");
+        Path journal = options.containsKey("journal") ? Path.of(options.get("journal")) : null;
+        Board board = new Board(config, github, apply, journal, System.out, runId, actor);
+        try {
+            if (action.equals("setup")) {
+                board.setup();
+            } else {
+                Map<String, String> bodies = new HashMap<>();
+                for (Board.Service service : config.services()) {
+                    bodies.put(service.name(), Files.readString(Path.of(required(options, "rating-dir"), service.name(), "rating.md")));
+                }
+                board.sync(bodies);
+            }
+        } catch (GitHub.Failure e) {
+            System.err.println("FAIL: " + e.getMessage());
+            System.exit(1);
+        }
+        System.out.println((apply ? "writes executed: " : "writes planned (dry-run, nothing written): ") + board.planned());
     }
 
     private static void slice2(Map<String, String> options) throws IOException {
@@ -105,7 +140,7 @@ public final class Main {
             System.err.println("FAIL: boundary file does not match the map, or a map differs from itself");
             System.exit(1);
         }
-        System.out.println("PASS: map, rating and boundary report written to " + outDir + "");
+        System.out.println("PASS: map, rating and boundary report written to " + outDir + "; next link: board sync --dry-run");
     }
 
     private static void stage0(Map<String, String> options) throws IOException {
