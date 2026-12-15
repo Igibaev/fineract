@@ -77,3 +77,11 @@ before it starts the task:
 - [fineract-database](./.agents/skills/fineract-database/SKILL.md):
   Liquibase changelogs, schema and seed data changes, and the
   database checks in CI
+
+## Monolith cutter
+
+Work on the monolith-splitting tooling in
+[`monolith-cutter`](./monolith-cutter) follows its own rules:
+read [monolith-cutter/AGENTS.md](./monolith-cutter/AGENTS.md)
+before touching that folder. Such work must not change any
+file outside the paths listed there.

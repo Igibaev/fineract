@@ -1,0 +1,40 @@
+name: Cutter build
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+    paths:
+      - 'monolith-cutter/**'
+      - '.github/workflows/cutter-build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and check monolith-cutter
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: '21'
+          distribution: 'zulu'
+
+      # Система собирается отдельно от монолита: свой settings.gradle, общий только wrapper.
+      # Все проверки системы (тесты, повторяемость карты, сверка с эталоном) входят в build.
+      - name: Build and check
+        run: |
+          set -euo pipefail
+          if [[ ! -f monolith-cutter/settings.gradle ]]; then
+            echo "::notice::monolith-cutter has no Gradle build yet, nothing to check"
+            exit 0
+          fi
+          echo "evidence: head=$(git rev-parse HEAD)"
+          ./gradlew -p monolith-cutter build --no-daemon

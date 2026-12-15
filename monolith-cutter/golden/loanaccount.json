@@ -1,0 +1,615 @@
+{
+  "schema": 1,
+  "piece": "org.apache.fineract.portfolio.loanaccount",
+  "baseline_commit": "f01e59bd90c9013268631749dfb70a85ef572377",
+  "description": "Эталон фактов о куске, собранный независимо от построителя карты. Каждый факт подтверждён одной строкой исходника. Править только владельцу (CODEOWNERS).",
+  "facts": [
+    {
+      "id": "LA-001",
+      "kind": "module_dependency",
+      "subject": "fineract-loan",
+      "object": "fineract-core",
+      "source": "gradle",
+      "evidence": {
+        "path": "fineract-loan/dependencies.gradle",
+        "line": 27,
+        "match": "implementation(project(path: ':fineract-core'))"
+      }
+    },
+    {
+      "id": "LA-002",
+      "kind": "module_dependency",
+      "subject": "fineract-loan",
+      "object": "fineract-command",
+      "source": "gradle",
+      "evidence": {
+        "path": "fineract-loan/dependencies.gradle",
+        "line": 28,
+        "match": "implementation(project(path: ':fineract-command'))"
+      }
+    },
+    {
+      "id": "LA-003",
+      "kind": "module_dependency",
+      "subject": "fineract-loan",
+      "object": "fineract-cob",
+      "source": "gradle",
+      "evidence": {
+        "path": "fineract-loan/dependencies.gradle",
+        "line": 29,
+        "match": "implementation(project(path: ':fineract-cob'))"
+      }
+    },
+    {
+      "id": "LA-004",
+      "kind": "module_dependency",
+      "subject": "fineract-loan",
+      "object": "fineract-accounting",
+      "source": "gradle",
+      "evidence": {
+        "path": "fineract-loan/dependencies.gradle",
+        "line": 30,
+        "match": "implementation(project(path: ':fineract-accounting'))"
+      }
+    },
+    {
+      "id": "LA-005",
+      "kind": "module_dependency",
+      "subject": "fineract-loan",
+      "object": "fineract-charge",
+      "source": "gradle",
+      "evidence": {
+        "path": "fineract-loan/dependencies.gradle",
+        "line": 31,
+        "match": "implementation(project(path: ':fineract-charge'))"
+      }
+    },
+    {
+      "id": "LA-006",
+      "kind": "module_dependency",
+      "subject": "fineract-loan",
+      "object": "fineract-rates",
+      "source": "gradle",
+      "evidence": {
+        "path": "fineract-loan/dependencies.gradle",
+        "line": 32,
+        "match": "implementation(project(path: ':fineract-rates'))"
+      }
+    },
+    {
+      "id": "LA-007",
+      "kind": "module_dependency",
+      "subject": "fineract-loan",
+      "object": "fineract-tax",
+      "source": "gradle",
+      "evidence": {
+        "path": "fineract-loan/dependencies.gradle",
+        "line": 33,
+        "match": "implementation(project(path: ':fineract-tax'))"
+      }
+    },
+    {
+      "id": "LA-008",
+      "kind": "module_dependency",
+      "subject": "fineract-loan",
+      "object": "fineract-fund",
+      "source": "gradle",
+      "evidence": {
+        "path": "fineract-loan/dependencies.gradle",
+        "line": 34,
+        "match": "implementation(project(path: ':fineract-fund'))"
+      }
+    },
+    {
+      "id": "LA-009",
+      "kind": "module_dependency",
+      "subject": "fineract-loan",
+      "object": "fineract-savings",
+      "source": "gradle",
+      "evidence": {
+        "path": "fineract-loan/dependencies.gradle",
+        "line": 35,
+        "match": "implementation(project(path: ':fineract-savings'))"
+      }
+    },
+    {
+      "id": "LA-010",
+      "kind": "module_dependency",
+      "subject": "fineract-loan",
+      "object": "fineract-querydsl",
+      "source": "gradle",
+      "evidence": {
+        "path": "fineract-loan/dependencies.gradle",
+        "line": 36,
+        "match": "implementation(project(path: ':fineract-querydsl'))"
+      }
+    },
+    {
+      "id": "LA-011",
+      "kind": "entity_table",
+      "subject": "Loan",
+      "object": "m_loan",
+      "source": "jpa-annotation",
+      "evidence": {
+        "path": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/domain/Loan.java",
+        "line": 90,
+        "match": "@Table(name = \"m_loan\""
+      }
+    },
+    {
+      "id": "LA-012",
+      "kind": "entity_table",
+      "subject": "LoanTransaction",
+      "object": "m_loan_transaction",
+      "source": "jpa-annotation",
+      "evidence": {
+        "path": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/domain/LoanTransaction.java",
+        "line": 62,
+        "match": "@Table(name = \"m_loan_transaction\""
+      }
+    },
+    {
+      "id": "LA-013",
+      "kind": "entity_table",
+      "subject": "LoanCharge",
+      "object": "m_loan_charge",
+      "source": "jpa-annotation",
+      "evidence": {
+        "path": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/domain/LoanCharge.java",
+        "line": 66,
+        "match": "@Table(name = \"m_loan_charge\""
+      }
+    },
+    {
+      "id": "LA-014",
+      "kind": "entity_table",
+      "subject": "LoanRepaymentScheduleInstallment",
+      "object": "m_loan_repayment_schedule",
+      "source": "jpa-annotation",
+      "evidence": {
+        "path": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/domain/LoanRepaymentScheduleInstallment.java",
+        "line": 54,
+        "match": "@Table(name = \"m_loan_repayment_schedule\""
+      }
+    },
+    {
+      "id": "LA-015",
+      "kind": "entity_table",
+      "subject": "LoanDisbursementDetails",
+      "object": "m_loan_disbursement_detail",
+      "source": "jpa-annotation",
+      "evidence": {
+        "path": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/domain/LoanDisbursementDetails.java",
+        "line": 36,
+        "match": "@Table(name = \"m_loan_disbursement_detail\""
+      }
+    },
+    {
+      "id": "LA-016",
+      "kind": "entity_table",
+      "subject": "LoanTopupDetails",
+      "object": "m_loan_topup",
+      "source": "jpa-annotation",
+      "evidence": {
+        "path": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/domain/LoanTopupDetails.java",
+        "line": 30,
+        "match": "@Table(name = \"m_loan_topup\""
+      }
+    },
+    {
+      "id": "LA-017",
+      "kind": "entity_table",
+      "subject": "LoanCollateralManagement",
+      "object": "m_loan_collateral_management",
+      "source": "jpa-annotation",
+      "evidence": {
+        "path": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/domain/LoanCollateralManagement.java",
+        "line": 32,
+        "match": "@Table(name = \"m_loan_collateral_management\""
+      }
+    },
+    {
+      "id": "LA-018",
+      "kind": "entity_table",
+      "subject": "LoanRescheduleRequest",
+      "object": "m_loan_reschedule_request",
+      "source": "jpa-annotation",
+      "evidence": {
+        "path": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/rescheduleloan/domain/LoanRescheduleRequest.java",
+        "line": 43,
+        "match": "@Table(name = \"m_loan_reschedule_request\""
+      }
+    },
+    {
+      "id": "LA-019",
+      "kind": "entity_table",
+      "subject": "Guarantor",
+      "object": "m_guarantor",
+      "source": "jpa-annotation",
+      "evidence": {
+        "path": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/guarantor/domain/Guarantor.java",
+        "line": 43,
+        "match": "@Table(name = \"m_guarantor\""
+      }
+    },
+    {
+      "id": "LA-020",
+      "kind": "entity_table",
+      "subject": "GroupLoanIndividualMonitoringAccount",
+      "object": "glim_accounts",
+      "source": "jpa-annotation",
+      "evidence": {
+        "path": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/domain/GroupLoanIndividualMonitoringAccount.java",
+        "line": 35,
+        "match": "@Table(name = \"glim_accounts\""
+      }
+    },
+    {
+      "id": "LA-021",
+      "kind": "table_created_in",
+      "subject": "m_loan",
+      "object": "fineract-provider/src/main/resources/db/changelog/tenant/parts/0001_initial_schema.xml",
+      "source": "liquibase",
+      "evidence": {
+        "path": "fineract-provider/src/main/resources/db/changelog/tenant/parts/0001_initial_schema.xml",
+        "line": 1995,
+        "match": "<createTable tableName=\"m_loan\">"
+      }
+    },
+    {
+      "id": "LA-022",
+      "kind": "table_created_in",
+      "subject": "m_loan_charge",
+      "object": "fineract-provider/src/main/resources/db/changelog/tenant/parts/0001_initial_schema.xml",
+      "source": "liquibase",
+      "evidence": {
+        "path": "fineract-provider/src/main/resources/db/changelog/tenant/parts/0001_initial_schema.xml",
+        "line": 2236,
+        "match": "<createTable tableName=\"m_loan_charge\">"
+      }
+    },
+    {
+      "id": "LA-023",
+      "kind": "table_created_in",
+      "subject": "m_loan_repayment_schedule",
+      "object": "fineract-provider/src/main/resources/db/changelog/tenant/parts/0001_initial_schema.xml",
+      "source": "liquibase",
+      "evidence": {
+        "path": "fineract-provider/src/main/resources/db/changelog/tenant/parts/0001_initial_schema.xml",
+        "line": 2498,
+        "match": "<createTable tableName=\"m_loan_repayment_schedule\">"
+      }
+    },
+    {
+      "id": "LA-024",
+      "kind": "table_created_in",
+      "subject": "m_loan_transaction",
+      "object": "fineract-provider/src/main/resources/db/changelog/tenant/parts/0001_initial_schema.xml",
+      "source": "liquibase",
+      "evidence": {
+        "path": "fineract-provider/src/main/resources/db/changelog/tenant/parts/0001_initial_schema.xml",
+        "line": 2695,
+        "match": "<createTable tableName=\"m_loan_transaction\">"
+      }
+    },
+    {
+      "id": "LA-025",
+      "kind": "rest_entry",
+      "subject": "LoansApiResource",
+      "object": "/v1/loans",
+      "source": "jax-rs-annotation",
+      "evidence": {
+        "path": "fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/api/LoansApiResource.java",
+        "line": 195,
+        "match": "@Path(\"/v1/loans\")"
+      }
+    },
+    {
+      "id": "LA-026",
+      "kind": "rest_entry",
+      "subject": "LoanTransactionsApiResource",
+      "object": "/v1/loans",
+      "source": "jax-rs-annotation",
+      "evidence": {
+        "path": "fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/api/LoanTransactionsApiResource.java",
+        "line": 88,
+        "match": "@Path(\"/v1/loans\")"
+      }
+    },
+    {
+      "id": "LA-027",
+      "kind": "rest_entry",
+      "subject": "LoanChargesApiResource",
+      "object": "/v1/loans",
+      "source": "jax-rs-annotation",
+      "evidence": {
+        "path": "fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/api/LoanChargesApiResource.java",
+        "line": 65,
+        "match": "@Path(\"/v1/loans\")"
+      }
+    },
+    {
+      "id": "LA-028",
+      "kind": "rest_entry",
+      "subject": "BulkLoansApiResource",
+      "object": "/v1/loans/loanreassignment",
+      "source": "jax-rs-annotation",
+      "evidence": {
+        "path": "fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/api/BulkLoansApiResource.java",
+        "line": 52,
+        "match": "@Path(\"/v1/loans/loanreassignment\")"
+      }
+    },
+    {
+      "id": "LA-029",
+      "kind": "rest_entry",
+      "subject": "InternalLoanInformationApiResource",
+      "object": "/v1/internal/loan",
+      "source": "jax-rs-annotation",
+      "evidence": {
+        "path": "fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/api/InternalLoanInformationApiResource.java",
+        "line": 49,
+        "match": "@Path(\"/v1/internal/loan\")"
+      }
+    },
+    {
+      "id": "LA-030",
+      "kind": "rest_entry",
+      "subject": "LoansPointInTimeApiResource",
+      "object": "/v1/loans/at-date",
+      "source": "jax-rs-annotation",
+      "evidence": {
+        "path": "fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/api/pointintime/LoansPointInTimeApiResource.java",
+        "line": 39,
+        "match": "@Path(\"/v1/loans/at-date\")"
+      }
+    },
+    {
+      "id": "LA-031",
+      "kind": "rest_entry",
+      "subject": "RescheduleLoansApiResource",
+      "object": "/v1/rescheduleloans",
+      "source": "jax-rs-annotation",
+      "evidence": {
+        "path": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/rescheduleloan/api/RescheduleLoansApiResource.java",
+        "line": 61,
+        "match": "@Path(\"/v1/rescheduleloans\")"
+      }
+    },
+    {
+      "id": "LA-032",
+      "kind": "rest_entry",
+      "subject": "GuarantorsApiResource",
+      "object": "/v1/loans/{loanId}/guarantors",
+      "source": "jax-rs-annotation",
+      "evidence": {
+        "path": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/guarantor/api/GuarantorsApiResource.java",
+        "line": 73,
+        "match": "@Path(\"/v1/loans/{loanId}/guarantors\")"
+      }
+    },
+    {
+      "id": "LA-033",
+      "kind": "rest_entry",
+      "subject": "LoanBuyDownFeeApiResource",
+      "object": "/v1/loans",
+      "source": "jax-rs-annotation",
+      "evidence": {
+        "path": "fineract-progressive-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/api/LoanBuyDownFeeApiResource.java",
+        "line": 53,
+        "match": "@Path(\"/v1/loans\")"
+      }
+    },
+    {
+      "id": "LA-034",
+      "kind": "rest_entry",
+      "subject": "PayoffSchedulePreviewApiResource",
+      "object": "/v1/payoff-schedule-preview",
+      "source": "jax-rs-annotation",
+      "evidence": {
+        "path": "fineract-progressive-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/payoffpreview/api/PayoffSchedulePreviewApiResource.java",
+        "line": 39,
+        "match": "@Path(\"/v1/payoff-schedule-preview\")"
+      }
+    },
+    {
+      "id": "LA-035",
+      "kind": "command_handler",
+      "subject": "LOAN:DISBURSE",
+      "object": "DisburseLoanCommandHandler",
+      "source": "legacy-command-annotation",
+      "evidence": {
+        "path": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/handler/DisburseLoanCommandHandler.java",
+        "line": 35,
+        "match": "@CommandType(entity = \"LOAN\", action = \"DISBURSE\")"
+      }
+    },
+    {
+      "id": "LA-036",
+      "kind": "command_handler",
+      "subject": "LOAN:REPAYMENT",
+      "object": "LoanRepaymentCommandHandler",
+      "source": "legacy-command-annotation",
+      "evidence": {
+        "path": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/handler/LoanRepaymentCommandHandler.java",
+        "line": 36,
+        "match": "@CommandType(entity = \"LOAN\", action = \"REPAYMENT\")"
+      }
+    },
+    {
+      "id": "LA-037",
+      "kind": "command_handler",
+      "subject": "LOAN:UPDATE",
+      "object": "LoanApplicationModificationCommandHandler",
+      "source": "legacy-command-annotation",
+      "evidence": {
+        "path": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/handler/LoanApplicationModificationCommandHandler.java",
+        "line": 32,
+        "match": "@CommandType(entity = \"LOAN\", action = \"UPDATE\")"
+      }
+    },
+    {
+      "id": "LA-038",
+      "kind": "command_handler",
+      "subject": "LOAN:FORECLOSURE",
+      "object": "ForeClosureCommandHandler",
+      "source": "legacy-command-annotation",
+      "evidence": {
+        "path": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/handler/ForeClosureCommandHandler.java",
+        "line": 31,
+        "match": "@CommandType(entity = \"LOAN\", action = \"FORECLOSURE\")"
+      }
+    },
+    {
+      "id": "LA-039",
+      "kind": "command_handler",
+      "subject": "LOAN:GOODWILLCREDIT",
+      "object": "LoanGoodwillCreditCommandHandler",
+      "source": "legacy-command-annotation",
+      "evidence": {
+        "path": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/handler/LoanGoodwillCreditCommandHandler.java",
+        "line": 36,
+        "match": "@CommandType(entity = \"LOAN\", action = \"GOODWILLCREDIT\")"
+      }
+    },
+    {
+      "id": "LA-040",
+      "kind": "command_handler",
+      "subject": "LOAN:BUYDOWNFEE",
+      "object": "AddBuyDownFeeCommandHandler",
+      "source": "legacy-command-annotation",
+      "evidence": {
+        "path": "fineract-progressive-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/handler/AddBuyDownFeeCommandHandler.java",
+        "line": 35,
+        "match": "@CommandType(entity = \"LOAN\", action = \"BUYDOWNFEE\")"
+      }
+    },
+    {
+      "id": "LA-041",
+      "kind": "command_handler",
+      "subject": "LOAN:CAPITALIZEDINCOME",
+      "object": "AddCapitalizedIncomeCommandHandler",
+      "source": "legacy-command-annotation",
+      "evidence": {
+        "path": "fineract-progressive-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/handler/AddCapitalizedIncomeCommandHandler.java",
+        "line": 35,
+        "match": "@CommandType(entity = \"LOAN\", action = \"CAPITALIZEDINCOME\")"
+      }
+    },
+    {
+      "id": "LA-042",
+      "kind": "command_handler",
+      "subject": "LOAN:BUYBACK",
+      "object": "BuybackLoanFromExternalAssetOwnerHandler",
+      "source": "legacy-command-annotation",
+      "evidence": {
+        "path": "fineract-investor/src/main/java/org/apache/fineract/investor/service/BuybackLoanFromExternalAssetOwnerHandler.java",
+        "line": 30,
+        "match": "@CommandType(entity = \"LOAN\", action = \"BUYBACK\")"
+      },
+      "note": "Обработчик команды сущности LOAN лежит вне куска, в fineract-investor."
+    },
+    {
+      "id": "LA-043",
+      "kind": "command_handler",
+      "subject": "LOAN:SALE",
+      "object": "SaleLoanToExternalAssetOwnerHandler",
+      "source": "legacy-command-annotation",
+      "evidence": {
+        "path": "fineract-investor/src/main/java/org/apache/fineract/investor/service/SaleLoanToExternalAssetOwnerHandler.java",
+        "line": 30,
+        "match": "@CommandType(entity = \"LOAN\", action = \"SALE\")"
+      },
+      "note": "Обработчик команды сущности LOAN лежит вне куска, в fineract-investor."
+    },
+    {
+      "id": "LA-044",
+      "kind": "command_handler",
+      "subject": "LOAN:CANCEL",
+      "object": "CancelTransactionFromExternalAssetOwnerHandler",
+      "source": "legacy-command-annotation",
+      "evidence": {
+        "path": "fineract-investor/src/main/java/org/apache/fineract/investor/service/CancelTransactionFromExternalAssetOwnerHandler.java",
+        "line": 30,
+        "match": "@CommandType(entity = \"LOAN\", action = \"CANCEL\")"
+      },
+      "note": "Обработчик команды сущности LOAN лежит вне куска, в fineract-investor."
+    },
+    {
+      "id": "LA-045",
+      "kind": "command_dispatch",
+      "subject": "LoansApiResource",
+      "object": "CommandWrapperBuilder.createLoanApplication",
+      "source": "source-grep",
+      "evidence": {
+        "path": "fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/api/LoansApiResource.java",
+        "line": 593,
+        "match": "new CommandWrapperBuilder().createLoanApplication()"
+      },
+      "note": "REST-вход не вызывает сервис напрямую, а строит команду."
+    },
+    {
+      "id": "LA-046",
+      "kind": "command_dispatch",
+      "subject": "LoansApiResource",
+      "object": "CommandWrapperBuilder.deleteLoanApplication",
+      "source": "source-grep",
+      "evidence": {
+        "path": "fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/api/LoansApiResource.java",
+        "line": 1356,
+        "match": "new CommandWrapperBuilder().deleteLoanApplication(resolvedLoanId)"
+      }
+    },
+    {
+      "id": "LA-047",
+      "kind": "command_dispatch",
+      "subject": "LoansApiResource",
+      "object": "CommandWrapperBuilder.recoverFromGuarantor",
+      "source": "source-grep",
+      "evidence": {
+        "path": "fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/api/LoansApiResource.java",
+        "line": 1390,
+        "match": "new CommandWrapperBuilder().recoverFromGuarantor(resolvedLoanId)"
+      }
+    },
+    {
+      "id": "LA-048",
+      "kind": "foreign_table_write",
+      "subject": "UpdateNpaTasklet",
+      "object": "m_loan",
+      "source": "source-grep",
+      "evidence": {
+        "path": "fineract-provider/src/main/java/org/apache/fineract/infrastructure/jobs/service/updatenpa/UpdateNpaTasklet.java",
+        "line": 51,
+        "match": "resetNPASqlBuilder.append(\"update m_loan loan \");"
+      },
+      "note": "Запись в таблицу куска из кода вне куска, SQL собран из строк: в карте ожидается связь suspected."
+    },
+    {
+      "id": "LA-049",
+      "kind": "foreign_table_write",
+      "subject": "UpdateNpaTasklet",
+      "object": "m_loan",
+      "source": "source-grep",
+      "evidence": {
+        "path": "fineract-provider/src/main/java/org/apache/fineract/infrastructure/jobs/service/updatenpa/UpdateNpaTasklet.java",
+        "line": 76,
+        "match": "updateSqlBuilder.append(\"UPDATE m_loan as ml \");"
+      },
+      "note": "То же, второй запрос."
+    },
+    {
+      "id": "LA-050",
+      "kind": "class_dependency",
+      "subject": "org.apache.fineract.portfolio.loanaccount.domain.Loan",
+      "object": "org.apache.fineract.portfolio.client.domain.Client",
+      "source": "source-grep",
+      "evidence": {
+        "path": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/domain/Loan.java",
+        "line": 72,
+        "match": "import org.apache.fineract.portfolio.client.domain.Client;"
+      },
+      "note": "Связь куска с чужой фичей client."
+    }
+  ]
+}
