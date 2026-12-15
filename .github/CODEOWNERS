@@ -1,0 +1,6 @@
+# Ворота слияния для системы распила монолита (monolith-cutter).
+# CODEOWNERS назначает ревьюера, но не ограничивает запись:
+# write-периметр проверяет .github/workflows/cutter-scope.yml.
+/monolith-cutter/ @Igibaev
+/.github/CODEOWNERS @Igibaev
+/.github/workflows/cutter-*.yml @Igibaev

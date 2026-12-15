@@ -1,0 +1,50 @@
+name: Cutter scope
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  scope:
+    name: Write scope of monolith-cutter PRs
+    # Периметр действует на ветки того, кто строит систему, и на ветки агентов.
+    if: startsWith(github.head_ref, 'claude/') || startsWith(github.head_ref, 'cutter/')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check write scope with the trusted rules
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          script=monolith-cutter/scripts/check-scope.sh
+          rules=monolith-cutter/scope/write-allowlist.txt
+          trusted="$RUNNER_TEMP/trusted"
+          mkdir -p "$trusted"
+          # Правила берутся из базовой ветки, а не из проверяемого PR.
+          if git cat-file -e "$BASE_SHA:$script" 2>/dev/null && git cat-file -e "$BASE_SHA:$rules" 2>/dev/null; then
+            git show "$BASE_SHA:$script" > "$trusted/check-scope.sh"
+            git show "$BASE_SHA:$rules" > "$trusted/rules.txt"
+          else
+            echo "::warning::Bootstrap: the base branch has no scope rules yet, using the rules from this PR without the 'protected' rule."
+            cp "$script" "$trusted/check-scope.sh"
+            grep -v '^protected ' "$rules" > "$trusted/rules.txt"
+          fi
+          echo "evidence: base=$BASE_SHA head=$HEAD_SHA"
+          git diff --name-only "$BASE_SHA...$HEAD_SHA" | bash "$trusted/check-scope.sh" "$trusted/rules.txt"
+
+      - name: Seeded-defect test of the scope check
+        run: bash monolith-cutter/scripts/test-check-scope.sh
+
+      - name: Verify golden facts against sources
+        run: bash monolith-cutter/scripts/verify-golden.sh monolith-cutter/golden/loanaccount.json .

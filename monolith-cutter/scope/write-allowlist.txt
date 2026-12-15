@@ -1,0 +1,9 @@
+allow monolith-cutter/**
+allow .github/CODEOWNERS
+allow .github/workflows/cutter-*.yml
+allow AGENTS.md
+protected monolith-cutter/golden/**
+protected monolith-cutter/scope/**
+protected monolith-cutter/scripts/**
+protected .github/CODEOWNERS
+protected .github/workflows/cutter-*.yml
