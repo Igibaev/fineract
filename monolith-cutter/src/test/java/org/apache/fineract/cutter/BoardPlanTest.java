@@ -36,12 +36,20 @@ import org.junit.jupiter.api.Test;
 class BoardPlanTest {
 
     static final Instant T0 = Instant.parse("2026-12-16T09:00:00Z");
-    static final Stuck.Rules RULES = new Stuck.Rules(3, Duration.ofMinutes(30), Duration.ofHours(8), Duration.ofHours(24), Optional.empty(), 600,
-            "Cutter scope", "owner", "");
+    static final Stuck.WorkCalendar CALENDAR = new Stuck.WorkCalendar(java.time.ZoneId.of("Asia/Qyzylorda"),
+            java.util.EnumSet.range(java.time.DayOfWeek.MONDAY, java.time.DayOfWeek.FRIDAY), 9, 18);
+    /** Имя check run проверки периметра — из настоящего ответа API (check-runs PR 24). */
+    static final String SCOPE_CHECK = "Write scope of monolith-cutter PRs";
+    static final Stuck.Rules RULES = new Stuck.Rules(3, Duration.ofMinutes(30), 1, CALENDAR, Duration.ofHours(24), Optional.empty(), 600,
+            SCOPE_CHECK, "owner", "");
 
     static Desired desired() throws IOException {
+        return desired(false);
+    }
+
+    static Desired desired(boolean agents) throws IOException {
         Board.Config config = Board.Config.read(Path.of("config/board.yaml"));
-        return new Desired(List.of(new BoardPlan.Service("svc", "Сервис-кандидат: svc", "рейтинг")), config.steps(), config.lookahead());
+        return new Desired(List.of(new BoardPlan.Service("svc", "Сервис-кандидат: svc", "рейтинг")), config.steps(), config.lookahead(), agents);
     }
 
     private static List<String> text(List<Action> actions) {
@@ -61,13 +69,25 @@ class BoardPlanTest {
     }
 
     @Test
-    void configHasTenStepsAndLookaheadThree() throws IOException {
-        Desired d = desired();
-        assertEquals(10, d.steps().size());
-        assertEquals(3, d.lookahead());
-        assertEquals("Выбор куска и граница", d.steps().get(0).name());
-        assertEquals("Человек", d.steps().get(0).executor());
-        assertEquals("Агент", d.steps().get(1).executor());
+    void configHasTenStepsLookaheadThreeAndNoAgents() throws IOException {
+        Board.Config config = Board.Config.read(Path.of("config/board.yaml"));
+        assertEquals(10, config.steps().size());
+        assertEquals(3, config.lookahead());
+        assertEquals(false, config.agentsEnabled());
+        assertEquals("Выбор куска и граница", config.steps().get(0).name());
+        assertEquals("Человек", config.steps().get(0).executor());
+        assertEquals("Агент", config.steps().get(1).executor());
+    }
+
+    @Test
+    void withAgentsEnabledStepsGetTheirTargetExecutor() throws IOException {
+        // ступень 4+: шаги 2 и 3 — «Агент» по config/board.yaml; без агентов (ступени 2–3) все шаги — «Человек»
+        List<String> on = text(BoardPlan.plan(desired(true), Map.of(), T0, RULES)).stream().filter(a -> a.contains("[Исполнитель]")).toList();
+        assertEquals(List.of("set_field svc#1 [Исполнитель] = Человек", "set_field svc#2 [Исполнитель] = Агент", "set_field svc#3 [Исполнитель] = Агент",
+                "set_field svc [Исполнитель] = Человек"), on);
+        List<String> off = text(BoardPlan.plan(desired(false), Map.of(), T0, RULES)).stream().filter(a -> a.contains("[Исполнитель]")).toList();
+        assertEquals(List.of("set_field svc#1 [Исполнитель] = Человек", "set_field svc#2 [Исполнитель] = Человек", "set_field svc#3 [Исполнитель] = Человек",
+                "set_field svc [Исполнитель] = Человек"), off);
     }
 
     @Test
@@ -81,9 +101,9 @@ class BoardPlanTest {
                 "add_blocked_by svc#3 -> svc#2",
                 "set_field svc#1 [Сервис] = svc", "set_field svc#1 [Шаг пути] = 1", "set_field svc#1 [Исполнитель] = Человек",
                 "set_field svc#1 [Статус] = Готово к работе",
-                "set_field svc#2 [Сервис] = svc", "set_field svc#2 [Шаг пути] = 2", "set_field svc#2 [Исполнитель] = Агент",
+                "set_field svc#2 [Сервис] = svc", "set_field svc#2 [Шаг пути] = 2", "set_field svc#2 [Исполнитель] = Человек",
                 "set_field svc#2 [Статус] = Предложено",
-                "set_field svc#3 [Сервис] = svc", "set_field svc#3 [Шаг пути] = 3", "set_field svc#3 [Исполнитель] = Агент",
+                "set_field svc#3 [Сервис] = svc", "set_field svc#3 [Шаг пути] = 3", "set_field svc#3 [Исполнитель] = Человек",
                 "set_field svc#3 [Статус] = Предложено",
                 "set_field svc [Сервис] = svc", "set_field svc [Шаг пути] = 1", "set_field svc [Статус] = Предложено",
                 "set_field svc [Исполнитель] = Человек"), plan);
@@ -118,7 +138,7 @@ class BoardPlanTest {
         // Руками: окно сдвинулось на шаги 2–4; создаётся шаг 4 (заблокирован шагом 3), шаг 2 становится текущим.
         assertEquals(List.of("create_issue svc#4 [svc · шаг 4: Данные]", "add_sub_issue svc -> svc#4", "add_blocked_by svc#4 -> svc#3",
                 "set_field svc#2 [Статус] = Готово к работе", "set_field svc#4 [Сервис] = svc", "set_field svc#4 [Шаг пути] = 4",
-                "set_field svc#4 [Исполнитель] = Агент", "set_field svc#4 [Статус] = Предложено", "set_field svc [Шаг пути] = 2"), plan);
+                "set_field svc#4 [Исполнитель] = Человек", "set_field svc#4 [Статус] = Предложено", "set_field svc [Шаг пути] = 2"), plan);
         board.apply(BoardPlan.plan(desired(), board.cards, T0, RULES), T0);
         assertEquals(List.of(), BoardPlan.plan(desired(), board.cards, T0, RULES));
     }

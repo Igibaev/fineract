@@ -102,8 +102,8 @@ class StuckTest {
 
     @Test
     void outOfTokensOrTime() {
-        Stuck.Rules withTokens = new Stuck.Rules(3, Duration.ofMinutes(30), Duration.ofHours(8), Duration.ofHours(24), Optional.of(1000.0), 600,
-                "Cutter scope", "owner", "");
+        Stuck.Rules withTokens = new Stuck.Rules(3, Duration.ofMinutes(30), 1, BoardPlanTest.CALENDAR, Duration.ofHours(24), Optional.of(1000.0),
+                600, BoardPlanTest.SCOPE_CHECK, "owner", "");
         Card spent = card("В работе", "Агент", Map.of(BoardPlan.SPEND, "1500"), Optional.empty(), commit(0));
         assertEquals("Вышел за лимит", reason(spent, at(5), withTokens));
         assertEquals("", reason(spent, at(5)));
@@ -115,21 +115,60 @@ class StuckTest {
 
     @Test
     void sprawledPr() {
-        Card big = card("На ревью", "Агент", Map.of(), Optional.of(new Pr(7, 601, Map.of("Cutter scope", "success"))), commit(0));
+        Card big = card("На ревью", "Агент", Map.of(), Optional.of(new Pr(7, 601, Map.of(BoardPlanTest.SCOPE_CHECK, "success"))), commit(0));
         assertEquals("Расползся", reason(big, at(1)));
-        Card outside = card("На ревью", "Агент", Map.of(), Optional.of(new Pr(7, 20, Map.of("Cutter scope", "failure"))), commit(0));
+        Card outside = card("На ревью", "Агент", Map.of(), Optional.of(new Pr(7, 20, Map.of(BoardPlanTest.SCOPE_CHECK, "failure"))), commit(0));
         assertEquals("Расползся", reason(outside, at(1)));
-        Card fine = card("На ревью", "Агент", Map.of(), Optional.of(new Pr(7, 600, Map.of("Cutter scope", "success"))), commit(0));
+        Card fine = card("На ревью", "Агент", Map.of(), Optional.of(new Pr(7, 600, Map.of(BoardPlanTest.SCOPE_CHECK, "success"))), commit(0));
         assertEquals("", reason(fine, at(1)));
+    }
+
+    private static Instant local(String dateTime) {
+        return java.time.LocalDateTime.parse(dateTime).atZone(java.time.ZoneId.of("Asia/Qyzylorda")).toInstant();
+    }
+
+    private static Card review(Instant last) {
+        return card("На ревью", "Агент", Map.of(), Optional.empty(), new Event(last, "commit", "agent", false, ""));
     }
 
     @Test
     void waitsForHumanLongerThanAWorkingDay() {
-        Card review = card("На ревью", "Агент", Map.of(), Optional.empty(), commit(0));
-        assertEquals("", reason(review, at(8 * 60)));
-        assertEquals("Ждёт человека", reason(review, at(8 * 60 + 1)));
-        Card approval = card("На утверждении", "Человек", Map.of(), Optional.empty(), comment(0, "owner", "смотрю"));
-        assertEquals("Ждёт человека", reason(approval, at(9 * 60)));
+        // среда 14:00 по Кызылорде → четверг 14:00
+        Card wednesday = review(local("2026-12-16T14:00"));
+        assertEquals("", reason(wednesday, local("2026-12-17T14:00")));
+        assertEquals("Ждёт человека", reason(wednesday, local("2026-12-17T14:01")));
+        Card approval = card("На утверждении", "Человек", Map.of(), Optional.empty(),
+                new Event(local("2026-12-16T10:00"), "comment", "owner", false, "смотрю"));
+        assertEquals("Ждёт человека", reason(approval, local("2026-12-17T10:01")));
+    }
+
+    @Test
+    void workingDayCalendarSkipsTheWeekendAndTheNight() {
+        // пятница 17:00 → понедельник 17:00 (суббота и воскресенье не рабочие)
+        Card friday = review(local("2026-12-18T17:00"));
+        assertEquals("", reason(friday, local("2026-12-21T17:00")));
+        assertEquals("Ждёт человека", reason(friday, local("2026-12-21T17:01")));
+        // ревью запросили в 18:30 (после рабочего дня): ночью и утром ещё не застрял, срок — следующий рабочий день 9:00 + 1 день
+        Card evening = review(local("2026-12-16T18:30"));
+        assertEquals("", reason(evening, local("2026-12-17T02:00")));
+        assertEquals("", reason(evening, local("2026-12-18T09:00")));
+        assertEquals("Ждёт человека", reason(evening, local("2026-12-18T09:01")));
+        // до начала рабочего дня — с 9:00 того же дня
+        Card early = review(local("2026-12-16T07:00"));
+        assertEquals("", reason(early, local("2026-12-17T09:00")));
+        assertEquals("Ждёт человека", reason(early, local("2026-12-17T09:01")));
+    }
+
+    @Test
+    void scopeCheckIsReadByTheCheckRunNameFromTheRealConfig() throws IOException {
+        CutterConfig config = CutterConfig.read(java.nio.file.Path.of("cutter.yaml"));
+        Stuck.Rules rules = Stuck.Rules.read(config.raw().path("stuck"), config.raw().path("calendar"), "");
+        assertEquals(BoardPlanTest.SCOPE_CHECK, rules.scopeCheck());
+        assertEquals(1, rules.waitingHumanDays());
+        assertEquals(java.time.ZoneId.of("Asia/Qyzylorda"), rules.calendar().zone());
+        Card outside = card("На ревью", "Агент", Map.of(), Optional.of(new Pr(24, 20, Map.of("Write scope of monolith-cutter PRs", "failure"))),
+                commit(0));
+        assertEquals("Расползся", reason(outside, at(1), rules));
     }
 
     @Test

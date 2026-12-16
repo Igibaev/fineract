@@ -62,8 +62,16 @@ public final class BoardPlan {
     /** Сервис-кандидат: имя, заголовок и тело карточки сервиса (рейтинг и ссылка на границу). */
     public record Service(String name, String title, String body) {}
 
-    /** Что должно быть: сервисы, шаги пути, сколько шагов вперёд держать карточки. */
-    public record Desired(List<Service> services, List<Step> steps, int lookahead) {}
+    /**
+     * Что должно быть: сервисы, шаги пути, сколько шагов вперёд держать карточки и работают ли агенты. Пока агентов нет
+     * ({@code agentsEnabled: false}, до ступени 4), исполнитель всех шагов — «Человек».
+     */
+    public record Desired(List<Service> services, List<Step> steps, int lookahead, boolean agentsEnabled) {
+
+        String executor(Step step) {
+            return agentsEnabled ? step.executor() : "Человек";
+        }
+    }
 
     /** Событие карточки или её PR: время по GitHub, вид, автор, системное ли, текст или итог проверки. */
     public record Event(Instant at, String kind, String author, boolean system, String text) {}
@@ -144,9 +152,9 @@ public final class BoardPlan {
         return service + " · шаг " + step + ": " + def.name();
     }
 
-    static String stepBody(String service, int step, Step def) {
-        return stepMarker(service, step) + "\n\nШаг " + step + " пути сервиса `" + service + "`: " + def.name() + ". Кто делает: "
-                + def.executor().toLowerCase(java.util.Locale.ROOT) + ".\n\nКарточку создала и ведёт синхронизация доски "
+    static String stepBody(String service, int step, String name, String executor) {
+        return stepMarker(service, step) + "\n\nШаг " + step + " пути сервиса `" + service + "`: " + name + ". Кто делает: "
+                + executor.toLowerCase(java.util.Locale.ROOT) + ".\n\nКарточку создала и ведёт синхронизация доски "
                 + "(monolith-cutter). Ссылка на PR шага ставится в эту карточку; каждое действие агента — комментарий здесь.\n";
     }
 
@@ -185,7 +193,7 @@ public final class BoardPlan {
         for (int s : window) {
             if (!board.containsKey(stepKey(name, s))) {
                 Step def = desired.steps().get(s - 1);
-                out.add(create(stepKey(name, s), stepTitle(name, s, def), stepBody(name, s, def)));
+                out.add(create(stepKey(name, s), stepTitle(name, s, def), stepBody(name, s, def.name(), desired.executor(def))));
             }
         }
         for (int s : window) {
@@ -207,7 +215,7 @@ public final class BoardPlan {
             want(out, stepKey(name, s), fields, SERVICE, name);
             want(out, stepKey(name, s), fields, STEP, String.valueOf(s));
             if (fields.get(EXECUTOR) == null) {
-                out.add(set(stepKey(name, s), EXECUTOR, def.executor()));
+                out.add(set(stepKey(name, s), EXECUTOR, desired.executor(def)));
             }
             String status = fields.get(STATUS);
             if (status == null) {

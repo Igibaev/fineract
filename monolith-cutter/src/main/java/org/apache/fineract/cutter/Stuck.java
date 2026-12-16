@@ -19,9 +19,13 @@
 package org.apache.fineract.cutter;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalTime;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -52,16 +56,58 @@ public final class Stuck {
     static final Set<String> ACTIVE = Set.of("В работе", "На ревью", "На утверждении");
     static final Set<String> WAITING = Set.of("На ревью", "На утверждении");
 
-    /** Пороги из {@code cutter.yaml}, раздел {@code stuck}. {@code cardTokens} пусто — лимит токенов не задан. */
-    public record Rules(int attempts, Duration silent, Duration waitingHuman, Duration cardTime, Optional<Double> cardTokens, int prMaxLines,
-            String scopeCheck, String human, String journalUrl) {
+    /**
+     * Рабочий календарь владельца: часовой пояс, рабочие дни и часы. «N рабочих дней» от момента — то же местное время через
+     * N рабочих дней; момент вне рабочего времени сначала сдвигается на начало ближайшего рабочего периода.
+     */
+    public record WorkCalendar(ZoneId zone, Set<DayOfWeek> days, int startHour, int endHour) {
 
-        public static Rules read(JsonNode stuck, String journalUrl) {
+        public static WorkCalendar read(JsonNode calendar) {
+            Set<DayOfWeek> days = java.util.EnumSet.noneOf(DayOfWeek.class);
+            calendar.path("days").forEach(d -> days.add(DayOfWeek.valueOf(d.asText())));
+            if (days.isEmpty() || !calendar.path("zone").isTextual()) {
+                throw new IllegalArgumentException("cutter.yaml: calendar needs zone and days");
+            }
+            return new WorkCalendar(ZoneId.of(calendar.path("zone").asText()), Set.copyOf(days), Rules.required(calendar, "start_hour"),
+                    Rules.required(calendar, "end_hour"));
+        }
+
+        Instant plusWorkingDays(Instant from, int n) {
+            ZonedDateTime t = from.atZone(zone);
+            if (!days.contains(t.getDayOfWeek()) || t.getHour() >= endHour) {
+                t = t.plusDays(1).with(LocalTime.of(startHour, 0));
+                while (!days.contains(t.getDayOfWeek())) {
+                    t = t.plusDays(1);
+                }
+            } else if (t.getHour() < startHour) {
+                t = t.with(LocalTime.of(startHour, 0));
+            }
+            for (int i = 0; i < n; i++) {
+                t = t.plusDays(1);
+                while (!days.contains(t.getDayOfWeek())) {
+                    t = t.plusDays(1);
+                }
+            }
+            return t.toInstant();
+        }
+    }
+
+    /**
+     * Пороги из {@code cutter.yaml}, раздел {@code stuck}, и рабочий календарь ({@code calendar}). {@code cardTokens} пусто —
+     * лимит токенов не задан. {@code scopeCheck} — имя check run проверки периметра (по job, а не по workflow).
+     */
+    public record Rules(int attempts, Duration silent, int waitingHumanDays, WorkCalendar calendar, Duration cardTime,
+            Optional<Double> cardTokens, int prMaxLines, String scopeCheck, String human, String journalUrl) {
+
+        public static Rules read(JsonNode stuck, JsonNode calendar, String journalUrl) {
             JsonNode tokens = stuck.path("card_tokens");
+            if (!stuck.path("scope_check").isTextual()) {
+                throw new IllegalArgumentException("cutter.yaml: stuck.scope_check must name the scope check run");
+            }
             return new Rules(required(stuck, "attempts"), Duration.ofMinutes(required(stuck, "silent_minutes")),
-                    Duration.ofHours(required(stuck, "waiting_human_hours")), Duration.ofHours(required(stuck, "card_hours")),
+                    required(stuck, "waiting_human_working_days"), WorkCalendar.read(calendar), Duration.ofHours(required(stuck, "card_hours")),
                     tokens.isNumber() ? Optional.of(tokens.asDouble()) : Optional.empty(), required(stuck, "pr_max_lines"),
-                    stuck.path("scope_check").asText("Cutter scope"), stuck.path("human").asText(), journalUrl);
+                    stuck.path("scope_check").asText(), stuck.path("human").asText(), journalUrl);
         }
 
         private static int required(JsonNode node, String name) {
@@ -157,8 +203,9 @@ public final class Stuck {
             }
         }
         // 6. Ждёт человека
-        if (WAITING.contains(status) && lastAt != null && Duration.between(lastAt, now).compareTo(rules.waitingHuman()) > 0) {
-            return Optional.of(new Trigger("Ждёт человека", lastAt.plus(rules.waitingHuman()),
+        Instant waitingDeadline = lastAt == null ? null : rules.calendar().plusWorkingDays(lastAt, rules.waitingHumanDays());
+        if (WAITING.contains(status) && lastAt != null && now.isAfter(waitingDeadline)) {
+            return Optional.of(new Trigger("Ждёт человека", waitingDeadline,
                     status.equals("На ревью") ? "сделать ревью PR этой карточки" : "утвердить или отклонить то, что ждёт в карточке", where));
         }
         return Optional.empty();

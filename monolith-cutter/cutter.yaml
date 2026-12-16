@@ -89,14 +89,23 @@ pr_check:
 
 # Застревание карточек (срез 4, 4в; ТЗ «Застревание агента»). Стартовые значения ТЗ, владелец поправит после двух недель.
 # Время — по событиям GitHub. card_tokens не задан (null): лимиты токенов задаёт владелец, пока система только считает.
-# waiting_human_hours — «1 рабочий день» ТЗ, считается подряд, без календаря выходных. card_hours — стартовое значение
-# исполнителя: в ТЗ «лимит на карточку» без числа.
+# waiting_human_working_days — «1 рабочий день» ТЗ по календарю calendar: то же местное время следующего рабочего дня
+# (момент вне рабочего времени сначала сдвигается на начало ближайшего рабочего периода). card_hours — стартовое значение
+# исполнителя: в ТЗ «лимит на карточку» без числа. scope_check — имя check run проверки периметра: GitHub называет его
+# по job («Write scope of monolith-cutter PRs»), а не по workflow «Cutter scope».
 stuck:
   attempts: 3
   silent_minutes: 30
-  waiting_human_hours: 8
+  waiting_human_working_days: 1
   card_hours: 24
   card_tokens: null
   pr_max_lines: 600
-  scope_check: Cutter scope
+  scope_check: Write scope of monolith-cutter PRs
   human: Igibaev
+
+# Рабочий календарь владельца (для «Ждёт человека»): часовой пояс, рабочие дни, рабочие часы [start_hour, end_hour).
+calendar:
+  zone: Asia/Qyzylorda
+  days: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY]
+  start_hour: 9
+  end_hour: 18
