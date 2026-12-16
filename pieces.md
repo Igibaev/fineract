@@ -1,8 +1,8 @@
 # Куски и связи между ними
 
-> **Что это:** первые 10 кандидатов (жирная рамка) и их ближайшие соседи по коду. Подпись линии — сколько связей `depends_on` между кандидатом и соседом в обе стороны. Общие куски, от которых зависят почти все, вынесены в таблицу под схемой. Не больше 25 узлов.
+> **Что это:** первые 10 кандидатов (жирная рамка) и их ближайшие соседи по коду. Стрелка идёт от куска, который зависит, к куску, от которого он зависит; число — сколько связей `depends_on` в эту сторону. Общие куски, от которых зависят почти все, вынесены в таблицу под схемой. Не больше 25 узлов.
 >
-> **Коммит монолита:** `fdd94f1df24b9d2f4b058f7d079c0fb9f1394bcf`
+> **Коммит монолита:** `46c86f42c9ab31868a2ec1e8e172ed2d82065d3f`
 >
 > **Не учтено:** реальная нагрузка (метрик нет — «нагрузка» здесь число REST-входов, таблиц и фоновых задач), граф вызовов методов, связи через reflection и интерфейсы с реализацией в другом куске (см. `not_built` в карте).
 
@@ -30,34 +30,47 @@ graph LR
     n19["infrastructure.sms"]
     n20["infrastructure.reportmailingjob"]
     n21["accounting.financialactivityaccount"]
-    n0 -- "360" --- n10
-    n0 -- "96" --- n11
-    n0 -- "94" --- n12
-    n1 -- "69" --- n11
-    n1 -- "57" --- n13
-    n1 -- "55" --- n14
-    n2 -- "92" --- n15
-    n2 -- "70" --- n0
-    n2 -- "44" --- n16
-    n3 -- "60" --- n0
-    n3 -- "35" --- n1
-    n3 -- "32" --- n2
-    n4 -- "47" --- n1
-    n4 -- "39" --- n0
-    n4 -- "35" --- n17
-    n5 -- "6" --- n4
-    n6 -- "10" --- n18
-    n6 -- "10" --- n9
-    n6 -- "3" --- n7
-    n7 -- "28" --- n19
-    n7 -- "18" --- n20
-    n7 -- "15" --- n4
-    n8 -- "44" --- n0
-    n8 -- "5" --- n10
-    n8 -- "4" --- n21
-    n9 -- "17" --- n18
-    n9 -- "4" --- n4
-    n9 -- "3" --- n19
+    n0 -- "252" --> n10
+    n10 -- "108" --> n0
+    n0 -- "96" --> n11
+    n0 -- "87" --> n12
+    n12 -- "7" --> n0
+    n1 -- "68" --> n11
+    n11 -- "1" --> n1
+    n1 -- "51" --> n13
+    n13 -- "6" --> n1
+    n1 -- "9" --> n14
+    n14 -- "46" --> n1
+    n2 -- "80" --> n15
+    n15 -- "12" --> n2
+    n2 -- "70" --> n0
+    n2 -- "44" --> n16
+    n3 -- "52" --> n0
+    n0 -- "8" --> n3
+    n3 -- "33" --> n1
+    n1 -- "2" --> n3
+    n3 -- "30" --> n2
+    n2 -- "2" --> n3
+    n4 -- "6" --> n1
+    n1 -- "41" --> n4
+    n4 -- "2" --> n0
+    n0 -- "37" --> n4
+    n4 -- "35" --> n17
+    n5 -- "6" --> n4
+    n6 -- "10" --> n18
+    n9 -- "10" --> n6
+    n7 -- "3" --> n6
+    n7 -- "19" --> n19
+    n19 -- "9" --> n7
+    n7 -- "18" --> n20
+    n7 -- "15" --> n4
+    n8 -- "42" --> n0
+    n0 -- "2" --> n8
+    n8 -- "5" --> n10
+    n8 -- "4" --> n21
+    n9 -- "17" --> n18
+    n9 -- "4" --> n4
+    n9 -- "3" --> n19
     classDef top stroke-width:3px
     class n0 top
     class n1 top
@@ -73,7 +86,7 @@ graph LR
 
 ## Общие куски
 
-От этих кусков зависят 5 или больше первых кандидатов. Число — связи `depends_on`.
+От этих кусков зависят 5 или больше первых кандидатов. Число — связи `depends_on` в обе стороны.
 
 | Общий кусок | Кандидаты и связи |
 |---|---|
@@ -93,31 +106,44 @@ graph LR
 
 ## Схема списком
 
-- `portfolio.loanaccount` — `portfolio.loanproduct`: 360 связей
-- `portfolio.loanaccount` — `portfolio.charge`: 96 связей
-- `portfolio.loanaccount` — `portfolio.calendar`: 94 связей
-- `portfolio.savings` — `portfolio.charge`: 69 связей
-- `portfolio.savings` — `portfolio.interestratechart`: 57 связей
-- `portfolio.savings` — `infrastructure.bulkimport`: 55 связей
-- `portfolio.workingcapitalloan` — `portfolio.workingcapitalloanproduct`: 92 связей
-- `portfolio.workingcapitalloan` — `portfolio.loanaccount`: 70 связей
-- `portfolio.workingcapitalloan` — `portfolio.delinquency`: 44 связей
-- `cob` — `portfolio.loanaccount`: 60 связей
-- `cob` — `portfolio.savings`: 35 связей
-- `cob` — `portfolio.workingcapitalloan`: 32 связей
-- `portfolio.client` — `portfolio.savings`: 47 связей
-- `portfolio.client` — `portfolio.loanaccount`: 39 связей
-- `portfolio.client` — `infrastructure.codes`: 35 связей
-- `spm` — `portfolio.client`: 6 связей
-- `template` — `command.core`: 10 связей
-- `template` — `infrastructure.hooks`: 10 связей
-- `template` — `infrastructure.campaigns`: 3 связей
-- `infrastructure.campaigns` — `infrastructure.sms`: 28 связей
-- `infrastructure.campaigns` — `infrastructure.reportmailingjob`: 18 связей
-- `infrastructure.campaigns` — `portfolio.client`: 15 связей
-- `investor` — `portfolio.loanaccount`: 44 связей
-- `investor` — `portfolio.loanproduct`: 5 связей
-- `investor` — `accounting.financialactivityaccount`: 4 связей
-- `infrastructure.hooks` — `command.core`: 17 связей
-- `infrastructure.hooks` — `portfolio.client`: 4 связей
-- `infrastructure.hooks` — `infrastructure.sms`: 3 связей
+- `portfolio.loanaccount` → `portfolio.loanproduct`: 252
+- `portfolio.loanproduct` → `portfolio.loanaccount`: 108
+- `portfolio.loanaccount` → `portfolio.charge`: 96
+- `portfolio.loanaccount` → `portfolio.calendar`: 87
+- `portfolio.calendar` → `portfolio.loanaccount`: 7
+- `portfolio.savings` → `portfolio.charge`: 68
+- `portfolio.charge` → `portfolio.savings`: 1
+- `portfolio.savings` → `portfolio.interestratechart`: 51
+- `portfolio.interestratechart` → `portfolio.savings`: 6
+- `portfolio.savings` → `infrastructure.bulkimport`: 9
+- `infrastructure.bulkimport` → `portfolio.savings`: 46
+- `portfolio.workingcapitalloan` → `portfolio.workingcapitalloanproduct`: 80
+- `portfolio.workingcapitalloanproduct` → `portfolio.workingcapitalloan`: 12
+- `portfolio.workingcapitalloan` → `portfolio.loanaccount`: 70
+- `portfolio.workingcapitalloan` → `portfolio.delinquency`: 44
+- `cob` → `portfolio.loanaccount`: 52
+- `portfolio.loanaccount` → `cob`: 8
+- `cob` → `portfolio.savings`: 33
+- `portfolio.savings` → `cob`: 2
+- `cob` → `portfolio.workingcapitalloan`: 30
+- `portfolio.workingcapitalloan` → `cob`: 2
+- `portfolio.client` → `portfolio.savings`: 6
+- `portfolio.savings` → `portfolio.client`: 41
+- `portfolio.client` → `portfolio.loanaccount`: 2
+- `portfolio.loanaccount` → `portfolio.client`: 37
+- `portfolio.client` → `infrastructure.codes`: 35
+- `spm` → `portfolio.client`: 6
+- `template` → `command.core`: 10
+- `infrastructure.hooks` → `template`: 10
+- `infrastructure.campaigns` → `template`: 3
+- `infrastructure.campaigns` → `infrastructure.sms`: 19
+- `infrastructure.sms` → `infrastructure.campaigns`: 9
+- `infrastructure.campaigns` → `infrastructure.reportmailingjob`: 18
+- `infrastructure.campaigns` → `portfolio.client`: 15
+- `investor` → `portfolio.loanaccount`: 42
+- `portfolio.loanaccount` → `investor`: 2
+- `investor` → `portfolio.loanproduct`: 5
+- `investor` → `accounting.financialactivityaccount`: 4
+- `infrastructure.hooks` → `command.core`: 17
+- `infrastructure.hooks` → `portfolio.client`: 4
+- `infrastructure.hooks` → `infrastructure.sms`: 3

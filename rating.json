@@ -1,6 +1,6 @@
 {
   "schema" : 2,
-  "commit" : "fdd94f1df24b9d2f4b058f7d079c0fb9f1394bcf",
+  "commit" : "46c86f42c9ab31868a2ec1e8e172ed2d82065d3f",
   "score_formula" : "score = w_load * load / max_load + w_change * commits / max_commits + w_separability * separability; max — по ранжируемым кандидатам; separability = 1 - (depends_on_in + depends_on_out) / (depends_on_internal + depends_on_in + depends_on_out)",
   "weights" : {
     "load" : 0.4,
@@ -74,7 +74,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 2935,
           "depends_on_in" : 721,
@@ -141,6 +141,97 @@
             "portfolio.transfer" : 9,
             "portfolio.util" : 2,
             "portfolio.workingcapitalloan" : 70,
+            "useradministration" : 12,
+            "util" : 3,
+            "validation.constraints" : 4
+          },
+          "neighbors_in" : {
+            "accounting.accrual" : 2,
+            "accounting.journalentry" : 5,
+            "batch" : 40,
+            "cob" : 52,
+            "infrastructure.bulkimport" : 18,
+            "infrastructure.campaigns" : 13,
+            "infrastructure.configuration" : 3,
+            "infrastructure.core" : 1,
+            "infrastructure.event" : 157,
+            "infrastructure.jobs" : 8,
+            "interoperation" : 5,
+            "investor" : 42,
+            "notification" : 2,
+            "organisation.staff" : 1,
+            "portfolio.account" : 31,
+            "portfolio.accountdetails" : 7,
+            "portfolio.calendar" : 7,
+            "portfolio.client" : 2,
+            "portfolio.collateral" : 5,
+            "portfolio.collateralmanagement" : 22,
+            "portfolio.collectionsheet" : 1,
+            "portfolio.configuration" : 2,
+            "portfolio.delinquency" : 58,
+            "portfolio.group" : 7,
+            "portfolio.interestpauses" : 10,
+            "portfolio.loanorigination" : 5,
+            "portfolio.loanproduct" : 108,
+            "portfolio.note" : 7,
+            "portfolio.repaymentwithpostdatedchecks" : 15,
+            "portfolio.savings" : 3,
+            "portfolio.search" : 3,
+            "portfolio.transfer" : 8,
+            "portfolio.util" : 1,
+            "portfolio.workingcapitalloan" : 70
+          },
+          "neighbors_out" : {
+            "accounting.common" : 6,
+            "accounting.journalentry" : 9,
+            "accounting.provisioning" : 3,
+            "cob" : 8,
+            "commands" : 178,
+            "infrastructure" : 17,
+            "infrastructure.accountnumberformat" : 6,
+            "infrastructure.bulkimport" : 7,
+            "infrastructure.businessdate" : 1,
+            "infrastructure.codes" : 47,
+            "infrastructure.configuration" : 42,
+            "infrastructure.core" : 1023,
+            "infrastructure.dataqueries" : 19,
+            "infrastructure.entityaccess" : 3,
+            "infrastructure.event" : 261,
+            "infrastructure.jobs" : 23,
+            "infrastructure.security" : 30,
+            "investor" : 2,
+            "organisation.holiday" : 38,
+            "organisation.monetary" : 238,
+            "organisation.office" : 16,
+            "organisation.provisioning" : 3,
+            "organisation.staff" : 27,
+            "organisation.teller" : 2,
+            "organisation.workingdays" : 33,
+            "portfolio.account" : 75,
+            "portfolio.accountdetails" : 22,
+            "portfolio.calendar" : 87,
+            "portfolio.charge" : 96,
+            "portfolio.client" : 37,
+            "portfolio.collateral" : 1,
+            "portfolio.collateralmanagement" : 12,
+            "portfolio.collectionsheet" : 8,
+            "portfolio.common" : 80,
+            "portfolio.delinquency" : 29,
+            "portfolio.floatingrates" : 20,
+            "portfolio.fund" : 13,
+            "portfolio.group" : 37,
+            "portfolio.interestpauses" : 5,
+            "portfolio.loanorigination" : 3,
+            "portfolio.loanproduct" : 252,
+            "portfolio.note" : 25,
+            "portfolio.paymentdetail" : 28,
+            "portfolio.paymenttype" : 7,
+            "portfolio.rate" : 8,
+            "portfolio.repaymentwithpostdatedchecks" : 10,
+            "portfolio.savings" : 25,
+            "portfolio.tax" : 6,
+            "portfolio.transfer" : 1,
+            "portfolio.util" : 1,
             "useradministration" : 12,
             "util" : 3,
             "validation.constraints" : 4
@@ -220,7 +311,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 1404,
           "depends_on_in" : 304,
@@ -274,6 +365,77 @@
             "portfolio.shareaccounts" : 17,
             "portfolio.tax" : 48,
             "portfolio.transfer" : 6,
+            "useradministration" : 20
+          },
+          "neighbors_in" : {
+            "accounting.journalentry" : 4,
+            "accounting.productaccountmapping" : 1,
+            "accounting.producttoaccountmapping" : 2,
+            "batch" : 8,
+            "cob" : 33,
+            "commands" : 9,
+            "infrastructure.bulkimport" : 46,
+            "infrastructure.campaigns" : 7,
+            "infrastructure.dataqueries" : 5,
+            "infrastructure.entityaccess" : 2,
+            "infrastructure.event" : 30,
+            "interoperation" : 27,
+            "notification" : 5,
+            "organisation.staff" : 1,
+            "portfolio.account" : 32,
+            "portfolio.accountdetails" : 10,
+            "portfolio.charge" : 1,
+            "portfolio.client" : 6,
+            "portfolio.collectionsheet" : 6,
+            "portfolio.group" : 5,
+            "portfolio.interestratechart" : 6,
+            "portfolio.loanaccount" : 25,
+            "portfolio.note" : 8,
+            "portfolio.search" : 3,
+            "portfolio.shareaccounts" : 17,
+            "portfolio.transfer" : 5
+          },
+          "neighbors_out" : {
+            "accounting.common" : 25,
+            "accounting.glaccount" : 12,
+            "accounting.journalentry" : 5,
+            "accounting.producttoaccountmapping" : 21,
+            "adhocquery" : 4,
+            "cob" : 2,
+            "commands" : 206,
+            "infrastructure.accountnumberformat" : 14,
+            "infrastructure.bulkimport" : 9,
+            "infrastructure.codes" : 5,
+            "infrastructure.configuration" : 19,
+            "infrastructure.core" : 741,
+            "infrastructure.dataqueries" : 21,
+            "infrastructure.entityaccess" : 5,
+            "infrastructure.event" : 16,
+            "infrastructure.jobs" : 17,
+            "infrastructure.security" : 53,
+            "interoperation" : 1,
+            "organisation.holiday" : 3,
+            "organisation.monetary" : 104,
+            "organisation.office" : 4,
+            "organisation.staff" : 25,
+            "organisation.workingdays" : 3,
+            "portfolio" : 4,
+            "portfolio.account" : 49,
+            "portfolio.accountdetails" : 8,
+            "portfolio.calendar" : 32,
+            "portfolio.charge" : 68,
+            "portfolio.client" : 41,
+            "portfolio.collectionsheet" : 1,
+            "portfolio.common" : 16,
+            "portfolio.group" : 45,
+            "portfolio.interestratechart" : 51,
+            "portfolio.loanaccount" : 3,
+            "portfolio.note" : 9,
+            "portfolio.paymentdetail" : 28,
+            "portfolio.paymenttype" : 28,
+            "portfolio.search" : 11,
+            "portfolio.tax" : 48,
+            "portfolio.transfer" : 1,
             "useradministration" : 20
           }
         }
@@ -349,7 +511,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 906,
           "depends_on_in" : 166,
@@ -386,6 +548,46 @@
             "portfolio.workingcapitalloanbreach" : 14,
             "portfolio.workingcapitalloannearbreach" : 13,
             "portfolio.workingcapitalloanproduct" : 92,
+            "useradministration" : 7
+          },
+          "neighbors_in" : {
+            "accounting.journalentry" : 4,
+            "batch" : 38,
+            "cob" : 30,
+            "infrastructure.event" : 59,
+            "infrastructure.jobs" : 3,
+            "portfolio.account" : 2,
+            "portfolio.accountdetails" : 1,
+            "portfolio.loanorigination" : 8,
+            "portfolio.workingcapitalloanbreach" : 5,
+            "portfolio.workingcapitalloannearbreach" : 4,
+            "portfolio.workingcapitalloanproduct" : 12
+          },
+          "neighbors_out" : {
+            "cob" : 2,
+            "commands" : 88,
+            "infrastructure.accountnumberformat" : 4,
+            "infrastructure.codes" : 20,
+            "infrastructure.configuration" : 3,
+            "infrastructure.core" : 365,
+            "infrastructure.dataqueries" : 4,
+            "infrastructure.event" : 92,
+            "infrastructure.security" : 14,
+            "organisation.monetary" : 45,
+            "organisation.office" : 1,
+            "portfolio.accountdetails" : 3,
+            "portfolio.charge" : 19,
+            "portfolio.client" : 13,
+            "portfolio.delinquency" : 44,
+            "portfolio.fund" : 6,
+            "portfolio.loanaccount" : 70,
+            "portfolio.loanorigination" : 3,
+            "portfolio.loanproduct" : 17,
+            "portfolio.paymentdetail" : 10,
+            "portfolio.paymenttype" : 4,
+            "portfolio.workingcapitalloanbreach" : 9,
+            "portfolio.workingcapitalloannearbreach" : 9,
+            "portfolio.workingcapitalloanproduct" : 80,
             "useradministration" : 7
           }
         }
@@ -461,7 +663,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 598,
           "depends_on_in" : 53,
@@ -485,6 +687,33 @@
             "portfolio.loanaccount" : 60,
             "portfolio.savings" : 35,
             "portfolio.workingcapitalloan" : 32,
+            "portfolio.workingcapitalloanproduct" : 1,
+            "useradministration" : 4
+          },
+          "neighbors_in" : {
+            "core.exceptionmapper" : 2,
+            "infrastructure.core" : 1,
+            "infrastructure.event" : 10,
+            "infrastructure.jobs" : 23,
+            "investor" : 3,
+            "portfolio.account" : 2,
+            "portfolio.loanaccount" : 8,
+            "portfolio.savings" : 2,
+            "portfolio.workingcapitalloan" : 2
+          },
+          "neighbors_out" : {
+            "commands" : 9,
+            "infrastructure.businessdate" : 16,
+            "infrastructure.configuration" : 3,
+            "infrastructure.core" : 158,
+            "infrastructure.event" : 25,
+            "infrastructure.jobs" : 38,
+            "infrastructure.security" : 4,
+            "infrastructure.springbatch" : 19,
+            "portfolio.delinquency" : 4,
+            "portfolio.loanaccount" : 52,
+            "portfolio.savings" : 33,
+            "portfolio.workingcapitalloan" : 30,
             "portfolio.workingcapitalloanproduct" : 1,
             "useradministration" : 4
           }
@@ -561,7 +790,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 379,
           "depends_on_in" : 252,
@@ -612,6 +841,65 @@
             "portfolio.workingcapitalloan" : 13,
             "spm" : 6,
             "useradministration" : 7,
+            "validation.constraints" : 1
+          },
+          "neighbors_in" : {
+            "accounting.journalentry" : 2,
+            "batch" : 3,
+            "commands" : 4,
+            "infrastructure.bulkimport" : 17,
+            "infrastructure.campaigns" : 15,
+            "infrastructure.dataqueries" : 1,
+            "infrastructure.event" : 12,
+            "infrastructure.hooks" : 4,
+            "infrastructure.sms" : 3,
+            "notification" : 1,
+            "organisation.staff" : 1,
+            "portfolio.account" : 18,
+            "portfolio.accountdetails" : 3,
+            "portfolio.address" : 5,
+            "portfolio.calendar" : 3,
+            "portfolio.charge" : 3,
+            "portfolio.collateralmanagement" : 9,
+            "portfolio.group" : 18,
+            "portfolio.interestratechart" : 4,
+            "portfolio.loanaccount" : 37,
+            "portfolio.meeting" : 7,
+            "portfolio.note" : 5,
+            "portfolio.savings" : 41,
+            "portfolio.search" : 1,
+            "portfolio.shareaccounts" : 6,
+            "portfolio.transfer" : 9,
+            "portfolio.workingcapitalloan" : 13,
+            "spm" : 6,
+            "useradministration" : 1
+          },
+          "neighbors_out" : {
+            "command.core" : 21,
+            "commands" : 48,
+            "infrastructure.accountnumberformat" : 4,
+            "infrastructure.bulkimport" : 3,
+            "infrastructure.codes" : 35,
+            "infrastructure.configuration" : 6,
+            "infrastructure.core" : 243,
+            "infrastructure.dataqueries" : 16,
+            "infrastructure.documentmanagement" : 1,
+            "infrastructure.event" : 11,
+            "infrastructure.security" : 24,
+            "organisation.holiday" : 1,
+            "organisation.monetary" : 17,
+            "organisation.office" : 9,
+            "organisation.staff" : 8,
+            "organisation.workingdays" : 1,
+            "portfolio.address" : 17,
+            "portfolio.charge" : 9,
+            "portfolio.collateralmanagement" : 1,
+            "portfolio.group" : 8,
+            "portfolio.loanaccount" : 2,
+            "portfolio.paymentdetail" : 5,
+            "portfolio.paymenttype" : 2,
+            "portfolio.savings" : 6,
+            "useradministration" : 6,
             "validation.constraints" : 1
           }
         }
@@ -690,7 +978,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 85,
           "depends_on_in" : 0,
@@ -699,6 +987,13 @@
         },
         "inputs" : {
           "neighbors" : {
+            "infrastructure.core" : 20,
+            "infrastructure.security" : 8,
+            "portfolio.client" : 6,
+            "useradministration" : 3
+          },
+          "neighbors_in" : { },
+          "neighbors_out" : {
             "infrastructure.core" : 20,
             "infrastructure.security" : 8,
             "portfolio.client" : 6,
@@ -777,7 +1072,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 84,
           "depends_on_in" : 14,
@@ -791,6 +1086,15 @@
             "infrastructure.core" : 13,
             "infrastructure.hooks" : 10,
             "infrastructure.security" : 1
+          },
+          "neighbors_in" : {
+            "infrastructure.campaigns" : 3,
+            "infrastructure.hooks" : 10,
+            "infrastructure.security" : 1
+          },
+          "neighbors_out" : {
+            "command.core" : 10,
+            "infrastructure.core" : 13
           }
         }
       },
@@ -865,7 +1169,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 215,
           "depends_on_in" : 11,
@@ -885,6 +1189,33 @@
             "infrastructure.reportmailingjob" : 18,
             "infrastructure.security" : 8,
             "infrastructure.sms" : 28,
+            "organisation.office" : 3,
+            "organisation.staff" : 3,
+            "portfolio.calendar" : 12,
+            "portfolio.client" : 15,
+            "portfolio.common" : 2,
+            "portfolio.group" : 8,
+            "portfolio.loanaccount" : 13,
+            "portfolio.savings" : 7,
+            "template" : 3,
+            "useradministration" : 4
+          },
+          "neighbors_in" : {
+            "infrastructure.configuration" : 2,
+            "infrastructure.sms" : 9
+          },
+          "neighbors_out" : {
+            "commands" : 44,
+            "infrastructure.configuration" : 3,
+            "infrastructure.core" : 180,
+            "infrastructure.dataqueries" : 22,
+            "infrastructure.event" : 16,
+            "infrastructure.gcm" : 2,
+            "infrastructure.jobs" : 7,
+            "infrastructure.report" : 3,
+            "infrastructure.reportmailingjob" : 18,
+            "infrastructure.security" : 8,
+            "infrastructure.sms" : 19,
             "organisation.office" : 3,
             "organisation.staff" : 3,
             "portfolio.calendar" : 12,
@@ -969,7 +1300,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 263,
           "depends_on_in" : 11,
@@ -996,6 +1327,31 @@
             "portfolio" : 2,
             "portfolio.common" : 1,
             "portfolio.loanaccount" : 44,
+            "portfolio.loanproduct" : 5
+          },
+          "neighbors_in" : {
+            "accounting.journalentry" : 9,
+            "portfolio.loanaccount" : 2
+          },
+          "neighbors_out" : {
+            "accounting.closure" : 2,
+            "accounting.common" : 2,
+            "accounting.financialactivityaccount" : 4,
+            "accounting.glaccount" : 2,
+            "accounting.journalentry" : 13,
+            "accounting.producttoaccountmapping" : 4,
+            "batch" : 1,
+            "cob" : 3,
+            "commands" : 26,
+            "infrastructure.configuration" : 3,
+            "infrastructure.core" : 126,
+            "infrastructure.event" : 16,
+            "infrastructure.security" : 2,
+            "organisation.monetary" : 3,
+            "organisation.office" : 2,
+            "portfolio" : 2,
+            "portfolio.common" : 1,
+            "portfolio.loanaccount" : 42,
             "portfolio.loanproduct" : 5
           }
         }
@@ -1071,7 +1427,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 134,
           "depends_on_in" : 2,
@@ -1083,6 +1439,19 @@
             "batch" : 1,
             "command.core" : 17,
             "commands" : 2,
+            "infrastructure.core" : 30,
+            "infrastructure.security" : 1,
+            "infrastructure.sms" : 3,
+            "portfolio.client" : 4,
+            "template" : 10,
+            "useradministration" : 3
+          },
+          "neighbors_in" : {
+            "commands" : 2
+          },
+          "neighbors_out" : {
+            "batch" : 1,
+            "command.core" : 17,
             "infrastructure.core" : 30,
             "infrastructure.security" : 1,
             "infrastructure.sms" : 3,
@@ -1163,7 +1532,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 211,
           "depends_on_in" : 158,
@@ -1193,6 +1562,42 @@
             "portfolio.savings" : 26,
             "portfolio.search" : 15,
             "portfolio.workingcapitalloan" : 4,
+            "useradministration" : 9,
+            "util" : 1
+          },
+          "neighbors_in" : {
+            "batch" : 8,
+            "commands" : 1,
+            "infrastructure.bulkimport" : 13,
+            "infrastructure.campaigns" : 22,
+            "infrastructure.configuration" : 1,
+            "infrastructure.core" : 6,
+            "infrastructure.event" : 1,
+            "infrastructure.jobs" : 1,
+            "infrastructure.report" : 1,
+            "infrastructure.reportmailingjob" : 6,
+            "infrastructure.s3" : 2,
+            "infrastructure.survey" : 12,
+            "portfolio.client" : 16,
+            "portfolio.group" : 14,
+            "portfolio.loanaccount" : 19,
+            "portfolio.loanproduct" : 9,
+            "portfolio.savings" : 21,
+            "portfolio.search" : 1,
+            "portfolio.workingcapitalloan" : 4
+          },
+          "neighbors_out" : {
+            "commands" : 30,
+            "infrastructure.codes" : 2,
+            "infrastructure.configuration" : 6,
+            "infrastructure.core" : 180,
+            "infrastructure.event" : 6,
+            "infrastructure.report" : 8,
+            "infrastructure.security" : 20,
+            "portfolio.client" : 1,
+            "portfolio.loanproduct" : 5,
+            "portfolio.savings" : 5,
+            "portfolio.search" : 14,
             "useradministration" : 9,
             "util" : 1
           }
@@ -1269,7 +1674,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 120,
           "depends_on_in" : 6,
@@ -1285,6 +1690,19 @@
             "infrastructure.security" : 3,
             "portfolio.loanaccount" : 8,
             "portfolio.workingcapitalloan" : 11
+          },
+          "neighbors_in" : {
+            "portfolio.loanaccount" : 3,
+            "portfolio.workingcapitalloan" : 3
+          },
+          "neighbors_out" : {
+            "commands" : 23,
+            "infrastructure.codes" : 14,
+            "infrastructure.configuration" : 3,
+            "infrastructure.core" : 71,
+            "infrastructure.security" : 3,
+            "portfolio.loanaccount" : 5,
+            "portfolio.workingcapitalloan" : 8
           }
         }
       },
@@ -1359,7 +1777,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 154,
           "depends_on_in" : 13,
@@ -1375,6 +1793,20 @@
             "portfolio.client" : 10,
             "portfolio.collateral" : 1,
             "portfolio.loanaccount" : 34,
+            "portfolio.loanproduct" : 3
+          },
+          "neighbors_in" : {
+            "portfolio.client" : 1,
+            "portfolio.loanaccount" : 12
+          },
+          "neighbors_out" : {
+            "command.core" : 24,
+            "infrastructure.codes" : 2,
+            "infrastructure.core" : 17,
+            "organisation.monetary" : 6,
+            "portfolio.client" : 9,
+            "portfolio.collateral" : 1,
+            "portfolio.loanaccount" : 22,
             "portfolio.loanproduct" : 3
           }
         }
@@ -1450,7 +1882,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 230,
           "depends_on_in" : 118,
@@ -1485,6 +1917,42 @@
             "portfolio.workingcapitalloanproduct" : 1,
             "useradministration" : 6,
             "~org.springframework.batch" : 2
+          },
+          "neighbors_in" : {
+            "accounting.glaccount" : 1,
+            "accounting.jobs" : 1,
+            "cob" : 38,
+            "commands" : 3,
+            "infrastructure.businessdate" : 2,
+            "infrastructure.campaigns" : 7,
+            "infrastructure.core" : 7,
+            "infrastructure.event" : 3,
+            "infrastructure.security" : 10,
+            "portfolio.account" : 2,
+            "portfolio.loanaccount" : 23,
+            "portfolio.savings" : 17,
+            "portfolio.shareaccounts" : 2,
+            "~org.springframework.batch" : 2
+          },
+          "neighbors_out" : {
+            "accounting.retainedearning" : 3,
+            "batch" : 5,
+            "cob" : 23,
+            "command.core" : 7,
+            "commands" : 10,
+            "infrastructure.businessdate" : 20,
+            "infrastructure.configuration" : 5,
+            "infrastructure.core" : 135,
+            "infrastructure.dataqueries" : 1,
+            "infrastructure.report" : 1,
+            "infrastructure.security" : 9,
+            "infrastructure.springbatch" : 4,
+            "portfolio" : 4,
+            "portfolio.loanaccount" : 8,
+            "portfolio.loanproduct" : 2,
+            "portfolio.workingcapitalloan" : 3,
+            "portfolio.workingcapitalloanproduct" : 1,
+            "useradministration" : 6
           }
         }
       },
@@ -1559,7 +2027,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 331,
           "depends_on_in" : 369,
@@ -1607,6 +2075,58 @@
             "portfolio.util" : 1,
             "portfolio.workingcapitalloan" : 17,
             "portfolio.workingcapitalloanproduct" : 30
+          },
+          "neighbors_in" : {
+            "accounting.journalentry" : 1,
+            "accounting.productaccountmapping" : 1,
+            "accounting.provisioning" : 4,
+            "commands" : 4,
+            "infrastructure.bulkimport" : 6,
+            "infrastructure.core" : 1,
+            "infrastructure.creditbureau" : 4,
+            "infrastructure.dataqueries" : 5,
+            "infrastructure.entityaccess" : 2,
+            "infrastructure.event" : 5,
+            "infrastructure.jobs" : 2,
+            "investor" : 5,
+            "notification" : 1,
+            "organisation.provisioning" : 11,
+            "portfolio.accountdetails" : 1,
+            "portfolio.collateralmanagement" : 3,
+            "portfolio.collectionsheet" : 2,
+            "portfolio.delinquency" : 6,
+            "portfolio.loanaccount" : 252,
+            "portfolio.rate" : 1,
+            "portfolio.search" : 5,
+            "portfolio.workingcapitalloan" : 17,
+            "portfolio.workingcapitalloanproduct" : 30
+          },
+          "neighbors_out" : {
+            "accounting.common" : 7,
+            "accounting.glaccount" : 3,
+            "accounting.producttoaccountmapping" : 12,
+            "command.core" : 10,
+            "commands" : 7,
+            "infrastructure.codes" : 3,
+            "infrastructure.configuration" : 1,
+            "infrastructure.core" : 112,
+            "infrastructure.dataqueries" : 9,
+            "infrastructure.entityaccess" : 5,
+            "infrastructure.event" : 3,
+            "infrastructure.security" : 7,
+            "organisation.monetary" : 31,
+            "portfolio" : 1,
+            "portfolio.accountdetails" : 1,
+            "portfolio.calendar" : 2,
+            "portfolio.charge" : 12,
+            "portfolio.common" : 49,
+            "portfolio.delinquency" : 17,
+            "portfolio.floatingrates" : 12,
+            "portfolio.fund" : 8,
+            "portfolio.loanaccount" : 108,
+            "portfolio.paymenttype" : 3,
+            "portfolio.rate" : 10,
+            "portfolio.util" : 1
           }
         }
       },
@@ -1681,7 +2201,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 328,
           "depends_on_in" : 152,
@@ -1715,6 +2235,48 @@
             "portfolio.savings" : 50,
             "portfolio.search" : 1,
             "portfolio.transfer" : 11,
+            "useradministration" : 4
+          },
+          "neighbors_in" : {
+            "infrastructure.bulkimport" : 14,
+            "infrastructure.campaigns" : 8,
+            "infrastructure.core" : 2,
+            "infrastructure.sms" : 3,
+            "portfolio.account" : 1,
+            "portfolio.accountdetails" : 1,
+            "portfolio.calendar" : 3,
+            "portfolio.client" : 8,
+            "portfolio.collectionsheet" : 9,
+            "portfolio.loanaccount" : 37,
+            "portfolio.meeting" : 6,
+            "portfolio.note" : 4,
+            "portfolio.savings" : 45,
+            "portfolio.search" : 1,
+            "portfolio.transfer" : 10
+          },
+          "neighbors_out" : {
+            "command.core" : 58,
+            "commands" : 4,
+            "infrastructure.accountnumberformat" : 4,
+            "infrastructure.bulkimport" : 6,
+            "infrastructure.codes" : 16,
+            "infrastructure.configuration" : 4,
+            "infrastructure.core" : 127,
+            "infrastructure.dataqueries" : 14,
+            "infrastructure.event" : 4,
+            "infrastructure.security" : 25,
+            "organisation.office" : 13,
+            "organisation.staff" : 12,
+            "portfolio.account" : 2,
+            "portfolio.accountdetails" : 4,
+            "portfolio.calendar" : 19,
+            "portfolio.client" : 18,
+            "portfolio.collectionsheet" : 5,
+            "portfolio.loanaccount" : 7,
+            "portfolio.meeting" : 4,
+            "portfolio.note" : 3,
+            "portfolio.savings" : 5,
+            "portfolio.transfer" : 1,
             "useradministration" : 4
           }
         }
@@ -1790,7 +2352,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 403,
           "depends_on_in" : 44,
@@ -1828,6 +2390,49 @@
             "portfolio.shareaccounts" : 2,
             "portfolio.shareproducts" : 4,
             "useradministration" : 10,
+            "util" : 1
+          },
+          "neighbors_in" : {
+            "accounting.glaccount" : 3,
+            "accounting.journalentry" : 3,
+            "organisation.office" : 3,
+            "organisation.staff" : 4,
+            "portfolio.accounts" : 3,
+            "portfolio.client" : 3,
+            "portfolio.group" : 6,
+            "portfolio.loanaccount" : 7,
+            "portfolio.savings" : 9,
+            "useradministration" : 3
+          },
+          "neighbors_out" : {
+            "accounting.glaccount" : 12,
+            "accounting.journalentry" : 4,
+            "command.core" : 5,
+            "commands" : 45,
+            "infrastructure.codes" : 8,
+            "infrastructure.contentstore" : 2,
+            "infrastructure.core" : 78,
+            "infrastructure.dataqueries" : 13,
+            "infrastructure.documentmanagement" : 9,
+            "infrastructure.security" : 8,
+            "organisation.monetary" : 10,
+            "organisation.office" : 20,
+            "organisation.staff" : 8,
+            "portfolio.address" : 2,
+            "portfolio.calendar" : 13,
+            "portfolio.charge" : 5,
+            "portfolio.client" : 17,
+            "portfolio.fund" : 3,
+            "portfolio.group" : 14,
+            "portfolio.loanaccount" : 18,
+            "portfolio.loanproduct" : 6,
+            "portfolio.paymenttype" : 3,
+            "portfolio.products" : 2,
+            "portfolio.savings" : 46,
+            "portfolio.search" : 1,
+            "portfolio.shareaccounts" : 2,
+            "portfolio.shareproducts" : 4,
+            "useradministration" : 7,
             "util" : 1
           }
         }
@@ -1915,7 +2520,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 90,
           "depends_on_in" : 15,
@@ -1931,6 +2536,19 @@
             "infrastructure.event" : 7,
             "organisation.staff" : 1,
             "portfolio.client" : 1,
+            "util" : 2
+          },
+          "neighbors_in" : {
+            "infrastructure.bulkimport" : 9,
+            "infrastructure.event" : 4,
+            "organisation.staff" : 1,
+            "portfolio.client" : 1
+          },
+          "neighbors_out" : {
+            "command.core" : 20,
+            "infrastructure.contentstore" : 19,
+            "infrastructure.core" : 5,
+            "infrastructure.event" : 3,
             "util" : 2
           }
         }
@@ -2006,7 +2624,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 11,
           "depends_on_in" : 0,
@@ -2015,6 +2633,10 @@
         },
         "inputs" : {
           "neighbors" : {
+            "command.core" : 6
+          },
+          "neighbors_in" : { },
+          "neighbors_out" : {
             "command.core" : 6
           }
         }
@@ -2090,7 +2712,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 187,
           "depends_on_in" : 58,
@@ -2129,6 +2751,52 @@
             "portfolio.paymenttype" : 2,
             "portfolio.savings" : 9,
             "portfolio.shareaccounts" : 4,
+            "portfolio.workingcapitalloan" : 4,
+            "useradministration" : 2
+          },
+          "neighbors_in" : {
+            "accounting.common" : 2,
+            "accounting.glaccount" : 6,
+            "accounting.jobs" : 2,
+            "accounting.provisioning" : 1,
+            "accounting.rule" : 3,
+            "infrastructure.bulkimport" : 4,
+            "infrastructure.event" : 6,
+            "investor" : 13,
+            "organisation.teller" : 4,
+            "portfolio.loanaccount" : 9,
+            "portfolio.savings" : 5,
+            "portfolio.shareaccounts" : 3
+          },
+          "neighbors_out" : {
+            "accounting.closure" : 11,
+            "accounting.common" : 6,
+            "accounting.financialactivityaccount" : 6,
+            "accounting.glaccount" : 23,
+            "accounting.producttoaccountmapping" : 6,
+            "accounting.provisioning" : 3,
+            "accounting.rule" : 3,
+            "commands" : 11,
+            "infrastructure.bulkimport" : 3,
+            "infrastructure.codes" : 1,
+            "infrastructure.configuration" : 2,
+            "infrastructure.core" : 83,
+            "infrastructure.event" : 3,
+            "infrastructure.security" : 5,
+            "investor" : 9,
+            "organisation.monetary" : 5,
+            "organisation.office" : 18,
+            "portfolio" : 7,
+            "portfolio.account" : 3,
+            "portfolio.charge" : 1,
+            "portfolio.client" : 2,
+            "portfolio.loanaccount" : 5,
+            "portfolio.loanproduct" : 1,
+            "portfolio.note" : 3,
+            "portfolio.paymentdetail" : 8,
+            "portfolio.paymenttype" : 2,
+            "portfolio.savings" : 4,
+            "portfolio.shareaccounts" : 1,
             "portfolio.workingcapitalloan" : 4,
             "useradministration" : 2
           }
@@ -2205,7 +2873,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 79,
           "depends_on_in" : 21,
@@ -2217,6 +2885,13 @@
             "infrastructure.bulkimport" : 2,
             "infrastructure.core" : 19,
             "infrastructure.documentmanagement" : 19
+          },
+          "neighbors_in" : {
+            "infrastructure.bulkimport" : 2,
+            "infrastructure.documentmanagement" : 19
+          },
+          "neighbors_out" : {
+            "infrastructure.core" : 19
           }
         }
       },
@@ -2291,7 +2966,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 198,
           "depends_on_in" : 51,
@@ -2307,6 +2982,18 @@
             "portfolio.client" : 4,
             "portfolio.common" : 10,
             "portfolio.savings" : 57
+          },
+          "neighbors_in" : {
+            "portfolio.savings" : 51
+          },
+          "neighbors_out" : {
+            "command.core" : 20,
+            "infrastructure.codes" : 7,
+            "infrastructure.core" : 72,
+            "organisation.monetary" : 3,
+            "portfolio.client" : 4,
+            "portfolio.common" : 10,
+            "portfolio.savings" : 6
           }
         }
       },
@@ -2381,7 +3068,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 70,
           "depends_on_in" : 32,
@@ -2394,6 +3081,14 @@
             "infrastructure.core" : 11,
             "portfolio.loanaccount" : 20,
             "portfolio.loanproduct" : 12
+          },
+          "neighbors_in" : {
+            "portfolio.loanaccount" : 20,
+            "portfolio.loanproduct" : 12
+          },
+          "neighbors_out" : {
+            "command.core" : 7,
+            "infrastructure.core" : 11
           }
         }
       },
@@ -2468,7 +3163,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 128,
           "depends_on_in" : 1,
@@ -2488,6 +3183,23 @@
             "portfolio.paymentdetail" : 1,
             "portfolio.paymenttype" : 3,
             "portfolio.savings" : 28,
+            "useradministration" : 1
+          },
+          "neighbors_in" : {
+            "portfolio.savings" : 1
+          },
+          "neighbors_out" : {
+            "commands" : 21,
+            "infrastructure.core" : 75,
+            "infrastructure.security" : 3,
+            "organisation.monetary" : 9,
+            "portfolio.account" : 1,
+            "portfolio.accountdetails" : 1,
+            "portfolio.loanaccount" : 5,
+            "portfolio.note" : 3,
+            "portfolio.paymentdetail" : 1,
+            "portfolio.paymenttype" : 3,
+            "portfolio.savings" : 27,
             "useradministration" : 1
           }
         }
@@ -2565,7 +3277,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 194,
           "depends_on_in" : 110,
@@ -2586,6 +3298,25 @@
             "portfolio.loanproduct" : 23,
             "portfolio.workingcapitalloan" : 44,
             "portfolio.workingcapitalloanproduct" : 10
+          },
+          "neighbors_in" : {
+            "cob" : 4,
+            "infrastructure.event" : 5,
+            "portfolio.configuration" : 1,
+            "portfolio.loanaccount" : 29,
+            "portfolio.loanproduct" : 17,
+            "portfolio.workingcapitalloan" : 44,
+            "portfolio.workingcapitalloanproduct" : 10
+          },
+          "neighbors_out" : {
+            "commands" : 19,
+            "infrastructure.configuration" : 3,
+            "infrastructure.core" : 76,
+            "infrastructure.event" : 6,
+            "infrastructure.security" : 1,
+            "organisation.monetary" : 3,
+            "portfolio.loanaccount" : 58,
+            "portfolio.loanproduct" : 6
           }
         }
       },
@@ -2660,7 +3391,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 256,
           "depends_on_in" : 132,
@@ -2692,6 +3423,38 @@
             "portfolio.paymenttype" : 1,
             "portfolio.savings" : 81,
             "portfolio.shareaccounts" : 3,
+            "portfolio.workingcapitalloan" : 2
+          },
+          "neighbors_in" : {
+            "accounting.journalentry" : 3,
+            "interoperation" : 1,
+            "portfolio.group" : 2,
+            "portfolio.loanaccount" : 75,
+            "portfolio.savings" : 49,
+            "portfolio.shareaccounts" : 2
+          },
+          "neighbors_out" : {
+            "cob" : 2,
+            "command.core" : 10,
+            "commands" : 9,
+            "infrastructure.accountnumberformat" : 3,
+            "infrastructure.codes" : 1,
+            "infrastructure.configuration" : 5,
+            "infrastructure.core" : 108,
+            "infrastructure.jobs" : 2,
+            "infrastructure.security" : 11,
+            "infrastructure.springbatch" : 3,
+            "organisation.monetary" : 8,
+            "organisation.office" : 17,
+            "portfolio.client" : 18,
+            "portfolio.common" : 7,
+            "portfolio.group" : 1,
+            "portfolio.interestpauses" : 1,
+            "portfolio.loanaccount" : 31,
+            "portfolio.paymentdetail" : 8,
+            "portfolio.paymenttype" : 1,
+            "portfolio.savings" : 32,
+            "portfolio.shareaccounts" : 1,
             "portfolio.workingcapitalloan" : 2
           }
         }
@@ -2767,7 +3530,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 90,
           "depends_on_in" : 9,
@@ -2783,6 +3546,19 @@
             "portfolio.client" : 7,
             "portfolio.collectionsheet" : 3,
             "portfolio.group" : 10
+          },
+          "neighbors_in" : {
+            "portfolio.calendar" : 2,
+            "portfolio.collectionsheet" : 3,
+            "portfolio.group" : 4
+          },
+          "neighbors_out" : {
+            "command.core" : 13,
+            "infrastructure.configuration" : 2,
+            "infrastructure.core" : 20,
+            "portfolio.calendar" : 24,
+            "portfolio.client" : 7,
+            "portfolio.group" : 6
           }
         }
       },
@@ -2857,7 +3633,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 89,
           "depends_on_in" : 0,
@@ -2866,6 +3642,13 @@
         },
         "inputs" : {
           "neighbors" : {
+            "commands" : 26,
+            "infrastructure.core" : 81,
+            "infrastructure.security" : 13,
+            "portfolio.loanproduct" : 4
+          },
+          "neighbors_in" : { },
+          "neighbors_out" : {
             "commands" : 26,
             "infrastructure.core" : 81,
             "infrastructure.security" : 13,
@@ -2944,7 +3727,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 50,
           "depends_on_in" : 13,
@@ -2958,6 +3741,16 @@
             "infrastructure.core" : 11,
             "infrastructure.security" : 1,
             "investor" : 2,
+            "organisation.office" : 6
+          },
+          "neighbors_in" : {
+            "accounting.journalentry" : 11,
+            "investor" : 2
+          },
+          "neighbors_out" : {
+            "command.core" : 13,
+            "infrastructure.core" : 11,
+            "infrastructure.security" : 1,
             "organisation.office" : 6
           }
         }
@@ -3033,7 +3826,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 146,
           "depends_on_in" : 176,
@@ -3073,6 +3866,48 @@
             "portfolio.shareaccounts" : 2,
             "portfolio.workingcapitalloan" : 7,
             "spm" : 3
+          },
+          "neighbors_in" : {
+            "accounting.journalentry" : 2,
+            "accounting.provisioning" : 2,
+            "accounting.rule" : 1,
+            "cob" : 4,
+            "commands" : 12,
+            "infrastructure.bulkimport" : 7,
+            "infrastructure.campaigns" : 4,
+            "infrastructure.configuration" : 3,
+            "infrastructure.core" : 7,
+            "infrastructure.dataqueries" : 9,
+            "infrastructure.entityaccess" : 3,
+            "infrastructure.hooks" : 3,
+            "infrastructure.jobs" : 6,
+            "infrastructure.reportmailingjob" : 2,
+            "infrastructure.security" : 37,
+            "interoperation" : 1,
+            "notification" : 6,
+            "organisation.office" : 2,
+            "organisation.provisioning" : 1,
+            "organisation.teller" : 3,
+            "portfolio.client" : 6,
+            "portfolio.collectionsheet" : 1,
+            "portfolio.group" : 4,
+            "portfolio.loanaccount" : 12,
+            "portfolio.rate" : 5,
+            "portfolio.savings" : 20,
+            "portfolio.search" : 1,
+            "portfolio.shareaccounts" : 2,
+            "portfolio.workingcapitalloan" : 7,
+            "spm" : 3
+          },
+          "neighbors_out" : {
+            "commands" : 37,
+            "infrastructure.bulkimport" : 3,
+            "infrastructure.configuration" : 2,
+            "infrastructure.core" : 111,
+            "infrastructure.security" : 20,
+            "organisation.office" : 11,
+            "organisation.staff" : 9,
+            "portfolio.client" : 1
           }
         }
       },
@@ -3147,7 +3982,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 85,
           "depends_on_in" : 2,
@@ -3166,6 +4001,21 @@
             "organisation.office" : 10,
             "organisation.staff" : 12,
             "portfolio.loanaccount" : 2,
+            "useradministration" : 3
+          },
+          "neighbors_in" : {
+            "portfolio.loanaccount" : 2
+          },
+          "neighbors_out" : {
+            "accounting.financialactivityaccount" : 3,
+            "accounting.glaccount" : 2,
+            "accounting.journalentry" : 4,
+            "commands" : 19,
+            "infrastructure.core" : 65,
+            "infrastructure.security" : 6,
+            "organisation.monetary" : 5,
+            "organisation.office" : 10,
+            "organisation.staff" : 12,
             "useradministration" : 3
           }
         }
@@ -3241,7 +4091,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 24,
           "depends_on_in" : 9,
@@ -3254,6 +4104,16 @@
             "infrastructure.configuration" : 5,
             "infrastructure.core" : 9,
             "infrastructure.security" : 2
+          },
+          "neighbors_in" : {
+            "infrastructure.configuration" : 4,
+            "infrastructure.core" : 3,
+            "infrastructure.security" : 2
+          },
+          "neighbors_out" : {
+            "command.core" : 4,
+            "infrastructure.configuration" : 1,
+            "infrastructure.core" : 6
           }
         }
       },
@@ -3328,7 +4188,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 290,
           "depends_on_in" : 22,
@@ -3344,6 +4204,24 @@
             "infrastructure.jobs" : 5,
             "infrastructure.security" : 2,
             "investor" : 1,
+            "portfolio.client" : 3,
+            "portfolio.interestpauses" : 12,
+            "portfolio.loanaccount" : 40,
+            "portfolio.savings" : 8,
+            "portfolio.workingcapitalloan" : 38
+          },
+          "neighbors_in" : {
+            "commands" : 3,
+            "infrastructure.core" : 12,
+            "infrastructure.hooks" : 1,
+            "infrastructure.jobs" : 5,
+            "investor" : 1
+          },
+          "neighbors_out" : {
+            "commands" : 4,
+            "infrastructure.core" : 125,
+            "infrastructure.dataqueries" : 8,
+            "infrastructure.security" : 2,
             "portfolio.client" : 3,
             "portfolio.interestpauses" : 12,
             "portfolio.loanaccount" : 40,
@@ -3425,7 +4303,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 562,
           "depends_on_in" : 497,
@@ -3460,6 +4338,49 @@
             "portfolio.shareaccounts" : 10,
             "portfolio.shareproducts" : 5,
             "portfolio.workingcapitalloan" : 151
+          },
+          "neighbors_in" : {
+            "accounting.journalentry" : 3,
+            "cob" : 25,
+            "infrastructure.campaigns" : 16,
+            "infrastructure.core" : 1,
+            "infrastructure.dataqueries" : 6,
+            "infrastructure.documentmanagement" : 3,
+            "investor" : 16,
+            "notification" : 23,
+            "portfolio.client" : 11,
+            "portfolio.delinquency" : 6,
+            "portfolio.group" : 4,
+            "portfolio.interestpauses" : 4,
+            "portfolio.loanaccount" : 261,
+            "portfolio.loanproduct" : 3,
+            "portfolio.savings" : 16,
+            "portfolio.shareaccounts" : 4,
+            "portfolio.shareproducts" : 3,
+            "portfolio.workingcapitalloan" : 92
+          },
+          "neighbors_out" : {
+            "accounting.common" : 1,
+            "accounting.glaccount" : 1,
+            "accounting.journalentry" : 6,
+            "cob" : 10,
+            "command.core" : 4,
+            "infrastructure.configuration" : 2,
+            "infrastructure.core" : 45,
+            "infrastructure.dataqueries" : 1,
+            "infrastructure.documentmanagement" : 4,
+            "infrastructure.jobs" : 3,
+            "organisation.monetary" : 4,
+            "portfolio.client" : 12,
+            "portfolio.delinquency" : 5,
+            "portfolio.loanaccount" : 157,
+            "portfolio.loanproduct" : 5,
+            "portfolio.paymentdetail" : 2,
+            "portfolio.products" : 1,
+            "portfolio.savings" : 30,
+            "portfolio.shareaccounts" : 6,
+            "portfolio.shareproducts" : 2,
+            "portfolio.workingcapitalloan" : 59
           }
         }
       },
@@ -3534,7 +4455,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 500,
           "depends_on_in" : 6217,
@@ -3638,6 +4559,122 @@
             "spm" : 20,
             "template" : 13,
             "useradministration" : 118
+          },
+          "neighbors_in" : {
+            "(root)" : 2,
+            "accounting.accrual" : 18,
+            "accounting.closure" : 11,
+            "accounting.common" : 6,
+            "accounting.financialactivityaccount" : 26,
+            "accounting.glaccount" : 51,
+            "accounting.journalentry" : 83,
+            "accounting.productaccountmapping" : 4,
+            "accounting.producttoaccountmapping" : 17,
+            "accounting.provisioning" : 34,
+            "accounting.retainedearning" : 2,
+            "accounting.rule" : 30,
+            "accounting.trialbalance" : 1,
+            "adhocquery" : 25,
+            "batch" : 125,
+            "cob" : 158,
+            "commands" : 82,
+            "core.exceptionmapper" : 4,
+            "infrastructure" : 3,
+            "infrastructure.accountnumberformat" : 29,
+            "infrastructure.bulkimport" : 78,
+            "infrastructure.businessdate" : 11,
+            "infrastructure.cache" : 6,
+            "infrastructure.campaigns" : 180,
+            "infrastructure.codes" : 47,
+            "infrastructure.configuration" : 61,
+            "infrastructure.contentstore" : 19,
+            "infrastructure.creditbureau" : 81,
+            "infrastructure.dataqueries" : 180,
+            "infrastructure.documentmanagement" : 5,
+            "infrastructure.entityaccess" : 30,
+            "infrastructure.event" : 45,
+            "infrastructure.gcm" : 1,
+            "infrastructure.hooks" : 30,
+            "infrastructure.instancemode" : 5,
+            "infrastructure.jobs" : 135,
+            "infrastructure.openapi" : 2,
+            "infrastructure.report" : 1,
+            "infrastructure.reportmailingjob" : 60,
+            "infrastructure.s3" : 4,
+            "infrastructure.security" : 101,
+            "infrastructure.sms" : 44,
+            "infrastructure.springbatch" : 11,
+            "infrastructure.survey" : 32,
+            "interoperation" : 75,
+            "investor" : 126,
+            "notification" : 27,
+            "organisation.holiday" : 45,
+            "organisation.monetary" : 10,
+            "organisation.office" : 54,
+            "organisation.provisioning" : 61,
+            "organisation.staff" : 13,
+            "organisation.teller" : 65,
+            "organisation.workingdays" : 17,
+            "portfolio" : 2,
+            "portfolio.account" : 108,
+            "portfolio.accountdetails" : 10,
+            "portfolio.accounts" : 10,
+            "portfolio.address" : 11,
+            "portfolio.calendar" : 43,
+            "portfolio.charge" : 46,
+            "portfolio.client" : 243,
+            "portfolio.collateral" : 30,
+            "portfolio.collateralmanagement" : 17,
+            "portfolio.collectionsheet" : 44,
+            "portfolio.common" : 9,
+            "portfolio.delinquency" : 76,
+            "portfolio.floatingrates" : 11,
+            "portfolio.fund" : 20,
+            "portfolio.group" : 127,
+            "portfolio.interestpauses" : 23,
+            "portfolio.interestratechart" : 72,
+            "portfolio.loanaccount" : 1023,
+            "portfolio.loanorigination" : 71,
+            "portfolio.loanproduct" : 112,
+            "portfolio.meeting" : 20,
+            "portfolio.note" : 7,
+            "portfolio.paymentdetail" : 5,
+            "portfolio.paymenttype" : 8,
+            "portfolio.products" : 10,
+            "portfolio.rate" : 27,
+            "portfolio.repaymentwithpostdatedchecks" : 23,
+            "portfolio.savings" : 741,
+            "portfolio.search" : 21,
+            "portfolio.shareaccounts" : 76,
+            "portfolio.shareproducts" : 64,
+            "portfolio.tax" : 57,
+            "portfolio.transfer" : 27,
+            "portfolio.workingcapitalloan" : 365,
+            "portfolio.workingcapitalloanbreach" : 26,
+            "portfolio.workingcapitalloannearbreach" : 24,
+            "portfolio.workingcapitalloanproduct" : 91,
+            "spm" : 20,
+            "template" : 13,
+            "useradministration" : 111
+          },
+          "neighbors_out" : {
+            "batch" : 12,
+            "cob" : 1,
+            "commands" : 11,
+            "infrastructure.businessdate" : 4,
+            "infrastructure.cache" : 3,
+            "infrastructure.configuration" : 5,
+            "infrastructure.dataqueries" : 6,
+            "infrastructure.event" : 1,
+            "infrastructure.instancemode" : 3,
+            "infrastructure.jobs" : 7,
+            "infrastructure.security" : 31,
+            "notification" : 1,
+            "organisation.monetary" : 4,
+            "portfolio.group" : 2,
+            "portfolio.loanaccount" : 1,
+            "portfolio.loanproduct" : 1,
+            "useradministration" : 7
           }
         }
       },
@@ -3712,7 +4749,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 98,
           "depends_on_in" : 63,
@@ -3730,6 +4767,19 @@
             "portfolio.charge" : 9,
             "portfolio.loanaccount" : 6,
             "portfolio.savings" : 48
+          },
+          "neighbors_in" : {
+            "portfolio.charge" : 9,
+            "portfolio.loanaccount" : 6,
+            "portfolio.savings" : 48
+          },
+          "neighbors_out" : {
+            "accounting.common" : 2,
+            "accounting.glaccount" : 11,
+            "commands" : 14,
+            "infrastructure.core" : 57,
+            "infrastructure.security" : 2,
+            "organisation.monetary" : 1
           }
         }
       },
@@ -3804,7 +4854,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 69,
           "depends_on_in" : 2,
@@ -3816,6 +4866,21 @@
             "infrastructure.core" : 28,
             "infrastructure.event" : 23,
             "infrastructure.security" : 6,
+            "portfolio.client" : 1,
+            "portfolio.loanaccount" : 2,
+            "portfolio.loanproduct" : 1,
+            "portfolio.savings" : 5,
+            "portfolio.shareaccounts" : 1,
+            "useradministration" : 6
+          },
+          "neighbors_in" : {
+            "infrastructure.core" : 1,
+            "infrastructure.security" : 1
+          },
+          "neighbors_out" : {
+            "infrastructure.core" : 27,
+            "infrastructure.event" : 23,
+            "infrastructure.security" : 5,
             "portfolio.client" : 1,
             "portfolio.loanaccount" : 2,
             "portfolio.loanproduct" : 1,
@@ -3896,7 +4961,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 119,
           "depends_on_in" : 141,
@@ -3935,6 +5000,49 @@
             "portfolio.savings" : 19,
             "portfolio.workingcapitalloan" : 3,
             "useradministration" : 5
+          },
+          "neighbors_in" : {
+            "accounting.journalentry" : 2,
+            "cob" : 3,
+            "commands" : 5,
+            "infrastructure.businessdate" : 2,
+            "infrastructure.cache" : 1,
+            "infrastructure.campaigns" : 3,
+            "infrastructure.core" : 5,
+            "infrastructure.dataqueries" : 6,
+            "infrastructure.entityaccess" : 3,
+            "infrastructure.event" : 2,
+            "infrastructure.gcm" : 1,
+            "infrastructure.jobs" : 5,
+            "infrastructure.s3" : 1,
+            "infrastructure.security" : 3,
+            "investor" : 3,
+            "portfolio.account" : 5,
+            "portfolio.calendar" : 3,
+            "portfolio.charge" : 2,
+            "portfolio.client" : 6,
+            "portfolio.collectionsheet" : 1,
+            "portfolio.delinquency" : 3,
+            "portfolio.group" : 4,
+            "portfolio.loanaccount" : 42,
+            "portfolio.loanorigination" : 3,
+            "portfolio.loanproduct" : 1,
+            "portfolio.meeting" : 2,
+            "portfolio.savings" : 19,
+            "portfolio.workingcapitalloan" : 3,
+            "useradministration" : 2
+          },
+          "neighbors_out" : {
+            "commands" : 10,
+            "infrastructure.cache" : 4,
+            "infrastructure.campaigns" : 2,
+            "infrastructure.core" : 61,
+            "infrastructure.dataqueries" : 1,
+            "infrastructure.gcm" : 2,
+            "infrastructure.security" : 6,
+            "organisation.monetary" : 1,
+            "portfolio.loanaccount" : 3,
+            "useradministration" : 3
           }
         }
       },
@@ -4009,7 +5117,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 142,
           "depends_on_in" : 92,
@@ -4037,6 +5145,32 @@
             "portfolio.workingcapitalloan" : 92,
             "portfolio.workingcapitalloanbreach" : 17,
             "portfolio.workingcapitalloannearbreach" : 13
+          },
+          "neighbors_in" : {
+            "cob" : 1,
+            "infrastructure.jobs" : 1,
+            "portfolio.workingcapitalloan" : 80,
+            "portfolio.workingcapitalloanbreach" : 7,
+            "portfolio.workingcapitalloannearbreach" : 3
+          },
+          "neighbors_out" : {
+            "accounting.common" : 2,
+            "accounting.glaccount" : 8,
+            "accounting.producttoaccountmapping" : 13,
+            "commands" : 9,
+            "infrastructure.codes" : 4,
+            "infrastructure.core" : 91,
+            "infrastructure.security" : 1,
+            "organisation.monetary" : 12,
+            "portfolio" : 2,
+            "portfolio.charge" : 2,
+            "portfolio.delinquency" : 10,
+            "portfolio.fund" : 8,
+            "portfolio.loanproduct" : 30,
+            "portfolio.paymenttype" : 4,
+            "portfolio.workingcapitalloan" : 12,
+            "portfolio.workingcapitalloanbreach" : 10,
+            "portfolio.workingcapitalloannearbreach" : 10
           }
         }
       },
@@ -4111,7 +5245,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 43,
           "depends_on_in" : 0,
@@ -4120,6 +5254,13 @@
         },
         "inputs" : {
           "neighbors" : {
+            "commands" : 10,
+            "infrastructure.core" : 32,
+            "infrastructure.dataqueries" : 12,
+            "infrastructure.security" : 6
+          },
+          "neighbors_in" : { },
+          "neighbors_out" : {
             "commands" : 10,
             "infrastructure.core" : 32,
             "infrastructure.dataqueries" : 12,
@@ -4198,7 +5339,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 56,
           "depends_on_in" : 19,
@@ -4217,6 +5358,25 @@
             "portfolio.loanaccount" : 3,
             "portfolio.loanproduct" : 7,
             "portfolio.savings" : 7,
+            "useradministration" : 3
+          },
+          "neighbors_in" : {
+            "organisation.office" : 1,
+            "portfolio.charge" : 5,
+            "portfolio.loanaccount" : 3,
+            "portfolio.loanproduct" : 5,
+            "portfolio.savings" : 5
+          },
+          "neighbors_out" : {
+            "commands" : 9,
+            "infrastructure.codes" : 2,
+            "infrastructure.configuration" : 3,
+            "infrastructure.core" : 30,
+            "infrastructure.security" : 3,
+            "organisation.office" : 3,
+            "portfolio.charge" : 1,
+            "portfolio.loanproduct" : 2,
+            "portfolio.savings" : 2,
             "useradministration" : 3
           }
         }
@@ -4292,7 +5452,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 70,
           "depends_on_in" : 9,
@@ -4307,6 +5467,19 @@
             "infrastructure.core" : 61,
             "infrastructure.security" : 4,
             "portfolio.loanaccount" : 3,
+            "portfolio.loanproduct" : 11,
+            "useradministration" : 1
+          },
+          "neighbors_in" : {
+            "accounting.provisioning" : 6,
+            "portfolio.loanaccount" : 3
+          },
+          "neighbors_out" : {
+            "accounting.glaccount" : 11,
+            "accounting.provisioning" : 2,
+            "commands" : 18,
+            "infrastructure.core" : 61,
+            "infrastructure.security" : 4,
             "portfolio.loanproduct" : 11,
             "useradministration" : 1
           }
@@ -4383,7 +5556,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 38,
           "depends_on_in" : 19,
@@ -4398,6 +5571,17 @@
             "infrastructure.core" : 11,
             "infrastructure.security" : 3,
             "portfolio.client" : 22
+          },
+          "neighbors_in" : {
+            "infrastructure.bulkimport" : 2,
+            "portfolio.client" : 17
+          },
+          "neighbors_out" : {
+            "command.core" : 6,
+            "infrastructure.codes" : 6,
+            "infrastructure.core" : 11,
+            "infrastructure.security" : 3,
+            "portfolio.client" : 5
           }
         }
       },
@@ -4472,7 +5656,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 53,
           "depends_on_in" : 18,
@@ -4483,6 +5667,17 @@
           "neighbors" : {
             "commands" : 9,
             "infrastructure.campaigns" : 18,
+            "infrastructure.core" : 60,
+            "infrastructure.dataqueries" : 6,
+            "infrastructure.security" : 7,
+            "portfolio.calendar" : 1,
+            "useradministration" : 2
+          },
+          "neighbors_in" : {
+            "infrastructure.campaigns" : 18
+          },
+          "neighbors_out" : {
+            "commands" : 9,
             "infrastructure.core" : 60,
             "infrastructure.dataqueries" : 6,
             "infrastructure.security" : 7,
@@ -4562,7 +5757,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 30,
           "depends_on_in" : 26,
@@ -4575,6 +5770,14 @@
             "infrastructure.core" : 11,
             "infrastructure.jobs" : 4,
             "portfolio.account" : 3
+          },
+          "neighbors_in" : {
+            "cob" : 19,
+            "infrastructure.jobs" : 4,
+            "portfolio.account" : 3
+          },
+          "neighbors_out" : {
+            "infrastructure.core" : 11
           }
         }
       },
@@ -4649,7 +5852,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 57,
           "depends_on_in" : 48,
@@ -4668,6 +5871,24 @@
             "portfolio.savings" : 17,
             "portfolio.shareaccounts" : 6,
             "portfolio.transfer" : 2
+          },
+          "neighbors_in" : {
+            "accounting.journalentry" : 3,
+            "interoperation" : 3,
+            "portfolio.group" : 3,
+            "portfolio.loanaccount" : 25,
+            "portfolio.savings" : 9,
+            "portfolio.shareaccounts" : 3,
+            "portfolio.transfer" : 2
+          },
+          "neighbors_out" : {
+            "command.core" : 10,
+            "infrastructure.core" : 7,
+            "portfolio.client" : 5,
+            "portfolio.group" : 4,
+            "portfolio.loanaccount" : 7,
+            "portfolio.savings" : 8,
+            "portfolio.shareaccounts" : 3
           }
         }
       },
@@ -4742,7 +5963,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 80,
           "depends_on_in" : 1185,
@@ -4808,6 +6029,79 @@
             "portfolio.workingcapitalloannearbreach" : 9,
             "portfolio.workingcapitalloanproduct" : 9,
             "useradministration" : 49
+          },
+          "neighbors_in" : {
+            "accounting.accrual" : 5,
+            "accounting.financialactivityaccount" : 9,
+            "accounting.glaccount" : 9,
+            "accounting.journalentry" : 11,
+            "accounting.provisioning" : 9,
+            "accounting.rule" : 9,
+            "adhocquery" : 9,
+            "batch" : 4,
+            "cob" : 9,
+            "infrastructure.accountnumberformat" : 9,
+            "infrastructure.bulkimport" : 45,
+            "infrastructure.campaigns" : 44,
+            "infrastructure.codes" : 18,
+            "infrastructure.configuration" : 10,
+            "infrastructure.core" : 11,
+            "infrastructure.creditbureau" : 26,
+            "infrastructure.dataqueries" : 30,
+            "infrastructure.entityaccess" : 9,
+            "infrastructure.jobs" : 10,
+            "infrastructure.reportmailingjob" : 9,
+            "infrastructure.security" : 13,
+            "infrastructure.sms" : 9,
+            "infrastructure.survey" : 10,
+            "interoperation" : 21,
+            "investor" : 26,
+            "organisation.holiday" : 11,
+            "organisation.office" : 7,
+            "organisation.provisioning" : 18,
+            "organisation.teller" : 19,
+            "portfolio.account" : 9,
+            "portfolio.accounts" : 3,
+            "portfolio.client" : 48,
+            "portfolio.collateral" : 9,
+            "portfolio.collectionsheet" : 7,
+            "portfolio.delinquency" : 19,
+            "portfolio.fund" : 7,
+            "portfolio.group" : 4,
+            "portfolio.interestpauses" : 6,
+            "portfolio.loanaccount" : 178,
+            "portfolio.loanorigination" : 23,
+            "portfolio.loanproduct" : 7,
+            "portfolio.products" : 3,
+            "portfolio.rate" : 7,
+            "portfolio.repaymentwithpostdatedchecks" : 9,
+            "portfolio.savings" : 206,
+            "portfolio.shareaccounts" : 22,
+            "portfolio.shareproducts" : 13,
+            "portfolio.tax" : 14,
+            "portfolio.transfer" : 10,
+            "portfolio.workingcapitalloan" : 88,
+            "portfolio.workingcapitalloanbreach" : 9,
+            "portfolio.workingcapitalloannearbreach" : 9,
+            "portfolio.workingcapitalloanproduct" : 9,
+            "useradministration" : 37
+          },
+          "neighbors_out" : {
+            "batch" : 3,
+            "command.core" : 1,
+            "infrastructure.accountnumberformat" : 1,
+            "infrastructure.configuration" : 5,
+            "infrastructure.core" : 82,
+            "infrastructure.dataqueries" : 1,
+            "infrastructure.hooks" : 2,
+            "infrastructure.jobs" : 3,
+            "infrastructure.security" : 8,
+            "organisation.office" : 3,
+            "organisation.staff" : 3,
+            "portfolio.client" : 4,
+            "portfolio.loanproduct" : 4,
+            "portfolio.savings" : 9,
+            "useradministration" : 12
           }
         }
       },
@@ -4882,7 +6176,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 42,
           "depends_on_in" : 3,
@@ -4894,6 +6188,20 @@
             "accounting.common" : 2,
             "accounting.glaccount" : 11,
             "accounting.journalentry" : 6,
+            "commands" : 9,
+            "infrastructure.codes" : 10,
+            "infrastructure.core" : 30,
+            "infrastructure.security" : 1,
+            "organisation.office" : 7,
+            "useradministration" : 1
+          },
+          "neighbors_in" : {
+            "accounting.journalentry" : 3
+          },
+          "neighbors_out" : {
+            "accounting.common" : 2,
+            "accounting.glaccount" : 11,
+            "accounting.journalentry" : 3,
             "commands" : 9,
             "infrastructure.codes" : 10,
             "infrastructure.core" : 30,
@@ -4974,7 +6282,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 25,
           "depends_on_in" : 4,
@@ -4987,6 +6295,14 @@
             "infrastructure.core" : 25,
             "infrastructure.security" : 5,
             "portfolio.savings" : 4
+          },
+          "neighbors_in" : {
+            "portfolio.savings" : 4
+          },
+          "neighbors_out" : {
+            "commands" : 9,
+            "infrastructure.core" : 25,
+            "infrastructure.security" : 5
           }
         }
       },
@@ -5061,7 +6377,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 39,
           "depends_on_in" : 8,
@@ -5080,6 +6396,24 @@
             "organisation.provisioning" : 8,
             "portfolio" : 1,
             "portfolio.loanaccount" : 3,
+            "portfolio.loanproduct" : 4,
+            "useradministration" : 2
+          },
+          "neighbors_in" : {
+            "accounting.journalentry" : 3,
+            "organisation.provisioning" : 2,
+            "portfolio.loanaccount" : 3
+          },
+          "neighbors_out" : {
+            "accounting.glaccount" : 4,
+            "accounting.journalentry" : 1,
+            "commands" : 9,
+            "infrastructure.core" : 34,
+            "infrastructure.security" : 2,
+            "organisation.monetary" : 3,
+            "organisation.office" : 4,
+            "organisation.provisioning" : 6,
+            "portfolio" : 1,
             "portfolio.loanproduct" : 4,
             "useradministration" : 2
           }
@@ -5156,7 +6490,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 143,
           "depends_on_in" : 431,
@@ -5232,6 +6566,85 @@
             "spm" : 8,
             "template" : 1,
             "useradministration" : 57
+          },
+          "neighbors_in" : {
+            "accounting.closure" : 1,
+            "accounting.financialactivityaccount" : 1,
+            "accounting.glaccount" : 1,
+            "accounting.journalentry" : 5,
+            "accounting.provisioning" : 2,
+            "accounting.rule" : 1,
+            "adhocquery" : 5,
+            "batch" : 2,
+            "cob" : 4,
+            "commands" : 8,
+            "infrastructure.accountnumberformat" : 1,
+            "infrastructure.bulkimport" : 8,
+            "infrastructure.campaigns" : 8,
+            "infrastructure.codes" : 6,
+            "infrastructure.configuration" : 6,
+            "infrastructure.core" : 31,
+            "infrastructure.creditbureau" : 13,
+            "infrastructure.dataqueries" : 20,
+            "infrastructure.entityaccess" : 3,
+            "infrastructure.hooks" : 1,
+            "infrastructure.jobs" : 9,
+            "infrastructure.report" : 2,
+            "infrastructure.reportmailingjob" : 7,
+            "infrastructure.sms" : 3,
+            "infrastructure.survey" : 6,
+            "interoperation" : 3,
+            "investor" : 2,
+            "notification" : 5,
+            "organisation.holiday" : 4,
+            "organisation.office" : 11,
+            "organisation.provisioning" : 4,
+            "organisation.staff" : 3,
+            "organisation.teller" : 6,
+            "portfolio.account" : 11,
+            "portfolio.accountdetails" : 1,
+            "portfolio.accounts" : 1,
+            "portfolio.address" : 3,
+            "portfolio.calendar" : 1,
+            "portfolio.client" : 24,
+            "portfolio.collateral" : 4,
+            "portfolio.collectionsheet" : 3,
+            "portfolio.delinquency" : 1,
+            "portfolio.fund" : 4,
+            "portfolio.group" : 25,
+            "portfolio.interestpauses" : 2,
+            "portfolio.loanaccount" : 30,
+            "portfolio.loanorigination" : 3,
+            "portfolio.loanproduct" : 7,
+            "portfolio.products" : 1,
+            "portfolio.rate" : 4,
+            "portfolio.repaymentwithpostdatedchecks" : 1,
+            "portfolio.savings" : 53,
+            "portfolio.search" : 1,
+            "portfolio.shareaccounts" : 5,
+            "portfolio.shareproducts" : 5,
+            "portfolio.tax" : 2,
+            "portfolio.transfer" : 2,
+            "portfolio.workingcapitalloan" : 14,
+            "portfolio.workingcapitalloanbreach" : 1,
+            "portfolio.workingcapitalloannearbreach" : 1,
+            "portfolio.workingcapitalloanproduct" : 1,
+            "spm" : 8,
+            "useradministration" : 20
+          },
+          "neighbors_out" : {
+            "commands" : 13,
+            "infrastructure.businessdate" : 6,
+            "infrastructure.cache" : 2,
+            "infrastructure.configuration" : 3,
+            "infrastructure.core" : 101,
+            "infrastructure.instancemode" : 2,
+            "infrastructure.jobs" : 10,
+            "infrastructure.sms" : 3,
+            "notification" : 1,
+            "organisation.office" : 2,
+            "template" : 1,
+            "useradministration" : 37
           }
         }
       },
@@ -5308,7 +6721,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 153,
           "depends_on_in" : 242,
@@ -5339,6 +6752,37 @@
             "portfolio.tax" : 9,
             "portfolio.workingcapitalloan" : 19,
             "portfolio.workingcapitalloanproduct" : 2
+          },
+          "neighbors_in" : {
+            "accounting.journalentry" : 1,
+            "accounting.producttoaccountmapping" : 6,
+            "infrastructure.bulkimport" : 5,
+            "infrastructure.entityaccess" : 1,
+            "portfolio.client" : 9,
+            "portfolio.loanaccount" : 96,
+            "portfolio.loanproduct" : 12,
+            "portfolio.rate" : 1,
+            "portfolio.savings" : 68,
+            "portfolio.shareaccounts" : 15,
+            "portfolio.shareproducts" : 7,
+            "portfolio.workingcapitalloan" : 19,
+            "portfolio.workingcapitalloanproduct" : 2
+          },
+          "neighbors_out" : {
+            "accounting.common" : 2,
+            "accounting.glaccount" : 7,
+            "accounting.producttoaccountmapping" : 1,
+            "command.core" : 10,
+            "infrastructure.configuration" : 2,
+            "infrastructure.core" : 46,
+            "infrastructure.entityaccess" : 5,
+            "organisation.monetary" : 5,
+            "portfolio.client" : 3,
+            "portfolio.common" : 6,
+            "portfolio.paymenttype" : 8,
+            "portfolio.savings" : 1,
+            "portfolio.shareaccounts" : 1,
+            "portfolio.tax" : 9
           }
         }
       },
@@ -5413,7 +6857,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 33,
           "depends_on_in" : 2,
@@ -5429,6 +6873,18 @@
             "organisation.monetary" : 2,
             "portfolio.collateralmanagement" : 1,
             "portfolio.loanaccount" : 6
+          },
+          "neighbors_in" : {
+            "portfolio.collateralmanagement" : 1,
+            "portfolio.loanaccount" : 1
+          },
+          "neighbors_out" : {
+            "commands" : 9,
+            "infrastructure.codes" : 9,
+            "infrastructure.core" : 30,
+            "infrastructure.security" : 4,
+            "organisation.monetary" : 2,
+            "portfolio.loanaccount" : 5
           }
         }
       },
@@ -5503,7 +6959,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 40,
           "depends_on_in" : 44,
@@ -5519,6 +6975,18 @@
             "portfolio.client" : 1,
             "portfolio.loanaccount" : 33,
             "portfolio.savings" : 3
+          },
+          "neighbors_in" : {
+            "organisation.holiday" : 5,
+            "portfolio.calendar" : 2,
+            "portfolio.client" : 1,
+            "portfolio.loanaccount" : 33,
+            "portfolio.savings" : 3
+          },
+          "neighbors_out" : {
+            "command.core" : 4,
+            "infrastructure.core" : 17,
+            "portfolio.calendar" : 1
           }
         }
       },
@@ -5593,7 +7061,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 41,
           "depends_on_in" : 47,
@@ -5609,6 +7077,20 @@
             "infrastructure.jobs" : 22,
             "infrastructure.security" : 6,
             "portfolio.loanaccount" : 1,
+            "validation.constraints" : 4
+          },
+          "neighbors_in" : {
+            "cob" : 16,
+            "infrastructure.core" : 4,
+            "infrastructure.jobs" : 20,
+            "infrastructure.security" : 6,
+            "portfolio.loanaccount" : 1
+          },
+          "neighbors_out" : {
+            "command.core" : 4,
+            "infrastructure.configuration" : 2,
+            "infrastructure.core" : 11,
+            "infrastructure.jobs" : 2,
             "validation.constraints" : 4
           }
         }
@@ -5684,7 +7166,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 38,
           "depends_on_in" : 40,
@@ -5703,6 +7185,21 @@
             "portfolio.savings" : 14,
             "portfolio.shareaccounts" : 4,
             "portfolio.workingcapitalloan" : 4
+          },
+          "neighbors_in" : {
+            "commands" : 1,
+            "portfolio.account" : 3,
+            "portfolio.client" : 4,
+            "portfolio.group" : 4,
+            "portfolio.loanaccount" : 6,
+            "portfolio.savings" : 14,
+            "portfolio.shareaccounts" : 4,
+            "portfolio.workingcapitalloan" : 4
+          },
+          "neighbors_out" : {
+            "commands" : 9,
+            "infrastructure.core" : 29,
+            "infrastructure.security" : 1
           }
         }
       },
@@ -5777,7 +7274,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 57,
           "depends_on_in" : 90,
@@ -5804,6 +7301,28 @@
             "portfolio.shareaccounts" : 1,
             "portfolio.workingcapitalloan" : 4,
             "portfolio.workingcapitalloanproduct" : 4
+          },
+          "neighbors_in" : {
+            "accounting.journalentry" : 2,
+            "accounting.productaccountmapping" : 1,
+            "accounting.producttoaccountmapping" : 9,
+            "infrastructure.bulkimport" : 3,
+            "interoperation" : 3,
+            "portfolio.account" : 1,
+            "portfolio.charge" : 8,
+            "portfolio.client" : 2,
+            "portfolio.collectionsheet" : 4,
+            "portfolio.loanaccount" : 7,
+            "portfolio.loanproduct" : 3,
+            "portfolio.paymentdetail" : 10,
+            "portfolio.savings" : 28,
+            "portfolio.shareaccounts" : 1,
+            "portfolio.workingcapitalloan" : 4,
+            "portfolio.workingcapitalloanproduct" : 4
+          },
+          "neighbors_out" : {
+            "command.core" : 10,
+            "infrastructure.core" : 8
           }
         }
       },
@@ -5878,7 +7397,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 113,
           "depends_on_in" : 203,
@@ -5904,6 +7423,31 @@
             "portfolio.meeting" : 26,
             "portfolio.savings" : 32,
             "portfolio.transfer" : 7
+          },
+          "neighbors_in" : {
+            "infrastructure.bulkimport" : 13,
+            "infrastructure.campaigns" : 12,
+            "infrastructure.reportmailingjob" : 1,
+            "organisation.workingdays" : 1,
+            "portfolio.collectionsheet" : 5,
+            "portfolio.group" : 19,
+            "portfolio.loanaccount" : 87,
+            "portfolio.loanproduct" : 2,
+            "portfolio.meeting" : 24,
+            "portfolio.savings" : 32,
+            "portfolio.transfer" : 7
+          },
+          "neighbors_out" : {
+            "command.core" : 10,
+            "infrastructure.configuration" : 3,
+            "infrastructure.core" : 43,
+            "infrastructure.security" : 1,
+            "organisation.workingdays" : 2,
+            "portfolio.client" : 3,
+            "portfolio.common" : 9,
+            "portfolio.group" : 3,
+            "portfolio.loanaccount" : 7,
+            "portfolio.meeting" : 2
           }
         }
       },
@@ -5978,7 +7522,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 33,
           "depends_on_in" : 18,
@@ -5993,6 +7537,18 @@
             "portfolio.charge" : 1,
             "portfolio.loanaccount" : 8,
             "portfolio.loanproduct" : 11,
+            "useradministration" : 5
+          },
+          "neighbors_in" : {
+            "portfolio.loanaccount" : 8,
+            "portfolio.loanproduct" : 10
+          },
+          "neighbors_out" : {
+            "commands" : 7,
+            "infrastructure.core" : 27,
+            "infrastructure.security" : 4,
+            "portfolio.charge" : 1,
+            "portfolio.loanproduct" : 1,
             "useradministration" : 5
           }
         }
@@ -6068,7 +7624,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 28,
           "depends_on_in" : 14,
@@ -6085,6 +7641,19 @@
             "infrastructure.security" : 1,
             "investor" : 4,
             "organisation.teller" : 3
+          },
+          "neighbors_in" : {
+            "accounting.common" : 1,
+            "accounting.journalentry" : 6,
+            "investor" : 4,
+            "organisation.teller" : 3
+          },
+          "neighbors_out" : {
+            "accounting.common" : 2,
+            "accounting.glaccount" : 8,
+            "commands" : 9,
+            "infrastructure.core" : 26,
+            "infrastructure.security" : 1
           }
         }
       },
@@ -6159,7 +7728,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 61,
           "depends_on_in" : 113,
@@ -6184,6 +7753,30 @@
             "portfolio.savings" : 26,
             "portfolio.transfer" : 3,
             "useradministration" : 9
+          },
+          "neighbors_in" : {
+            "commands" : 3,
+            "infrastructure.bulkimport" : 8,
+            "infrastructure.campaigns" : 3,
+            "infrastructure.sms" : 3,
+            "organisation.teller" : 12,
+            "portfolio.client" : 8,
+            "portfolio.group" : 12,
+            "portfolio.loanaccount" : 27,
+            "portfolio.savings" : 25,
+            "portfolio.transfer" : 3,
+            "useradministration" : 9
+          },
+          "neighbors_out" : {
+            "command.core" : 10,
+            "infrastructure.bulkimport" : 4,
+            "infrastructure.core" : 13,
+            "infrastructure.documentmanagement" : 1,
+            "infrastructure.security" : 3,
+            "organisation.office" : 7,
+            "portfolio.client" : 1,
+            "portfolio.loanaccount" : 1,
+            "portfolio.savings" : 1
           }
         }
       },
@@ -6258,7 +7851,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 100,
           "depends_on_in" : 38,
@@ -6291,6 +7884,43 @@
             "portfolio.savings" : 17,
             "portfolio.search" : 2,
             "portfolio.shareproducts" : 28,
+            "useradministration" : 2
+          },
+          "neighbors_in" : {
+            "accounting.journalentry" : 1,
+            "infrastructure.bulkimport" : 2,
+            "infrastructure.event" : 6,
+            "notification" : 1,
+            "portfolio.account" : 1,
+            "portfolio.accountdetails" : 5,
+            "portfolio.accounts" : 2,
+            "portfolio.charge" : 1,
+            "portfolio.note" : 3,
+            "portfolio.search" : 2,
+            "portfolio.shareproducts" : 14
+          },
+          "neighbors_out" : {
+            "accounting.glaccount" : 1,
+            "accounting.journalentry" : 3,
+            "commands" : 22,
+            "infrastructure.accountnumberformat" : 4,
+            "infrastructure.core" : 76,
+            "infrastructure.event" : 4,
+            "infrastructure.jobs" : 2,
+            "infrastructure.security" : 5,
+            "organisation.monetary" : 11,
+            "portfolio.account" : 2,
+            "portfolio.accountdetails" : 2,
+            "portfolio.accounts" : 12,
+            "portfolio.charge" : 15,
+            "portfolio.client" : 6,
+            "portfolio.common" : 2,
+            "portfolio.note" : 3,
+            "portfolio.paymentdetail" : 8,
+            "portfolio.paymenttype" : 1,
+            "portfolio.products" : 4,
+            "portfolio.savings" : 17,
+            "portfolio.shareproducts" : 14,
             "useradministration" : 2
           }
         }
@@ -6366,7 +7996,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 74,
           "depends_on_in" : 170,
@@ -6400,6 +8030,40 @@
             "portfolio.transfer" : 3,
             "portfolio.workingcapitalloan" : 1,
             "useradministration" : 13
+          },
+          "neighbors_in" : {
+            "accounting.closure" : 6,
+            "accounting.journalentry" : 18,
+            "accounting.provisioning" : 4,
+            "accounting.rule" : 7,
+            "commands" : 3,
+            "infrastructure.bulkimport" : 20,
+            "infrastructure.campaigns" : 3,
+            "infrastructure.entityaccess" : 3,
+            "infrastructure.security" : 2,
+            "investor" : 2,
+            "organisation.holiday" : 7,
+            "organisation.staff" : 7,
+            "organisation.teller" : 10,
+            "portfolio.account" : 17,
+            "portfolio.client" : 9,
+            "portfolio.group" : 13,
+            "portfolio.loanaccount" : 16,
+            "portfolio.savings" : 4,
+            "portfolio.search" : 4,
+            "portfolio.transfer" : 3,
+            "portfolio.workingcapitalloan" : 1,
+            "useradministration" : 11
+          },
+          "neighbors_out" : {
+            "command.core" : 9,
+            "commands" : 7,
+            "infrastructure.bulkimport" : 3,
+            "infrastructure.core" : 54,
+            "infrastructure.entityaccess" : 1,
+            "infrastructure.security" : 11,
+            "organisation.monetary" : 11,
+            "useradministration" : 2
           }
         }
       },
@@ -6474,7 +8138,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 60,
           "depends_on_in" : 21,
@@ -6496,6 +8160,26 @@
             "portfolio.common" : 2,
             "portfolio.products" : 8,
             "portfolio.shareaccounts" : 28
+          },
+          "neighbors_in" : {
+            "accounting.producttoaccountmapping" : 1,
+            "infrastructure.bulkimport" : 4,
+            "infrastructure.event" : 2,
+            "portfolio.shareaccounts" : 14
+          },
+          "neighbors_out" : {
+            "accounting.common" : 7,
+            "accounting.glaccount" : 2,
+            "accounting.producttoaccountmapping" : 8,
+            "commands" : 13,
+            "infrastructure.core" : 64,
+            "infrastructure.event" : 3,
+            "infrastructure.security" : 5,
+            "organisation.monetary" : 9,
+            "portfolio.charge" : 7,
+            "portfolio.common" : 2,
+            "portfolio.products" : 8,
+            "portfolio.shareaccounts" : 14
           }
         }
       },
@@ -6570,7 +8254,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 16,
           "depends_on_in" : 0,
@@ -6579,6 +8263,13 @@
         },
         "inputs" : {
           "neighbors" : {
+            "command.audit" : 2,
+            "command.core" : 24,
+            "command.implementation" : 1,
+            "command.util" : 1
+          },
+          "neighbors_in" : { },
+          "neighbors_out" : {
             "command.audit" : 2,
             "command.core" : 24,
             "command.implementation" : 1,
@@ -6657,7 +8348,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 26,
           "depends_on_in" : 10,
@@ -6670,6 +8361,15 @@
             "infrastructure.core" : 23,
             "infrastructure.security" : 1,
             "portfolio.loanaccount" : 25
+          },
+          "neighbors_in" : {
+            "portfolio.loanaccount" : 10
+          },
+          "neighbors_out" : {
+            "commands" : 9,
+            "infrastructure.core" : 23,
+            "infrastructure.security" : 1,
+            "portfolio.loanaccount" : 15
           }
         }
       },
@@ -6744,7 +8444,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 65,
           "depends_on_in" : 149,
@@ -6778,6 +8478,39 @@
             "portfolio.shareproducts" : 2,
             "portfolio.tax" : 11,
             "portfolio.workingcapitalloanproduct" : 8
+          },
+          "neighbors_in" : {
+            "accounting.common" : 8,
+            "accounting.financialactivityaccount" : 8,
+            "accounting.journalentry" : 23,
+            "accounting.productaccountmapping" : 4,
+            "accounting.producttoaccountmapping" : 19,
+            "accounting.provisioning" : 4,
+            "accounting.rule" : 11,
+            "infrastructure.bulkimport" : 12,
+            "infrastructure.event" : 1,
+            "investor" : 2,
+            "organisation.provisioning" : 11,
+            "organisation.teller" : 2,
+            "portfolio.charge" : 7,
+            "portfolio.loanproduct" : 3,
+            "portfolio.savings" : 12,
+            "portfolio.shareaccounts" : 1,
+            "portfolio.shareproducts" : 2,
+            "portfolio.tax" : 11,
+            "portfolio.workingcapitalloanproduct" : 8
+          },
+          "neighbors_out" : {
+            "accounting.common" : 5,
+            "accounting.journalentry" : 6,
+            "accounting.producttoaccountmapping" : 1,
+            "accounting.trialbalance" : 1,
+            "commands" : 9,
+            "infrastructure.bulkimport" : 3,
+            "infrastructure.codes" : 9,
+            "infrastructure.core" : 51,
+            "infrastructure.jobs" : 1,
+            "infrastructure.security" : 1
           }
         }
       },
@@ -6852,7 +8585,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 40,
           "depends_on_in" : 42,
@@ -6869,6 +8602,18 @@
             "portfolio.client" : 1,
             "portfolio.loanaccount" : 38,
             "portfolio.savings" : 3
+          },
+          "neighbors_in" : {
+            "portfolio.client" : 1,
+            "portfolio.loanaccount" : 38,
+            "portfolio.savings" : 3
+          },
+          "neighbors_out" : {
+            "commands" : 11,
+            "infrastructure.core" : 45,
+            "infrastructure.security" : 4,
+            "organisation.office" : 7,
+            "organisation.workingdays" : 5
           }
         }
       },
@@ -6943,7 +8688,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 50,
           "depends_on_in" : 14,
@@ -6965,6 +8710,27 @@
             "portfolio.paymentdetail" : 6,
             "portfolio.paymenttype" : 4,
             "portfolio.savings" : 7,
+            "useradministration" : 1
+          },
+          "neighbors_in" : {
+            "portfolio.group" : 5,
+            "portfolio.loanaccount" : 8,
+            "portfolio.savings" : 1
+          },
+          "neighbors_out" : {
+            "commands" : 7,
+            "infrastructure.configuration" : 1,
+            "infrastructure.core" : 44,
+            "infrastructure.security" : 3,
+            "organisation.monetary" : 5,
+            "portfolio.calendar" : 5,
+            "portfolio.group" : 9,
+            "portfolio.loanaccount" : 1,
+            "portfolio.loanproduct" : 2,
+            "portfolio.meeting" : 3,
+            "portfolio.paymentdetail" : 6,
+            "portfolio.paymenttype" : 4,
+            "portfolio.savings" : 6,
             "useradministration" : 1
           }
         }
@@ -7040,7 +8806,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 35,
           "depends_on_in" : 28,
@@ -7055,6 +8821,22 @@
             "infrastructure.gcm" : 4,
             "infrastructure.hooks" : 3,
             "infrastructure.security" : 6,
+            "organisation.staff" : 3,
+            "portfolio.client" : 3,
+            "portfolio.group" : 3
+          },
+          "neighbors_in" : {
+            "infrastructure.campaigns" : 19,
+            "infrastructure.gcm" : 3,
+            "infrastructure.hooks" : 3,
+            "infrastructure.security" : 3
+          },
+          "neighbors_out" : {
+            "commands" : 9,
+            "infrastructure.campaigns" : 9,
+            "infrastructure.core" : 44,
+            "infrastructure.gcm" : 1,
+            "infrastructure.security" : 3,
             "organisation.staff" : 3,
             "portfolio.client" : 3,
             "portfolio.group" : 3
@@ -7132,7 +8914,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 48,
           "depends_on_in" : 213,
@@ -7165,6 +8947,34 @@
             "portfolio.savings" : 5,
             "portfolio.workingcapitalloan" : 20,
             "portfolio.workingcapitalloanproduct" : 4
+          },
+          "neighbors_in" : {
+            "accounting.glaccount" : 9,
+            "accounting.journalentry" : 1,
+            "accounting.productaccountmapping" : 1,
+            "accounting.producttoaccountmapping" : 11,
+            "accounting.rule" : 10,
+            "infrastructure.bulkimport" : 8,
+            "infrastructure.dataqueries" : 2,
+            "infrastructure.entityaccess" : 2,
+            "portfolio.account" : 1,
+            "portfolio.address" : 6,
+            "portfolio.client" : 35,
+            "portfolio.collateral" : 9,
+            "portfolio.collateralmanagement" : 2,
+            "portfolio.group" : 16,
+            "portfolio.interestratechart" : 7,
+            "portfolio.loanaccount" : 47,
+            "portfolio.loanorigination" : 14,
+            "portfolio.loanproduct" : 3,
+            "portfolio.savings" : 5,
+            "portfolio.workingcapitalloan" : 20,
+            "portfolio.workingcapitalloanproduct" : 4
+          },
+          "neighbors_out" : {
+            "commands" : 18,
+            "infrastructure.core" : 47,
+            "infrastructure.security" : 6
           }
         }
       },
@@ -7239,7 +9049,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 25,
           "depends_on_in" : 21,
@@ -7255,6 +9065,19 @@
             "portfolio.workingcapitalloan" : 14,
             "portfolio.workingcapitalloannearbreach" : 2,
             "portfolio.workingcapitalloanproduct" : 17
+          },
+          "neighbors_in" : {
+            "portfolio.workingcapitalloan" : 9,
+            "portfolio.workingcapitalloannearbreach" : 2,
+            "portfolio.workingcapitalloanproduct" : 10
+          },
+          "neighbors_out" : {
+            "commands" : 9,
+            "infrastructure.core" : 26,
+            "infrastructure.security" : 1,
+            "portfolio.common" : 1,
+            "portfolio.workingcapitalloan" : 5,
+            "portfolio.workingcapitalloanproduct" : 7
           }
         }
       },
@@ -7329,7 +9152,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 26,
           "depends_on_in" : 26,
@@ -7349,6 +9172,25 @@
             "portfolio.loanaccount" : 3,
             "portfolio.loanproduct" : 5,
             "portfolio.savings" : 14,
+            "portfolio.shareaccounts" : 2,
+            "useradministration" : 1
+          },
+          "neighbors_in" : {
+            "infrastructure.bulkimport" : 1,
+            "infrastructure.dataqueries" : 14,
+            "portfolio.savings" : 11
+          },
+          "neighbors_out" : {
+            "infrastructure.core" : 21,
+            "infrastructure.dataqueries" : 1,
+            "infrastructure.security" : 1,
+            "organisation.monetary" : 1,
+            "organisation.office" : 4,
+            "portfolio.client" : 1,
+            "portfolio.group" : 1,
+            "portfolio.loanaccount" : 3,
+            "portfolio.loanproduct" : 5,
+            "portfolio.savings" : 3,
             "portfolio.shareaccounts" : 2,
             "useradministration" : 1
           }
@@ -7425,7 +9267,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 24,
           "depends_on_in" : 19,
@@ -7441,6 +9283,19 @@
             "portfolio.workingcapitalloan" : 13,
             "portfolio.workingcapitalloanbreach" : 2,
             "portfolio.workingcapitalloanproduct" : 13
+          },
+          "neighbors_in" : {
+            "portfolio.workingcapitalloan" : 9,
+            "portfolio.workingcapitalloanproduct" : 10
+          },
+          "neighbors_out" : {
+            "commands" : 9,
+            "infrastructure.core" : 24,
+            "infrastructure.security" : 1,
+            "portfolio.common" : 1,
+            "portfolio.workingcapitalloan" : 4,
+            "portfolio.workingcapitalloanbreach" : 2,
+            "portfolio.workingcapitalloanproduct" : 3
           }
         }
       },
@@ -7515,7 +9370,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 22,
           "depends_on_in" : 38,
@@ -7532,6 +9387,18 @@
             "portfolio.loanproduct" : 8,
             "portfolio.workingcapitalloan" : 6,
             "portfolio.workingcapitalloanproduct" : 8
+          },
+          "neighbors_in" : {
+            "infrastructure.bulkimport" : 3,
+            "portfolio.loanaccount" : 13,
+            "portfolio.loanproduct" : 8,
+            "portfolio.workingcapitalloan" : 6,
+            "portfolio.workingcapitalloanproduct" : 8
+          },
+          "neighbors_out" : {
+            "commands" : 7,
+            "infrastructure.core" : 20,
+            "infrastructure.security" : 4
           }
         }
       },
@@ -7606,7 +9473,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 6,
           "depends_on_in" : 12,
@@ -7620,6 +9487,16 @@
             "infrastructure.core" : 10,
             "infrastructure.security" : 1,
             "portfolio.shareaccounts" : 14
+          },
+          "neighbors_in" : {
+            "portfolio.shareaccounts" : 12
+          },
+          "neighbors_out" : {
+            "commands" : 3,
+            "infrastructure.bulkimport" : 3,
+            "infrastructure.core" : 10,
+            "infrastructure.security" : 1,
+            "portfolio.shareaccounts" : 2
           }
         }
       },
@@ -7694,7 +9571,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 10,
           "depends_on_in" : 18,
@@ -7711,6 +9588,19 @@
             "portfolio.account" : 1,
             "portfolio.common" : 1,
             "portfolio.loanaccount" : 15
+          },
+          "neighbors_in" : {
+            "batch" : 12,
+            "portfolio.account" : 1,
+            "portfolio.loanaccount" : 5
+          },
+          "neighbors_out" : {
+            "commands" : 6,
+            "infrastructure.core" : 23,
+            "infrastructure.event" : 4,
+            "infrastructure.security" : 2,
+            "portfolio.common" : 1,
+            "portfolio.loanaccount" : 10
           }
         }
       },
@@ -7785,7 +9675,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 17,
           "depends_on_in" : 41,
@@ -7805,6 +9695,27 @@
             "portfolio.savings" : 18,
             "portfolio.shareaccounts" : 7,
             "portfolio.workingcapitalloan" : 4
+          },
+          "neighbors_in" : {
+            "interoperation" : 1,
+            "portfolio.group" : 4,
+            "portfolio.loanaccount" : 22,
+            "portfolio.loanproduct" : 1,
+            "portfolio.savings" : 8,
+            "portfolio.shareaccounts" : 2,
+            "portfolio.workingcapitalloan" : 3
+          },
+          "neighbors_out" : {
+            "infrastructure.core" : 10,
+            "infrastructure.security" : 1,
+            "organisation.monetary" : 6,
+            "portfolio.client" : 3,
+            "portfolio.group" : 1,
+            "portfolio.loanaccount" : 7,
+            "portfolio.loanproduct" : 1,
+            "portfolio.savings" : 10,
+            "portfolio.shareaccounts" : 5,
+            "portfolio.workingcapitalloan" : 1
           }
         }
       },
@@ -7879,7 +9790,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 30,
           "depends_on_in" : 75,
@@ -7902,6 +9813,28 @@
             "portfolio.savings" : 23,
             "portfolio.shareproducts" : 9,
             "portfolio.workingcapitalloanproduct" : 13
+          },
+          "neighbors_in" : {
+            "accounting.glaccount" : 1,
+            "accounting.journalentry" : 6,
+            "accounting.productaccountmapping" : 9,
+            "investor" : 4,
+            "portfolio.charge" : 1,
+            "portfolio.loanproduct" : 12,
+            "portfolio.savings" : 21,
+            "portfolio.shareproducts" : 8,
+            "portfolio.workingcapitalloanproduct" : 13
+          },
+          "neighbors_out" : {
+            "accounting.common" : 6,
+            "accounting.glaccount" : 19,
+            "infrastructure.codes" : 11,
+            "infrastructure.core" : 17,
+            "portfolio" : 6,
+            "portfolio.charge" : 6,
+            "portfolio.paymenttype" : 9,
+            "portfolio.savings" : 2,
+            "portfolio.shareproducts" : 1
           }
         }
       },
@@ -7976,7 +9909,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 16,
           "depends_on_in" : 3,
@@ -7996,6 +9929,24 @@
             "portfolio.loanaccount" : 9,
             "portfolio.note" : 2,
             "portfolio.savings" : 6
+          },
+          "neighbors_in" : {
+            "portfolio.group" : 1,
+            "portfolio.loanaccount" : 1,
+            "portfolio.savings" : 1
+          },
+          "neighbors_out" : {
+            "commands" : 10,
+            "infrastructure.core" : 27,
+            "infrastructure.security" : 2,
+            "organisation.office" : 3,
+            "organisation.staff" : 3,
+            "portfolio.calendar" : 7,
+            "portfolio.client" : 9,
+            "portfolio.group" : 10,
+            "portfolio.loanaccount" : 8,
+            "portfolio.note" : 2,
+            "portfolio.savings" : 5
           }
         }
       },
@@ -8070,7 +10021,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 59,
           "depends_on_in" : 562,
@@ -8108,6 +10059,40 @@
             "portfolio.tax" : 1,
             "portfolio.workingcapitalloan" : 45,
             "portfolio.workingcapitalloanproduct" : 12
+          },
+          "neighbors_in" : {
+            "accounting.journalentry" : 5,
+            "accounting.provisioning" : 3,
+            "infrastructure.bulkimport" : 10,
+            "infrastructure.configuration" : 1,
+            "infrastructure.core" : 4,
+            "infrastructure.event" : 4,
+            "interoperation" : 9,
+            "investor" : 3,
+            "organisation.office" : 11,
+            "organisation.teller" : 5,
+            "portfolio.account" : 8,
+            "portfolio.accountdetails" : 6,
+            "portfolio.charge" : 5,
+            "portfolio.client" : 17,
+            "portfolio.collateral" : 2,
+            "portfolio.collateralmanagement" : 6,
+            "portfolio.collectionsheet" : 5,
+            "portfolio.delinquency" : 3,
+            "portfolio.interestratechart" : 3,
+            "portfolio.loanaccount" : 238,
+            "portfolio.loanproduct" : 31,
+            "portfolio.savings" : 104,
+            "portfolio.search" : 1,
+            "portfolio.shareaccounts" : 11,
+            "portfolio.shareproducts" : 9,
+            "portfolio.tax" : 1,
+            "portfolio.workingcapitalloan" : 45,
+            "portfolio.workingcapitalloanproduct" : 12
+          },
+          "neighbors_out" : {
+            "command.core" : 4,
+            "infrastructure.core" : 10
           }
         }
       },
@@ -8182,7 +10167,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 20,
           "depends_on_in" : 396,
@@ -8226,7 +10211,45 @@
             "portfolio.note" : 10,
             "portfolio.paymenttype" : 10,
             "template" : 10
-          }
+          },
+          "neighbors_in" : {
+            "accounting.closure" : 13,
+            "command.async" : 5,
+            "command.audit" : 10,
+            "command.disruptor" : 7,
+            "command.hook" : 6,
+            "command.idempotency" : 24,
+            "command.implementation" : 16,
+            "command.jdbc" : 6,
+            "command.starter" : 1,
+            "commands" : 1,
+            "infrastructure.bulkimport" : 5,
+            "infrastructure.businessdate" : 4,
+            "infrastructure.cache" : 4,
+            "infrastructure.documentmanagement" : 20,
+            "infrastructure.event" : 4,
+            "infrastructure.hooks" : 17,
+            "infrastructure.jobs" : 7,
+            "organisation.monetary" : 4,
+            "organisation.office" : 9,
+            "organisation.staff" : 10,
+            "organisation.workingdays" : 4,
+            "portfolio.account" : 10,
+            "portfolio.address" : 6,
+            "portfolio.calendar" : 10,
+            "portfolio.charge" : 10,
+            "portfolio.client" : 21,
+            "portfolio.collateralmanagement" : 24,
+            "portfolio.floatingrates" : 7,
+            "portfolio.group" : 58,
+            "portfolio.interestratechart" : 20,
+            "portfolio.loanproduct" : 10,
+            "portfolio.meeting" : 13,
+            "portfolio.note" : 10,
+            "portfolio.paymenttype" : 10,
+            "template" : 10
+          },
+          "neighbors_out" : { }
         }
       },
       "not_in_score" : {
@@ -8300,7 +10323,7 @@
       },
       "separability" : {
         "source" : "map, связи depends_on (code)",
-        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+        "formula" : "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
         "value" : {
           "depends_on_internal" : 11,
           "depends_on_in" : 187,
@@ -8324,6 +10347,25 @@
             "portfolio.shareproducts" : 2,
             "portfolio.workingcapitalloanbreach" : 1,
             "portfolio.workingcapitalloannearbreach" : 1
+          },
+          "neighbors_in" : {
+            "infrastructure.campaigns" : 2,
+            "investor" : 1,
+            "portfolio.account" : 7,
+            "portfolio.calendar" : 9,
+            "portfolio.charge" : 6,
+            "portfolio.interestpauses" : 1,
+            "portfolio.interestratechart" : 10,
+            "portfolio.loanaccount" : 80,
+            "portfolio.loanproduct" : 49,
+            "portfolio.savings" : 16,
+            "portfolio.shareaccounts" : 2,
+            "portfolio.shareproducts" : 2,
+            "portfolio.workingcapitalloanbreach" : 1,
+            "portfolio.workingcapitalloannearbreach" : 1
+          },
+          "neighbors_out" : {
+            "infrastructure.core" : 9
           }
         }
       },
