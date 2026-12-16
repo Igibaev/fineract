@@ -49,6 +49,10 @@ import java.util.UUID;
  *                [--journal FILE] [--api-url URL]
  * slice2         --repo DIR --piece PACKAGE --service NAME --commit SHA --boundary FILE --out-dir DIR
  * demo           --measure-dir DIR --out-dir DIR [--extra-dir DIR]   (страница index.html и summary.md из готовых файлов)
+ * coupling       --piece P (--before MAP --after MAP | --what-if --map MAP) --config cutter.yaml --out-dir DIR [--boundary FILE]
+ * replay-diff    --record DIR --replay DIR --normalize FILE --out-dir DIR   (код выхода: 0 PASS, 1 FAIL, 2 INVALID)
+ * codeowners     --config cutter.yaml --repo DIR --codeowners FILE [--write]
+ * card-scope     --body FILE --files FILE
  * </pre>
  *
  * {@code board} берёт токены только из окружения: {@code CUTTER_PROJECT_TOKEN} для проекта, {@code GITHUB_TOKEN} для
@@ -93,6 +97,10 @@ public final class Main {
             case "slice2" -> slice2(options);
             case "demo" -> Demo.run(Path.of(required(options, "measure-dir")), Path.of(required(options, "out-dir")),
                     options.containsKey("extra-dir") ? Path.of(options.get("extra-dir")) : null);
+            case "coupling" -> Coupling.run(options);
+            case "replay-diff" -> replayDiff(options);
+            case "codeowners" -> System.exit(Codeowners.run(options));
+            case "card-scope" -> System.exit(CardScope.run(options));
             default -> usage();
         }
     }
@@ -354,8 +362,20 @@ public final class Main {
         Files.writeString(file, content, StandardCharsets.UTF_8);
     }
 
+    private static void replayDiff(Map<String, String> options) throws IOException {
+        String normalize = options.get("normalize");
+        ReplayDiff.Result result = ReplayDiff.run(Path.of(required(options, "record")), Path.of(required(options, "replay")),
+                normalize == null || normalize.isBlank() ? null : Path.of(normalize), Path.of(required(options, "out-dir")));
+        System.out.println(result.status() + ": " + ReplayDiff.markdown(result).lines().findFirst().orElse(""));
+        if (!"PASS".equals(result.status())) {
+            System.exit("FAIL".equals(result.status()) ? 1 : 2);
+        }
+    }
+
     private static void usage() {
         fail("usage: map|map-whole|measure|stage0|rate|boundary-diff|pr-check|pr-publish|board|slice2|demo, see the class comment of Main");
+        fail("usage: map|map-whole|measure|stage0|rate|boundary-diff|pr-check|pr-publish|board|slice2|replay-diff, see the class comment of Main");
+        fail("usage: map|map-whole|measure|stage0|rate|boundary-diff|pr-check|pr-publish|board|slice2|codeowners|card-scope, see the class comment of Main");
     }
 
     private static void fail(String message) {
