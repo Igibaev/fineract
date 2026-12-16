@@ -29,6 +29,9 @@
 меткой `<!-- cutter:agent-stuck -->`. Ссылка на PR шага — полный адрес `https://github.com/Igibaev/fineract/pull/N`
 в теле карточки или в комментарии.
 
+Виды доски (`views` в `config/board.yaml`) создаёт `setup`; существующие по имени не меняет. Если API откажет —
+`WARN project view ...`, вид руками по [board-views.md](board-views.md).
+
 Стоп:
 
 - `FAIL ... 401` или `403/404` — токен не задан, истёк или без права `project`. Токен не печатается; заменить секрет.

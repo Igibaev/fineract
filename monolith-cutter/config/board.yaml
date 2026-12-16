@@ -75,3 +75,31 @@ path:
     - {name: Теневой режим, executor: Человек}
     - {name: Перевод трафика, executor: Человек}
     - {name: Удаление старого кода, executor: Агент}
+
+# Виды доски (ТЗ «Виды доски», срез 4). setup создаёт недостающие по имени через REST
+# POST /users/{id}/projectsV2/{n}/views и не меняет существующие. Если API откажет, вид делается руками по
+# docs/procedures/board-views.md с теми же именем, фильтром и полями. Поля — по имени, как на доске; Title и Assignees
+# встроенные. Встроенного Status нет ни в одном виде: статус системы — поле «Статус».
+# Группировка только по полям-выборам: по текстовому полю «Сервис» GitHub может не группировать.
+views:
+  - name: Всё, что стоит
+    layout: table
+    filter: "статус:Застрял"
+    group_by: Причина застревания
+    fields: [Title, Сервис, Шаг пути, Исполнитель, Assignees, Попытки]
+    sort_by: [{field: Сервис, direction: asc}]
+  - name: Моя очередь
+    layout: table
+    filter: "assignee:@me -статус:Готово,Отклонено"
+    group_by: Статус
+    fields: [Title, Сервис, Шаг пути, Причина застревания]
+    sort_by: [{field: Шаг пути, direction: asc}]
+  - name: Путь сервиса
+    layout: board
+    columns_by: Шаг пути
+    fields: [Title, Сервис, Статус, Исполнитель, Assignees]
+    sort_by: [{field: Сервис, direction: asc}]
+  - name: Расход
+    layout: table
+    fields: [Title, Сервис, Шаг пути, Расход, Попытки, Исполнитель]
+    sort_by: [{field: Сервис, direction: asc}, {field: Расход, direction: desc}]

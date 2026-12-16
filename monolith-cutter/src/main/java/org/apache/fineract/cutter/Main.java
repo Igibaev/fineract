@@ -123,6 +123,9 @@ public final class Main {
             if (action.equals("setup")) {
                 Board board = new Board(config, github, apply, journal, System.out, runId, actor);
                 board.setup();
+                if (board.viewsFailed() > 0) {
+                    System.out.println("views not created: " + board.viewsFailed() + " (see WARN above)");
+                }
                 System.out.println((apply ? "writes executed: " : "writes planned (dry-run, nothing written): ") + board.planned());
                 return;
             }

@@ -302,7 +302,50 @@ PR без кода монолита (PR 26, [49722698989](https://github.com/Igi
 
 #### Что не проверено
 
-- Настоящий GitHub: REST sub-issues и dependencies, мутация `clearProjectV2ItemFieldValue`, запрос элементов проекта —
-  проверит первый dry-run workflow `Cutter board` после PR с расписанием.
+- Мутация `clearProjectV2ItemFieldValue` на настоящем API (первый apply её не вызывал).
+
+#### Настоящая доска (16.12.2026, после PR 28)
+
+| Запуск | Итог |
+|---|---|
+| dry-run [49725722512](https://github.com/Igibaev/fineract/actions/runs/49725722512) | setup 0; sync 21: тело карточки сервиса (новый коммит карты), 3 шага, 3 дочерних, 2 blocked by, 12 полей |
+| apply [49726214645](https://github.com/Igibaev/fineract/actions/runs/49726214645) (запускал планировщик) | 21 запись; повтор 0 + 0. Созданы [#29](https://github.com/Igibaev/fineract/issues/29), [#30](https://github.com/Igibaev/fineract/issues/30), [#31](https://github.com/Igibaev/fineract/issues/31) — шаги 1–3, дочерние у [#12](https://github.com/Igibaev/fineract/issues/12) |
+
+REST sub-issues, dependencies/blocked_by, добавление в проект и поля на новых элементах на настоящем API работают.
+Тело карточки сервиса обновляется при каждом движении `develop`: в нём коммит карты (решение планировщика — оставить).
 - `HttpServer` JDK сам ставит заголовок `Date` по настоящим часам, поэтому в тестах по HTTP события кладутся в прошлое;
   сдвиг часов GitHub проверен только чистыми тестами `StuckTest`.
+
+### PR 4в. Виды доски (T4.8)
+
+Проверяемый коммит: см. описание PR; база — `develop` после PR 28.
+
+#### Что сделано
+
+- Раздел `views` в `config/board.yaml`: четыре вида ТЗ — «Всё, что стоит», «Моя очередь», «Путь сервиса», «Расход».
+  Поля по имени; встроенного Status нет ни в одном виде.
+- `board setup` после полей создаёт недостающие виды по имени через REST `POST /users/{id}/projectsV2/{n}/views`
+  (версия API `2026-03-10`, [документация](https://docs.github.com/rest/projects/views)); номер пользователя и номера
+  полей (`databaseId`) — из того же запроса GraphQL, что и поля. Существующие виды не меняются. Если поля созданы в
+  этом же `apply`, проект перечитывается, чтобы взять их номера.
+- Отказ API на вид не останавливает `setup`: `WARN` со ссылкой на процедуру, ошибка в журнале, `views not created: N`.
+  Повторная проверка после `apply` тогда красная — вид надо сделать руками по
+  [../../docs/procedures/board-views.md](../../docs/procedures/board-views.md) с тем же именем.
+- `GitHub`: запрос к проекту по REST токеном проекта; в ошибке 4xx/5xx — текст `message` из ответа GitHub.
+
+#### Что проверено и как
+
+| Проверка | Тест | Статус |
+|---|---|---|
+| Четыре вида ТЗ; все поля видов есть среди полей доски; встроенного Status нет | `BoardTest.configHasFourViewsFromSpec` | PASS |
+| Тела запросов: раскладка, фильтр, группа и колонки по номеру поля, видимые поля без Status, сортировка; версия API `2026-03-10` | `viewsAreCreatedByFieldNumbersWithoutBuiltInStatus` | PASS |
+| Второй `setup` — 0 записей (поля и виды) | `setupTwiceSecondRunWritesNothing` | PASS |
+| Вид с тем же именем есть — не трогается | `existingViewIsLeftAlone` | PASS |
+| 422 на вид — `setup` доходит до конца, 4 ошибки в журнале, `WARN` со ссылкой на процедуру | `refusedViewDoesNotStopSetupAndPointsToTheProcedure` | PASS |
+
+#### Что не проверено
+
+- Настоящий API: доступ classic-токена `project` к `POST /users/{id}/projectsV2/{n}/views` (документация не называет
+  scope для проектов пользователя), синтаксис фильтра для поля с кириллическим именем (`статус:Застрял`), группировка по
+  полю-выбору. Проверит первый `apply` после слияния; итог — сюда.
+- Возраст застревания и сумма «Расход» по группам API не задаёт — это ручные шаги в процедуре.
