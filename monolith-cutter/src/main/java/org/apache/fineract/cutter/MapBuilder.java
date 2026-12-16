@@ -122,6 +122,7 @@ public final class MapBuilder {
         MapBuilder builder = new MapBuilder(index, WHOLE, pieces, commit);
         builder.run();
         new MapExtensions(index, builder.map, config).run();
+        new SpringWiring(index, builder.map).run();
         for (String done : List.of("background_jobs", "typed_command_pipeline")) {
             builder.map.built(done);
         }
