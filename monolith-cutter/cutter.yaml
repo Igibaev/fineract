@@ -86,3 +86,17 @@ rating:
 # базовой ветки, поэтому PR сам себе ворота не переключит.
 pr_check:
   blocking: false
+
+# Застревание карточек (срез 4, 4в; ТЗ «Застревание агента»). Стартовые значения ТЗ, владелец поправит после двух недель.
+# Время — по событиям GitHub. card_tokens не задан (null): лимиты токенов задаёт владелец, пока система только считает.
+# waiting_human_hours — «1 рабочий день» ТЗ, считается подряд, без календаря выходных. card_hours — стартовое значение
+# исполнителя: в ТЗ «лимит на карточку» без числа.
+stuck:
+  attempts: 3
+  silent_minutes: 30
+  waiting_human_hours: 8
+  card_hours: 24
+  card_tokens: null
+  pr_max_lines: 600
+  scope_check: Cutter scope
+  human: Igibaev
