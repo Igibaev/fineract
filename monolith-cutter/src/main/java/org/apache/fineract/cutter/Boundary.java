@@ -67,7 +67,7 @@ public record Boundary(String status, String piece, Set<String> tables, Set<Stri
         String kind = nodeId.substring(0, colon);
         String rest = nodeId.substring(colon + 1);
         return switch (kind) {
-            case "class" -> java.util.Optional.of(rest.startsWith(piece + "."));
+            case "class", "typed_command" -> java.util.Optional.of(rest.startsWith(piece + "."));
             case "table" -> java.util.Optional.of(tables.contains(rest));
             case "command" -> java.util.Optional.of(commandEntities.contains(rest.substring(0, rest.indexOf(':'))));
             case "rest" -> java.util.Optional.of(true);

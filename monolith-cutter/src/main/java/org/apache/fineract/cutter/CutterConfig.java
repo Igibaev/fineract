@@ -73,6 +73,18 @@ public record CutterConfig(String rootPackage, int pieceDepth, List<String> excl
         return List.copyOf(result);
     }
 
+    /**
+     * Переключатель ворот проверки границ в PR ({@code pr_check.blocking}). {@code false} — режим ступени 2: итог
+     * {@code neutral}. Значения нет — ошибка: ворота не включаются и не выключаются молча.
+     */
+    public boolean prCheckBlocking() {
+        JsonNode value = raw.path("pr_check").path("blocking");
+        if (!value.isBoolean()) {
+            throw new IllegalArgumentException("cutter.yaml: pr_check.blocking must be true or false");
+        }
+        return value.asBoolean();
+    }
+
     /** Число из раздела конфигурации; нет значения — ошибка, а не тихое значение по умолчанию. */
     public double number(String section, String name) {
         JsonNode value = raw.path(section).path(name);

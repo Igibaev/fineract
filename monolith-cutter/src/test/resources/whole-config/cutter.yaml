@@ -40,3 +40,7 @@ rating:
   weight_separability: 0.3
   min_classes: 3
   merge_min_links: 2
+
+# Тестовая конфигурация ворот (T4.3): в основной cutter.yaml blocking: false.
+pr_check:
+  blocking: true

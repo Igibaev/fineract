@@ -1,6 +1,6 @@
 # Ступень 2 — отчёт
 
-Ступень не закрыта: идёт срез 2 (тонкий сквозной путь), затем срез 4.
+Ступень не закрыта: срез 2 (тонкий сквозной путь) закрыт, идёт срез 4 — раздел «Срез 4» в конце файла.
 
 ## Срез 2. Тонкий срез
 
@@ -127,3 +127,63 @@ PR 10, только `.github/workflows/cutter-board.yml` (защищённый �
 
 Не подтверждено документацией: обязательны ли `color` и `description` у варианта поля (`ProjectV2SingleSelectFieldOptionInput`) —
 код передаёт все три. Правильность запросов проверит первый реальный запуск.
+
+## Срез 4. Не делать хуже
+
+### PR 4a. Команда `pr-check` (T4.1, T4.3)
+
+Проверяемый коммит: см. описание PR 4a; база `9cca1eff1f639fe305ce381feb42cc42768dcded` (`develop`).
+
+#### Что сделано
+
+- `pr-check --base-repo --head-repo --config --base-sha --head-sha --out-dir [--pr-head --merge-parent] [--repo]`:
+  в GitHub не ходит, пишет `comment.md`, `summary.md`, `result.json`; публикует отдельная команда
+  `pr-publish --out-dir --repo --pr --pr-head --dry-run|--apply` (в workflow сначала `--dry-run`, затем `--apply`, без
+  повторного построения карт; токен есть только у шага публикации). Карты всего монолита базы и кандидата слияния (`MapBuilder.buildWhole`, без истории) строит код системы; исходники
+  кандидата — только данные. Границы — все файлы из `boundaries_dir`, черновики тоже (бриф: «работает по черновику и пишет об этом»).
+- Правило границ (`BoundaryDiff.newCrossings`) судит только связи-зависимости: `depends_on`, `injects` (code и suspected),
+  `accesses_table` только с `access: write` (запись через чужой репозиторий), `maps_table`, `sql_write`, `sql_read`,
+  `dispatches_command`, `handled_by`, `dynamic_lookup`. Дубли кода и совместные изменения — не зависимости, не судятся.
+  Команды нового конвейера (`typed_command`) граница теперь различает по пакету.
+- Новая связь сравнивается по концам и виду, **без происхождения**: когда у интерфейса появляется вторая реализация, старая
+  связь `injects` меняет `code` на `suspected` — это не новая связь; новой остаётся только связь к новой реализации.
+- Статусы (с поправкой ревью): PASS (новых связей нет, итог `success`, комментарий не пишется, прежний помечается снятым);
+  FAIL (комментарий, итог `neutral`); BLOCKED (нет кандидата слияния, конфликт с базой — комментарий прямо говорит «это не
+  значит, что новых связей нет», итог `neutral`); INVALID (сбой инструмента: карта не построилась, нет файлов границ; или
+  `refs/pull/N/merge` построен не для текущей головы PR — комментарий не трогается, итог **всегда `failure`**, чтобы сломанная
+  проверка не выглядела как работающая).
+- Имена классов, таблиц, кусков и пути приходят из кода PR: в комментарии они экранируются (код — без обратных кавычек и
+  черты таблицы, текст ссылки — с экранированными `[ ] ( ) @ |` и др.), путь в адресе ссылки кодируется, подписи Mermaid
+  чистятся. Чужой PR не вставит ссылку, картинку или упоминание.
+- **Ворота не блокируют слияние**: `pr_check.blocking: false` в `cutter.yaml`, итог `neutral` (принцип 12 ТЗ, режим ступени 2).
+  При `true` FAIL и BLOCKED тоже дают `failure`. Значения нет — ошибка запуска, а не молчаливое умолчание.
+  Workflow (следующий PR) читает `cutter.yaml` из базовой ветки, поэтому PR сам себе ворота не переключит; сливает владелец.
+- Комментарий (4г'): первая фраза без терминов «Этот PR добавляет N новых связей между кусками X и Y», схема Mermaid
+  (куски и стрелка с числом связей), строка о статусе границы, таблица «Что | Откуда | Куда | Где в коде» (ссылка на строку
+  в коммите кандидата, не больше 30 строк, остальное — в job summary), ограничения карты — последней строкой.
+- Публикация (`PrComment`): один комментарий системы на PR — маркер `<!-- cutter:boundary-check -->` и автор
+  `github-actions[bot]`; обновляется, а не плодится; тот же текст — без записи. Итог — check run `Cutter boundaries` на
+  голове PR. Каждая запись — строка JSONL (`rule: pr-check/1`); в `--dry-run` только план.
+
+#### Что проверено и как
+
+| Проверка | Команда / тест | Статус |
+|---|---|---|
+| Внедрение и запись через чужой репозиторий — новые связи | `PrCheckTest.injectionAndForeignRepositoryWriteAreNewCrossings`: засеянный `Refunds` в куске acct — 2 `depends_on`, `injects` code, `accesses_table` write; ожидание выписано руками | PASS |
+| Вторая реализация интерфейса | `secondImplementationGivesOnlyTheNewSuspectedInjection`: одна новая связь `injects` suspected к новой реализации | PASS |
+| Не судятся дубли, история, объявление репозитория | `historyDuplicatesAndRepositoryDeclarationsAreNotRuleLinks` | PASS |
+| Вид комментария | `commentStartsWithPlainSentenceThenDiagramThenTableAndLimitsLast`; падежи — `manyPairsAndRussianPlurals`; обрезка — `longListIsCutWithCount` | PASS |
+| T4.3 ворота | `blockingConfigTurnsTheSameResultIntoFailure`; `realConfigIsNotBlockingTestConfigIs`: основная `false`, тестовая (`whole-config`) `true`; `blockedIsNeverSilentAndFailsWhenBlocking`; `invalidIsAlwaysFailureEvenWhenNotBlocking` | PASS |
+| Экранирование | `namesFromThePrAreEscaped`: путь `acct/[x](http:/evil) @owner\|.java` и класс с обратной кавычкой — ни ссылки, ни упоминания, ни выхода из ячейки | PASS |
+| Один комментарий, обновление, снятие | `PrCommentTest`: первый FAIL — создать; второй коммит — обновить тот же; тот же текст — не писать; PASS после FAIL — «Снято», прежний текст зачёркнут; PASS без комментария — ничего; INVALID — комментарий не тронут, итог `failure`; чужой комментарий с маркером не берётся; dry-run — ноль записей, план и журнал; токена нет в журнале | PASS |
+| CLI | `pr-check` с головой PR, не совпавшей с родителем кандидата слияния, — INVALID; `pr-publish --dry-run` — только `PLAN create_check`, комментарий не запрашивается | PASS |
+| Засеянные дефекты | ключ с происхождением — красный `secondImplementation…`; без фильтра видов — красный `historyDuplicates…`; без проверки автора — красный `foreignComment…` | PASS |
+| На монолите | `pr-check` на `9cca1eff1` против копии с засеянным `SeededLoanCloser` в `accounting.journalentry`: FAIL, 5 новых связей (3 `depends_on`, `injects` → `LoanWritePlatformServiceJpaRepositoryImpl`, запись в `m_loan` через `LoanRepository`), две карты за 45 с | PASS |
+| Сборка, тесты, `stage0` | `./gradlew -p monolith-cutter build`: `stage0` 50 из 50 | PASS |
+| Периметр, чувствительность, эталон | `check-scope.sh` — 10 путей PASS; `test-check-scope.sh` — без `WRONG`; `verify-golden.sh` — PASS | PASS |
+
+#### Что не проверено
+
+- Запросы к настоящему GitHub (комментарий, check run): NOT RUN — проверит workflow следующего PR на синтетическом PR (T4.1).
+- `handled_by` идёт от команды к обработчику: если обработчик чужой команды лежит в куске, связь считается «изнутри наружу»
+  по концам, хотя по смыслу это кусок обслуживает чужую команду. Текст «команду обрабатывает класс» это передаёт.
