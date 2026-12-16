@@ -77,6 +77,7 @@ jobs:
       - name: Validate inputs
         run: |
           set -euo pipefail
+          # Абсолютный путь: задача cucumber разрешает относительный путь от каталога модуля, а не от корня.
           for f in $FEATURES; do
             [[ "$f" =~ ^[A-Za-z0-9._-]+\.feature$ ]] || { echo "::error::bad feature name: $f"; exit 1; }
           done
@@ -144,11 +145,12 @@ jobs:
           set -uo pipefail
           FAILED=0
           start=$(date +%s)
+          # Абсолютный путь: задача cucumber разрешает относительный путь от каталога модуля, а не от корня.
           for f in $FEATURES; do
             echo "::group::$f"
             if ! ./gradlew --no-daemon --console=plain --max-workers=1 \
               :fineract-e2e-tests-runner:cucumber \
-              -Pcucumber.features="fineract-e2e-tests-runner/src/test/resources/features/$f" \
+              -Pcucumber.features="$PWD/fineract-e2e-tests-runner/src/test/resources/features/$f" \
               -x buildJavaSdk -x :fineract-client:buildJavaSdk -x :fineract-client-feign:buildJavaSdk \
               -x :fineract-avro-schemas:buildJavaSdk; then
               echo "::error::scenario failed: $f"
