@@ -2,7 +2,7 @@
   "schema": 1,
   "piece": "org.apache.fineract.accounting",
   "baseline_commit": "e19ce89471b00ca3f4f0d447b91ae1de9ec9309e",
-  "description": "Второй эталон (срез 3, T3.7), кусок не про займы. Собран руками по исходникам до просмотра карты этого куска. Не меньше половины фактов трудные (difficulty: hard): чужие записи, внедрение по интерфейсу с реализацией в другом куске, правила теста AccountingCrossFeatureBoundaryTest, новый конвейер команд, фоновые задачи и их таблицы. Каждый факт подтверждён одной строкой исходника. Утверждает владелец (CODEOWNERS).",
+  "description": "Второй эталон (срез 3, T3.7), кусок не про займы. Собран руками по исходникам до просмотра карты этого куска. difficulty: easy — те же признаки, что ищет карта среза 1; medium — признаки, которые ищут правила среза 3b (новый конвейер, фоновые задачи); hard — связи, которых нет ни в одном правиле карты (реализация за интерфейсом в другом куске, бин по строковому имени, JPQL по имени сущности, чужая SQL-запись, таблица задачи через сервис или репозиторий); rule — правила теста AccountingCrossFeatureBoundaryTest, не факты кода, в долю трудных не входят. Трудных не меньше половины фактов кода. Каждый факт подтверждён одной строкой исходника. Утверждает владелец (CODEOWNERS).",
   "facts": [
     {
       "id": "AC-001",
@@ -20,45 +20,6 @@
     {
       "id": "AC-002",
       "kind": "entity_table",
-      "subject": "FinancialActivityAccount",
-      "object": "acc_gl_financial_activity_account",
-      "source": "jpa-annotation",
-      "difficulty": "easy",
-      "evidence": {
-        "path": "fineract-accounting/src/main/java/org/apache/fineract/accounting/financialactivityaccount/domain/FinancialActivityAccount.java",
-        "line": 35,
-        "match": "@Table(name = \"acc_gl_financial_activity_account\""
-      }
-    },
-    {
-      "id": "AC-003",
-      "kind": "entity_table",
-      "subject": "TrialBalance",
-      "object": "m_trial_balance",
-      "source": "jpa-annotation",
-      "difficulty": "easy",
-      "evidence": {
-        "path": "fineract-accounting/src/main/java/org/apache/fineract/accounting/glaccount/domain/TrialBalance.java",
-        "line": 36,
-        "match": "@Table(name = \"m_trial_balance\""
-      }
-    },
-    {
-      "id": "AC-004",
-      "kind": "entity_table",
-      "subject": "AccountingTagRule",
-      "object": "acc_rule_tags",
-      "source": "jpa-annotation",
-      "difficulty": "easy",
-      "evidence": {
-        "path": "fineract-accounting/src/main/java/org/apache/fineract/accounting/rule/domain/AccountingTagRule.java",
-        "line": 39,
-        "match": "@Table(name = \"acc_rule_tags\""
-      }
-    },
-    {
-      "id": "AC-005",
-      "kind": "entity_table",
       "subject": "AccountingRule",
       "object": "acc_accounting_rule",
       "source": "jpa-annotation",
@@ -70,20 +31,7 @@
       }
     },
     {
-      "id": "AC-006",
-      "kind": "entity_table",
-      "subject": "ProductToGLAccountMapping",
-      "object": "acc_product_mapping",
-      "source": "jpa-annotation",
-      "difficulty": "easy",
-      "evidence": {
-        "path": "fineract-accounting/src/main/java/org/apache/fineract/accounting/producttoaccountmapping/domain/ProductToGLAccountMapping.java",
-        "line": 41,
-        "match": "@Table(name = \"acc_product_mapping\""
-      }
-    },
-    {
-      "id": "AC-007",
+      "id": "AC-003",
       "kind": "entity_table",
       "subject": "JournalEntry",
       "object": "acc_gl_journal_entry",
@@ -96,7 +44,7 @@
       }
     },
     {
-      "id": "AC-008",
+      "id": "AC-004",
       "kind": "entity_table",
       "subject": "GLAccount",
       "object": "acc_gl_account",
@@ -109,7 +57,7 @@
       }
     },
     {
-      "id": "AC-009",
+      "id": "AC-005",
       "kind": "rest_entry",
       "subject": "GLClosuresApiResource",
       "object": "/v1/glclosures",
@@ -122,20 +70,7 @@
       }
     },
     {
-      "id": "AC-010",
-      "kind": "rest_entry",
-      "subject": "FinancialActivityAccountsApiResource",
-      "object": "/v1/financialactivityaccounts",
-      "source": "jax-rs-annotation",
-      "difficulty": "easy",
-      "evidence": {
-        "path": "fineract-accounting/src/main/java/org/apache/fineract/accounting/financialactivityaccount/api/FinancialActivityAccountsApiResource.java",
-        "line": 56,
-        "match": "@Path(\"/v1/financialactivityaccounts\")"
-      }
-    },
-    {
-      "id": "AC-011",
+      "id": "AC-006",
       "kind": "rest_entry",
       "subject": "GLAccountsApiResource",
       "object": "/v1/glaccounts",
@@ -148,33 +83,7 @@
       }
     },
     {
-      "id": "AC-012",
-      "kind": "rest_entry",
-      "subject": "ProvisioningEntriesApiResource",
-      "object": "/v1/provisioningentries",
-      "source": "jax-rs-annotation",
-      "difficulty": "easy",
-      "evidence": {
-        "path": "fineract-accounting/src/main/java/org/apache/fineract/accounting/provisioning/api/ProvisioningEntriesApiResource.java",
-        "line": 56,
-        "match": "@Path(\"/v1/provisioningentries\")"
-      }
-    },
-    {
-      "id": "AC-013",
-      "kind": "rest_entry",
-      "subject": "AccountingRuleApiResource",
-      "object": "/v1/accountingrules",
-      "source": "jax-rs-annotation",
-      "difficulty": "easy",
-      "evidence": {
-        "path": "fineract-accounting/src/main/java/org/apache/fineract/accounting/rule/api/AccountingRuleApiResource.java",
-        "line": 70,
-        "match": "@Path(\"/v1/accountingrules\")"
-      }
-    },
-    {
-      "id": "AC-014",
+      "id": "AC-007",
       "kind": "rest_entry",
       "subject": "JournalEntriesApiResource",
       "object": "/v1/journalentries",
@@ -187,7 +96,7 @@
       }
     },
     {
-      "id": "AC-015",
+      "id": "AC-008",
       "kind": "command_handler",
       "subject": "GLACCOUNT:CREATE",
       "object": "CreateGLAccountCommandHandler",
@@ -200,33 +109,7 @@
       }
     },
     {
-      "id": "AC-016",
-      "kind": "command_handler",
-      "subject": "GLACCOUNT:DELETE",
-      "object": "DeleteGLAccountCommandHandler",
-      "source": "legacy-command-annotation",
-      "difficulty": "easy",
-      "evidence": {
-        "path": "fineract-accounting/src/main/java/org/apache/fineract/accounting/glaccount/handler/DeleteGLAccountCommandHandler.java",
-        "line": 31,
-        "match": "@CommandType(entity = \"GLACCOUNT\", action = \"DELETE\")"
-      }
-    },
-    {
-      "id": "AC-017",
-      "kind": "command_handler",
-      "subject": "ACCOUNTINGRULE:CREATE",
-      "object": "CreateAccountingRuleCommandHandler",
-      "source": "legacy-command-annotation",
-      "difficulty": "easy",
-      "evidence": {
-        "path": "fineract-accounting/src/main/java/org/apache/fineract/accounting/rule/handler/CreateAccountingRuleCommandHandler.java",
-        "line": 31,
-        "match": "@CommandType(entity = \"ACCOUNTINGRULE\", action = \"CREATE\")"
-      }
-    },
-    {
-      "id": "AC-018",
+      "id": "AC-009",
       "kind": "command_handler",
       "subject": "JOURNALENTRY:CREATE",
       "object": "CreateJournalEntryCommandHandler",
@@ -239,20 +122,7 @@
       }
     },
     {
-      "id": "AC-019",
-      "kind": "command_handler",
-      "subject": "JOURNALENTRY:REVERSE",
-      "object": "ReverseJournalEntryCommandHandler",
-      "source": "legacy-command-annotation",
-      "difficulty": "easy",
-      "evidence": {
-        "path": "fineract-provider/src/main/java/org/apache/fineract/accounting/journalentry/handler/ReverseJournalEntryCommandHandler.java",
-        "line": 31,
-        "match": "@CommandType(entity = \"JOURNALENTRY\", action = \"REVERSE\")"
-      }
-    },
-    {
-      "id": "AC-020",
+      "id": "AC-010",
       "kind": "command_handler",
       "subject": "PERIODICACCRUALACCOUNTING:EXECUTE",
       "object": "ExecutePeriodicAccrualCommandHandler",
@@ -265,7 +135,7 @@
       }
     },
     {
-      "id": "AC-021",
+      "id": "AC-011",
       "kind": "module_dependency",
       "subject": "fineract-accounting",
       "object": "fineract-core",
@@ -278,7 +148,7 @@
       }
     },
     {
-      "id": "AC-022",
+      "id": "AC-012",
       "kind": "module_dependency",
       "subject": "fineract-accounting",
       "object": "fineract-command",
@@ -291,38 +161,12 @@
       }
     },
     {
-      "id": "AC-023",
-      "kind": "module_dependency",
-      "subject": "fineract-accounting",
-      "object": "fineract-querydsl",
-      "source": "gradle",
-      "difficulty": "easy",
-      "evidence": {
-        "path": "fineract-accounting/dependencies.gradle",
-        "line": 29,
-        "match": "implementation(project(path: ':fineract-querydsl'))"
-      }
-    },
-    {
-      "id": "AC-024",
-      "kind": "module_dependency",
-      "subject": "fineract-accounting",
-      "object": "fineract-avro-schemas",
-      "source": "gradle",
-      "difficulty": "easy",
-      "evidence": {
-        "path": "fineract-accounting/dependencies.gradle",
-        "line": 32,
-        "match": "project(path: ':fineract-avro-schemas')"
-      }
-    },
-    {
-      "id": "AC-025",
+      "id": "AC-013",
       "kind": "foreign_table_write",
       "subject": "org.apache.fineract.portfolio.savings.service.SavingsSchedularInterestPoster",
       "object": "acc_gl_journal_entry",
       "source": "source-grep",
-      "difficulty": "hard",
+      "difficulty": "medium",
       "evidence": {
         "path": "fineract-savings/src/main/java/org/apache/fineract/portfolio/savings/service/SavingsSchedularInterestPoster.java",
         "line": 275,
@@ -331,7 +175,7 @@
       "note": "Чужая запись SQL-строкой в таблицу куска; единственная вне accounting по grep insert/update/delete по таблицам куска"
     },
     {
-      "id": "AC-026",
+      "id": "AC-014",
       "kind": "injected_implementation",
       "subject": "org.apache.fineract.accounting.accrual.service.AccrualAccountingWritePlatformServiceImpl",
       "object": "org.apache.fineract.portfolio.loanaccount.service.LoanAccrualsProcessingServiceImpl",
@@ -345,7 +189,7 @@
       "note": "Поле типа интерфейса LoanAccrualsProcessingService; единственная реализация в другом куске, связь видна только во время работы"
     },
     {
-      "id": "AC-027",
+      "id": "AC-015",
       "kind": "injected_implementation",
       "subject": "org.apache.fineract.accounting.journalentry.service.JournalEntryWritePlatformServiceImpl",
       "object": "org.apache.fineract.investor.service.AccountingServiceImpl",
@@ -359,7 +203,7 @@
       "note": "Поле типа интерфейса AccountingService; единственная реализация в другом куске, связь видна только во время работы"
     },
     {
-      "id": "AC-028",
+      "id": "AC-016",
       "kind": "injected_implementation",
       "subject": "org.apache.fineract.accounting.glaccount.api.GLAccountsApiResource",
       "object": "org.apache.fineract.commands.service.PortfolioCommandSourceWritePlatformServiceImpl",
@@ -373,7 +217,7 @@
       "note": "Поле типа интерфейса PortfolioCommandSourceWritePlatformService; единственная реализация в другом куске, связь видна только во время работы"
     },
     {
-      "id": "AC-029",
+      "id": "AC-017",
       "kind": "injected_implementation",
       "subject": "org.apache.fineract.accounting.journalentry.service.AccountingProcessorHelperImpl",
       "object": "org.apache.fineract.portfolio.account.service.AccountTransfersReadPlatformServiceImpl",
@@ -387,7 +231,7 @@
       "note": "Поле типа интерфейса AccountTransfersReadPlatformService; единственная реализация в другом куске, связь видна только во время работы"
     },
     {
-      "id": "AC-030",
+      "id": "AC-018",
       "kind": "injected_implementation",
       "subject": "org.apache.fineract.accounting.provisioning.service.ProvisioningEntriesWritePlatformServiceJpaRepositoryImpl",
       "object": "org.apache.fineract.organisation.provisioning.service.ProvisioningCriteriaReadPlatformServiceImpl",
@@ -401,7 +245,7 @@
       "note": "Поле типа интерфейса ProvisioningCriteriaReadPlatformService; единственная реализация в другом куске, связь видна только во время работы"
     },
     {
-      "id": "AC-031",
+      "id": "AC-019",
       "kind": "injected_implementation",
       "subject": "org.apache.fineract.accounting.rule.api.AccountingRuleApiResource",
       "object": "org.apache.fineract.infrastructure.codes.service.CodeValueReadPlatformServiceImpl",
@@ -415,7 +259,7 @@
       "note": "Поле типа интерфейса CodeValueReadPlatformService; единственная реализация в другом куске, связь видна только во время работы"
     },
     {
-      "id": "AC-032",
+      "id": "AC-020",
       "kind": "injected_implementation",
       "subject": "org.apache.fineract.accounting.journalentry.service.JournalEntryWritePlatformServiceImpl",
       "object": "org.apache.fineract.portfolio.paymentdetail.service.PaymentDetailWritePlatformServiceJpaRepositoryImpl",
@@ -429,7 +273,7 @@
       "note": "Поле типа интерфейса PaymentDetailWritePlatformService; единственная реализация в другом куске, связь видна только во время работы"
     },
     {
-      "id": "AC-033",
+      "id": "AC-021",
       "kind": "injected_implementation",
       "subject": "org.apache.fineract.accounting.closure.api.GLClosuresApiResource",
       "object": "org.apache.fineract.organisation.office.service.OfficeReadPlatformServiceImpl",
@@ -443,12 +287,12 @@
       "note": "Поле типа интерфейса OfficeReadPlatformService; единственная реализация в другом куске, связь видна только во время работы"
     },
     {
-      "id": "AC-034",
+      "id": "AC-022",
       "kind": "boundary_allowed_dependency",
       "subject": "fineract-accounting",
       "object": "fineract-core",
       "source": "boundary-test",
-      "difficulty": "hard",
+      "difficulty": "rule",
       "evidence": {
         "path": "fineract-accounting/src/test/java/org/apache/fineract/accounting/AccountingCrossFeatureBoundaryTest.java",
         "line": 53,
@@ -457,12 +301,12 @@
       "note": "Правило существующего теста: accounting может зависеть только от этих модулей"
     },
     {
-      "id": "AC-035",
+      "id": "AC-023",
       "kind": "boundary_allowed_dependency",
       "subject": "fineract-accounting",
       "object": "fineract-command",
       "source": "boundary-test",
-      "difficulty": "hard",
+      "difficulty": "rule",
       "evidence": {
         "path": "fineract-accounting/src/test/java/org/apache/fineract/accounting/AccountingCrossFeatureBoundaryTest.java",
         "line": 53,
@@ -471,12 +315,12 @@
       "note": "Правило существующего теста: accounting может зависеть только от этих модулей"
     },
     {
-      "id": "AC-036",
+      "id": "AC-024",
       "kind": "boundary_allowed_dependency",
       "subject": "fineract-accounting",
       "object": "fineract-querydsl",
       "source": "boundary-test",
-      "difficulty": "hard",
+      "difficulty": "rule",
       "evidence": {
         "path": "fineract-accounting/src/test/java/org/apache/fineract/accounting/AccountingCrossFeatureBoundaryTest.java",
         "line": 53,
@@ -485,12 +329,12 @@
       "note": "Правило существующего теста: accounting может зависеть только от этих модулей"
     },
     {
-      "id": "AC-037",
+      "id": "AC-025",
       "kind": "boundary_forbidden_dependency",
       "subject": "fineract-accounting",
       "object": "fineract-charge",
       "source": "boundary-test",
-      "difficulty": "hard",
+      "difficulty": "rule",
       "evidence": {
         "path": "fineract-accounting/src/test/java/org/apache/fineract/accounting/AccountingCrossFeatureBoundaryTest.java",
         "line": 38,
@@ -499,12 +343,12 @@
       "note": "Правило существующего теста: зависимость от фич-модуля запрещена"
     },
     {
-      "id": "AC-038",
+      "id": "AC-026",
       "kind": "boundary_forbidden_dependency",
       "subject": "fineract-accounting",
       "object": "fineract-loan",
       "source": "boundary-test",
-      "difficulty": "hard",
+      "difficulty": "rule",
       "evidence": {
         "path": "fineract-accounting/src/test/java/org/apache/fineract/accounting/AccountingCrossFeatureBoundaryTest.java",
         "line": 38,
@@ -513,12 +357,12 @@
       "note": "Правило существующего теста: зависимость от фич-модуля запрещена"
     },
     {
-      "id": "AC-039",
+      "id": "AC-027",
       "kind": "typed_command_handler",
       "subject": "org.apache.fineract.accounting.closure.command.GLClosureCreateCommand",
       "object": "org.apache.fineract.accounting.closure.handler.GLClosureCreateCommandHandler",
       "source": "source-grep",
-      "difficulty": "hard",
+      "difficulty": "medium",
       "evidence": {
         "path": "fineract-accounting/src/main/java/org/apache/fineract/accounting/closure/handler/GLClosureCreateCommandHandler.java",
         "line": 35,
@@ -527,12 +371,12 @@
       "note": "Новый конвейер: обработчик связан с командой через тип запроса GLClosureCreateRequest"
     },
     {
-      "id": "AC-040",
+      "id": "AC-028",
       "kind": "typed_command_dispatch",
       "subject": "org.apache.fineract.accounting.closure.api.GLClosuresApiResource",
       "object": "org.apache.fineract.accounting.closure.command.GLClosureCreateCommand",
       "source": "source-grep",
-      "difficulty": "hard",
+      "difficulty": "medium",
       "evidence": {
         "path": "fineract-accounting/src/main/java/org/apache/fineract/accounting/closure/api/GLClosuresApiResource.java",
         "line": 138,
@@ -540,12 +384,12 @@
       }
     },
     {
-      "id": "AC-041",
+      "id": "AC-029",
       "kind": "typed_command_handler",
       "subject": "org.apache.fineract.accounting.closure.command.GLClosureUpdateCommand",
       "object": "org.apache.fineract.accounting.closure.handler.GLClosureUpdateCommandHandler",
       "source": "source-grep",
-      "difficulty": "hard",
+      "difficulty": "medium",
       "evidence": {
         "path": "fineract-accounting/src/main/java/org/apache/fineract/accounting/closure/handler/GLClosureUpdateCommandHandler.java",
         "line": 35,
@@ -554,12 +398,12 @@
       "note": "Новый конвейер: обработчик связан с командой через тип запроса GLClosureUpdateRequest"
     },
     {
-      "id": "AC-042",
+      "id": "AC-030",
       "kind": "typed_command_dispatch",
       "subject": "org.apache.fineract.accounting.closure.api.GLClosuresApiResource",
       "object": "org.apache.fineract.accounting.closure.command.GLClosureUpdateCommand",
       "source": "source-grep",
-      "difficulty": "hard",
+      "difficulty": "medium",
       "evidence": {
         "path": "fineract-accounting/src/main/java/org/apache/fineract/accounting/closure/api/GLClosuresApiResource.java",
         "line": 156,
@@ -567,12 +411,12 @@
       }
     },
     {
-      "id": "AC-043",
+      "id": "AC-031",
       "kind": "typed_command_handler",
       "subject": "org.apache.fineract.accounting.closure.command.GLClosureDeleteCommand",
       "object": "org.apache.fineract.accounting.closure.handler.GLClosureDeleteCommandHandler",
       "source": "source-grep",
-      "difficulty": "hard",
+      "difficulty": "medium",
       "evidence": {
         "path": "fineract-accounting/src/main/java/org/apache/fineract/accounting/closure/handler/GLClosureDeleteCommandHandler.java",
         "line": 35,
@@ -581,12 +425,12 @@
       "note": "Новый конвейер: обработчик связан с командой через тип запроса GLClosureDeleteRequest"
     },
     {
-      "id": "AC-044",
+      "id": "AC-032",
       "kind": "typed_command_dispatch",
       "subject": "org.apache.fineract.accounting.closure.api.GLClosuresApiResource",
       "object": "org.apache.fineract.accounting.closure.command.GLClosureDeleteCommand",
       "source": "source-grep",
-      "difficulty": "hard",
+      "difficulty": "medium",
       "evidence": {
         "path": "fineract-accounting/src/main/java/org/apache/fineract/accounting/closure/api/GLClosuresApiResource.java",
         "line": 170,
@@ -594,12 +438,12 @@
       }
     },
     {
-      "id": "AC-045",
+      "id": "AC-033",
       "kind": "background_job",
       "subject": "org.apache.fineract.accounting.glaccount.jobs.updatetrialbalancedetails.UpdateTrialBalanceDetailsTasklet",
       "object": "tasklet",
       "source": "source-grep",
-      "difficulty": "hard",
+      "difficulty": "medium",
       "evidence": {
         "path": "fineract-accounting/src/main/java/org/apache/fineract/accounting/glaccount/jobs/updatetrialbalancedetails/UpdateTrialBalanceDetailsTasklet.java",
         "line": 45,
@@ -607,12 +451,12 @@
       }
     },
     {
-      "id": "AC-046",
+      "id": "AC-034",
       "kind": "background_job",
       "subject": "org.apache.fineract.accounting.jobs.accountrunningbalanceupdate.AccountRunningBalanceUpdateTasklet",
       "object": "tasklet",
       "source": "source-grep",
-      "difficulty": "hard",
+      "difficulty": "medium",
       "evidence": {
         "path": "fineract-provider/src/main/java/org/apache/fineract/accounting/jobs/accountrunningbalanceupdate/AccountRunningBalanceUpdateTasklet.java",
         "line": 31,
@@ -620,12 +464,12 @@
       }
     },
     {
-      "id": "AC-047",
+      "id": "AC-035",
       "kind": "job_name_use",
       "subject": "org.apache.fineract.accounting.glaccount.jobs.updatetrialbalancedetails.UpdateTrialBalanceDetailsConfig",
       "object": "UPDATE_TRIAL_BALANCE_DETAILS",
       "source": "source-grep",
-      "difficulty": "hard",
+      "difficulty": "medium",
       "evidence": {
         "path": "fineract-accounting/src/main/java/org/apache/fineract/accounting/glaccount/jobs/updatetrialbalancedetails/UpdateTrialBalanceDetailsConfig.java",
         "line": 55,
@@ -633,12 +477,12 @@
       }
     },
     {
-      "id": "AC-048",
+      "id": "AC-036",
       "kind": "job_name_use",
       "subject": "org.apache.fineract.accounting.jobs.accountrunningbalanceupdate.AccountRunningBalanceUpdateConfig",
       "object": "ACCOUNTING_RUNNING_BALANCE_UPDATE",
       "source": "source-grep",
-      "difficulty": "hard",
+      "difficulty": "medium",
       "evidence": {
         "path": "fineract-provider/src/main/java/org/apache/fineract/accounting/jobs/accountrunningbalanceupdate/AccountRunningBalanceUpdateConfig.java",
         "line": 51,
@@ -646,7 +490,7 @@
       }
     },
     {
-      "id": "AC-049",
+      "id": "AC-037",
       "kind": "job_table",
       "subject": "org.apache.fineract.accounting.glaccount.jobs.updatetrialbalancedetails.UpdateTrialBalanceDetailsTasklet",
       "object": "m_trial_balance",
@@ -660,7 +504,7 @@
       "note": "Задача пишет таблицу через репозиторий сущности TrialBalance"
     },
     {
-      "id": "AC-050",
+      "id": "AC-038",
       "kind": "job_table",
       "subject": "org.apache.fineract.accounting.jobs.accountrunningbalanceupdate.AccountRunningBalanceUpdateTasklet",
       "object": "acc_gl_journal_entry",
@@ -672,6 +516,188 @@
         "match": "private final JournalEntryRunningBalanceUpdateService journalEntryRunningBalanceUpdateService;"
       },
       "note": "Задача обновляет таблицу через сервис JournalEntryRunningBalanceUpdateServiceImpl (UPDATE acc_gl_journal_entry)"
+    },
+    {
+      "id": "AC-039",
+      "kind": "injected_implementation",
+      "subject": "org.apache.fineract.portfolio.shareaccounts.service.ShareAccountWritePlatformServiceJpaRepositoryImpl",
+      "object": "org.apache.fineract.accounting.journalentry.service.JournalEntryWritePlatformServiceImpl",
+      "source": "source-grep",
+      "difficulty": "hard",
+      "evidence": {
+        "path": "fineract-provider/src/main/java/org/apache/fineract/portfolio/shareaccounts/service/ShareAccountWritePlatformServiceJpaRepositoryImpl.java",
+        "line": 75,
+        "match": "private final JournalEntryWritePlatformService "
+      },
+      "note": "Входящая связь в кусок: поле типа интерфейса JournalEntryWritePlatformService, единственная реализация — в accounting"
+    },
+    {
+      "id": "AC-040",
+      "kind": "injected_implementation",
+      "subject": "org.apache.fineract.portfolio.loanaccount.service.LoanJournalEntryPosterImpl",
+      "object": "org.apache.fineract.accounting.journalentry.service.JournalEntryWritePlatformServiceImpl",
+      "source": "source-grep",
+      "difficulty": "hard",
+      "evidence": {
+        "path": "fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/service/LoanJournalEntryPosterImpl.java",
+        "line": 84,
+        "match": "private final JournalEntryWritePlatformService "
+      },
+      "note": "Входящая связь в кусок: поле типа интерфейса JournalEntryWritePlatformService, единственная реализация — в accounting"
+    },
+    {
+      "id": "AC-041",
+      "kind": "injected_implementation",
+      "subject": "org.apache.fineract.portfolio.savings.service.DepositAccountWriteHelper",
+      "object": "org.apache.fineract.accounting.journalentry.service.JournalEntryWritePlatformServiceImpl",
+      "source": "source-grep",
+      "difficulty": "hard",
+      "evidence": {
+        "path": "fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/service/DepositAccountWriteHelper.java",
+        "line": 50,
+        "match": "private final JournalEntryWritePlatformService "
+      },
+      "note": "Входящая связь в кусок: поле типа интерфейса JournalEntryWritePlatformService, единственная реализация — в accounting"
+    },
+    {
+      "id": "AC-042",
+      "kind": "injected_implementation",
+      "subject": "org.apache.fineract.infrastructure.bulkimport.service.BulkImportWorkbookPopulatorServiceImpl",
+      "object": "org.apache.fineract.accounting.glaccount.service.GLAccountReadPlatformServiceImpl",
+      "source": "source-grep",
+      "difficulty": "hard",
+      "evidence": {
+        "path": "fineract-provider/src/main/java/org/apache/fineract/infrastructure/bulkimport/service/BulkImportWorkbookPopulatorServiceImpl.java",
+        "line": 144,
+        "match": "private final GLAccountReadPlatformService "
+      },
+      "note": "Входящая связь в кусок: поле типа интерфейса GLAccountReadPlatformService, единственная реализация — в accounting"
+    },
+    {
+      "id": "AC-043",
+      "kind": "injected_implementation",
+      "subject": "org.apache.fineract.organisation.provisioning.service.ProvisioningCriteriaReadPlatformServiceImpl",
+      "object": "org.apache.fineract.accounting.glaccount.service.GLAccountReadPlatformServiceImpl",
+      "source": "source-grep",
+      "difficulty": "hard",
+      "evidence": {
+        "path": "fineract-provider/src/main/java/org/apache/fineract/organisation/provisioning/service/ProvisioningCriteriaReadPlatformServiceImpl.java",
+        "line": 54,
+        "match": "private final GLAccountReadPlatformService "
+      },
+      "note": "Входящая связь в кусок: поле типа интерфейса GLAccountReadPlatformService, единственная реализация — в accounting"
+    },
+    {
+      "id": "AC-044",
+      "kind": "injected_implementation",
+      "subject": "org.apache.fineract.portfolio.loanaccount.jobs.generateloanlossprovisioning.GenerateLoanlossProvisioningTasklet",
+      "object": "org.apache.fineract.accounting.provisioning.service.ProvisioningEntriesWritePlatformServiceJpaRepositoryImpl",
+      "source": "source-grep",
+      "difficulty": "hard",
+      "evidence": {
+        "path": "fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/jobs/generateloanlossprovisioning/GenerateLoanlossProvisioningTasklet.java",
+        "line": 42,
+        "match": "private final ProvisioningEntriesWritePlatformService "
+      },
+      "note": "Входящая связь в кусок: поле типа интерфейса ProvisioningEntriesWritePlatformService, единственная реализация — в accounting"
+    },
+    {
+      "id": "AC-045",
+      "kind": "injected_implementation",
+      "subject": "org.apache.fineract.portfolio.savings.service.FixedDepositProductWritePlatformServiceJpaRepositoryImpl",
+      "object": "org.apache.fineract.accounting.productaccountmapping.service.ProductToGLAccountMappingWritePlatformServiceImpl",
+      "source": "source-grep",
+      "difficulty": "hard",
+      "evidence": {
+        "path": "fineract-savings/src/main/java/org/apache/fineract/portfolio/savings/service/FixedDepositProductWritePlatformServiceJpaRepositoryImpl.java",
+        "line": 65,
+        "match": "private final ProductToGLAccountMappingWritePlatformService "
+      },
+      "note": "Входящая связь в кусок: поле типа интерфейса ProductToGLAccountMappingWritePlatformService, единственная реализация — в accounting"
+    },
+    {
+      "id": "AC-046",
+      "kind": "injected_implementation",
+      "subject": "org.apache.fineract.portfolio.shareproducts.service.ShareProductWritePlatformServiceJpaRepositoryImpl",
+      "object": "org.apache.fineract.accounting.productaccountmapping.service.ProductToGLAccountMappingWritePlatformServiceImpl",
+      "source": "source-grep",
+      "difficulty": "hard",
+      "evidence": {
+        "path": "fineract-provider/src/main/java/org/apache/fineract/portfolio/shareproducts/service/ShareProductWritePlatformServiceJpaRepositoryImpl.java",
+        "line": 57,
+        "match": "private final ProductToGLAccountMappingWritePlatformService "
+      },
+      "note": "Входящая связь в кусок: поле типа интерфейса ProductToGLAccountMappingWritePlatformService, единственная реализация — в accounting"
+    },
+    {
+      "id": "AC-047",
+      "kind": "bean_by_name",
+      "subject": "org.apache.fineract.accounting.journalentry.service.AccountingProcessorForLoanFactory",
+      "object": "org.apache.fineract.accounting.journalentry.service.CashBasedAccountingProcessorForLoan",
+      "source": "source-grep",
+      "difficulty": "hard",
+      "evidence": {
+        "path": "fineract-provider/src/main/java/org/apache/fineract/accounting/journalentry/service/AccountingProcessorForLoanFactory.java",
+        "line": 37,
+        "match": "getBean(\"cashBasedAccountingProcessorForLoan\""
+      },
+      "note": "Бин берётся по строковому имени; реализация выбирается во время работы"
+    },
+    {
+      "id": "AC-048",
+      "kind": "bean_by_name",
+      "subject": "org.apache.fineract.accounting.journalentry.service.AccountingProcessorForSharesFactory",
+      "object": "org.apache.fineract.accounting.journalentry.service.CashBasedAccountingProcessorForShares",
+      "source": "source-grep",
+      "difficulty": "hard",
+      "evidence": {
+        "path": "fineract-provider/src/main/java/org/apache/fineract/accounting/journalentry/service/AccountingProcessorForSharesFactory.java",
+        "line": 37,
+        "match": "getBean(\"cashBasedAccountingProcessorForShares\""
+      },
+      "note": "Бин берётся по строковому имени; реализация выбирается во время работы"
+    },
+    {
+      "id": "AC-049",
+      "kind": "bean_by_name",
+      "subject": "org.apache.fineract.accounting.journalentry.service.AccountingProcessorForSavingsFactory",
+      "object": "org.apache.fineract.accounting.journalentry.service.CashBasedAccountingProcessorForSavings",
+      "source": "source-grep",
+      "difficulty": "hard",
+      "evidence": {
+        "path": "fineract-provider/src/main/java/org/apache/fineract/accounting/journalentry/service/AccountingProcessorForSavingsFactory.java",
+        "line": 41,
+        "match": "getBean(\"cashBasedAccountingProcessorForSavings\""
+      },
+      "note": "Бин берётся по строковому имени; реализация выбирается во время работы"
+    },
+    {
+      "id": "AC-050",
+      "kind": "bean_by_name",
+      "subject": "org.apache.fineract.accounting.journalentry.service.AccountingProcessorForSavingsFactory",
+      "object": "org.apache.fineract.accounting.journalentry.service.AccrualBasedAccountingProcessorForSavings",
+      "source": "source-grep",
+      "difficulty": "hard",
+      "evidence": {
+        "path": "fineract-provider/src/main/java/org/apache/fineract/accounting/journalentry/service/AccountingProcessorForSavingsFactory.java",
+        "line": 44,
+        "match": "getBean(\"accrualBasedAccountingProcessorForSavings\""
+      },
+      "note": "Бин берётся по строковому имени; реализация выбирается во время работы"
+    },
+    {
+      "id": "AC-051",
+      "kind": "jpql_entity_use",
+      "subject": "org.apache.fineract.portfolio.savings.domain.SavingsAccountRepository",
+      "object": "acc_product_mapping",
+      "source": "source-grep",
+      "difficulty": "hard",
+      "evidence": {
+        "path": "fineract-savings/src/main/java/org/apache/fineract/portfolio/savings/domain/SavingsAccountRepository.java",
+        "line": 103,
+        "match": "LEFT JOIN ProductToGLAccountMapping apm ON apm.productId = msp.id"
+      },
+      "note": "Чтение таблицы куска через JPQL по имени сущности ProductToGLAccountMapping, без SQL-имени таблицы"
     }
   ]
 }
