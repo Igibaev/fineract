@@ -123,8 +123,15 @@ public final class Main {
             if (action.equals("setup")) {
                 Board board = new Board(config, github, apply, journal, System.out, runId, actor);
                 board.setup();
+                if (board.viewsPlanned() > 0) {
+                    System.out.println((apply ? "views created: " : "views planned (dry-run, nothing written): ") + board.viewsPlanned());
+                }
                 if (board.viewsFailed() > 0) {
                     System.out.println("views not created: " + board.viewsFailed() + " (see WARN above)");
+                    if (System.getenv("GITHUB_ACTIONS") != null) {
+                        System.out.println("::warning::board views not created: " + board.viewsFailed()
+                                + ", create them by hand: monolith-cutter/docs/procedures/board-views.md");
+                    }
                 }
                 System.out.println((apply ? "writes executed: " : "writes planned (dry-run, nothing written): ") + board.planned());
                 return;

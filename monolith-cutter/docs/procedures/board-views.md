@@ -1,12 +1,14 @@
 # Виды доски
 
 Четыре вида из таблицы «Виды доски» ТЗ. Их создаёт `board setup` (workflow `Cutter board`) через REST
-`POST /users/{user_id}/projectsV2/{number}/views` (версия API `2026-03-10`) токеном `CUTTER_PROJECT_TOKEN`.
+`POST /users/{user_id}/projectsV2/{number}/views` (версия API `2026-03-10`) токеном `CUTTER_PROJECT_TOKEN`. В `{user_id}`
+сначала логин (так делает клиент самого GitHub, `github/gh-aw`), на 404 — номер пользователя: номер дал 404 на первом
+`apply` (run 49727488693).
 Источник правды — раздел `views` в [../../config/board.yaml](../../config/board.yaml). `setup` создаёт только виды,
 которых нет по имени, и существующие не меняет: настройки, сделанные руками, остаются.
 
-Если API откажет (в логе `WARN project view '...' is not created`, в выводе `views not created: N`, повторная проверка
-после `apply` красная), вид делается руками по таблице ниже: https://github.com/users/Igibaev/projects/6 → «New view».
+Если API откажет (в логе `WARN project view '...' is not created`, в выводе `views not created: N`, предупреждение в
+сводке запуска; повторная проверка после `apply` виды не считает и остаётся зелёной), вид делается руками по таблице ниже: https://github.com/users/Igibaev/projects/6 → «New view».
 Имя — точно как в таблице: по имени `setup` поймёт, что вид уже есть, и повторная проверка станет зелёной.
 
 | Вид | Для кого | Раскладка | Фильтр | Группа | Поля | Сортировка |

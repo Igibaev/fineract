@@ -349,3 +349,23 @@ REST sub-issues, dependencies/blocked_by, добавление в проект �
   scope для проектов пользователя), синтаксис фильтра для поля с кириллическим именем (`статус:Застрял`), группировка по
   полю-выбору. Проверит первый `apply` после слияния; итог — сюда.
 - Возраст застревания и сумма «Расход» по группам API не задаёт — это ручные шаги в процедуре.
+
+### PR 4в-2. Путь вида по логину (T4.8)
+
+Первый `apply` после PR 32 ([49727488693](https://github.com/Igibaev/fineract/actions/runs/49727488693)): все четыре
+`create_view` — 404 на `/users/{номер}/projectsV2/6/views`; карточки и поля записались, повтор — 4, job красный.
+
+Причина [Likely]: документация называет параметр `user_id` («The unique identifier of the user»), но клиент самого GitHub
+(`github/gh-aw`, `actions/setup/js/update_project.cjs`) передаёт туда логин владельца (`user_id: projectInfo.ownerLogin`),
+по коду найдено поиском GitHub. Проверка: следующий `apply`.
+
+- Путь: сначала `/users/Igibaev/...`, на 404 — `/users/{номер}/...`; путь пишется в текст ошибки.
+- Виды не входят в число записей `setup`: отдельная строка `views planned|created: N`. Если оба пути отказали —
+  `WARN`, `::warning::` в сводке, вид руками по процедуре, повторная проверка зелёная (решение планировщика).
+
+| Проверка | Тест | Статус |
+|---|---|---|
+| Путь по логину | `BoardTest.viewPathUsesTheLoginLikeGitHubsOwnClient` | PASS |
+| 404 по логину — повтор по номеру | `loginRefusedWith404TheUserNumberIsTried` | PASS |
+| Оба пути 404 — предупреждение, повтор setup: записей 0, видов 4 | `bothPathsRefusedTheViewIsAWarningNotAWriteSoTheRepeatCheckStaysGreen` | PASS |
+| 422 не повторяется по номеру | `refusedViewDoesNotStopSetupAndPointsToTheProcedure` | PASS |

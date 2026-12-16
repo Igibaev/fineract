@@ -187,6 +187,12 @@ public final class Board {
     }
 
     private int viewsFailed;
+    private int viewsPlanned;
+
+    /** Сколько видов запланировано (dry-run) или создано (apply). В {@link #planned()} не входят. */
+    public int viewsPlanned() {
+        return viewsPlanned;
+    }
 
     /**
      * Недостающие виды по имени. Существующие не меняются: владелец мог настроить их руками. Отказ API на вид не
@@ -200,16 +206,35 @@ public final class Board {
                 continue;
             }
             ObjectNode body = viewBody(view, remote);
-            String path = "/users/" + userId + "/projectsV2/" + config.project() + "/views";
             try {
-                write("create_view", "project view '" + view.name() + "' " + JSON.writeValueAsString(body),
-                        () -> github.projectRest("create view " + view.name(), "POST", path, body));
+                write("create_view", "project view '" + view.name() + "' " + JSON.writeValueAsString(body), () -> createView(view, body, userId));
+                viewsPlanned++;
             } catch (GitHub.Failure e) {
-                planned--; // записи не было
                 viewsFailed++;
                 out.println("WARN project view '" + view.name() + "' is not created: " + e.getMessage()
                         + "; create it by hand: monolith-cutter/docs/procedures/board-views.md");
+            } finally {
+                planned--; // виды считаются отдельно: без них повторная проверка не краснеет, если вид делается руками
             }
+        }
+    }
+
+    /**
+     * Документация называет параметр пути {@code user_id}, но GitHub в своём коде (github/gh-aw, update_project.cjs)
+     * подставляет туда логин. Номер пользователя дал 404 на первом apply (run 49727488693), поэтому сначала логин,
+     * на 404 — номер.
+     */
+    private JsonNode createView(View view, ObjectNode body, long userId) throws IOException {
+        String tail = "/projectsV2/" + config.project() + "/views";
+        try {
+            return github.projectRest("create view " + view.name() + " at /users/" + config.owner() + tail, "POST",
+                    "/users/" + config.owner() + tail, body);
+        } catch (GitHub.Failure byLogin) {
+            if (!byLogin.getMessage().contains("answered 404")) {
+                throw byLogin;
+            }
+            return github.projectRest("create view " + view.name() + " at /users/" + userId + tail, "POST", "/users/" + userId + tail,
+                    body);
         }
     }
 
