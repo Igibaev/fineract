@@ -10,10 +10,15 @@
 | 2 | [slice-2-thin-end-to-end.md](slice-2-thin-end-to-end.md) | 0→2, тонко | срез 1 слит; секрет `CUTTER_PROJECT_TOKEN` задан |
 | 3 | [slice-3-full-measurement.md](slice-3-full-measurement.md) | 1 | срез 2 слит (решение 0003 принято 16.12.2026) |
 | 4 | [slice-4-do-no-harm.md](slice-4-do-no-harm.md) | 2 | срез 3 слит |
+| 6 | [slice-6-coupling-before-after.md](slice-6-coupling-before-after.md) | 2, вид | срез 4 слит |
+| 7 | [slice-7-stand-and-replay.md](slice-7-stand-and-replay.md) | подготовка 3 | срез 6 слит; решение [0004](../../docs/decisions/0004-stand-verification.md) |
+| 8 | [slice-8-codeowners-and-agents.md](slice-8-codeowners-and-agents.md) | подготовка 3–4 | срез 7 слит; ключ LLM и бот-аккаунт от владельца для пилота |
+| 5 | [slice-5-demo.md](slice-5-demo.md) | демо v1 | срез 8 слит |
 
-| 5 | [slice-5-demo.md](slice-5-demo.md) | демо v1 | срез 4 слит |
+Срезы 6–8 добавлены по требованию владельца 16.12.2026 и идут до демо, чтобы демо
+показало и их. Номера сохранены, порядок — по столбцу «Зависит от».
 
-После среза 5 — стоп и сводный отчёт по v1. Ступень 3 без слова владельца не начинать.
+После среза 5 (демо) — стоп и сводный отчёт по v1. Ступень 3 без слова владельца не начинать.
 
 Требование владельца ко всем срезам (16.12.2026): результат должен быть
 максимально наглядным, простым и понятным. В конце v1 владелец смотрит
