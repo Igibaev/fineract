@@ -102,7 +102,8 @@ class BoardTest {
         Board setup = board(false, PROJECT_TOKEN, out);
         setup.setup();
         assertEquals(0, fake.writes);
-        assertEquals(11, setup.planned());
+        assertEquals(7, setup.planned());
+        assertEquals(4, setup.viewsPlanned());
         String plan = out.toString(StandardCharsets.UTF_8);
         assertTrue(plan.contains("PLAN create_field project field 'Статус' SINGLE_SELECT"), plan);
         assertTrue(plan.contains("PLAN create_view project view 'Всё, что стоит'"), plan);
@@ -187,6 +188,39 @@ class BoardTest {
     }
 
     @Test
+    void viewPathUsesTheLoginLikeGitHubsOwnClient() throws IOException {
+        Board setup = board(true);
+        setup.setup();
+        assertEquals(4, setup.viewsPlanned());
+        assertEquals(7, setup.planned());
+        assertTrue(fake.viewPaths.stream().allMatch("/users/Igibaev/projectsV2/6/views"::equals), fake.viewPaths.toString());
+    }
+
+    @Test
+    void loginRefusedWith404TheUserNumberIsTried() throws IOException {
+        fake.viewPath = "/users/4242/projectsV2/6/views";
+        Board setup = board(true);
+        setup.setup();
+        assertEquals(0, setup.viewsFailed());
+        assertEquals(4, fake.views.size());
+        assertEquals(List.of("/users/Igibaev/projectsV2/6/views", "/users/4242/projectsV2/6/views"), fake.viewPaths.subList(0, 2));
+    }
+
+    @Test
+    void bothPathsRefusedTheViewIsAWarningNotAWriteSoTheRepeatCheckStaysGreen() throws IOException {
+        fake.viewPath = "/nowhere";
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        Board setup = board(true, PROJECT_TOKEN, out);
+        setup.setup();
+        assertEquals(4, setup.viewsFailed());
+        Board repeat = board(false);
+        repeat.setup();
+        assertEquals(0, repeat.planned(), "fields exist; missing views do not count as writes");
+        assertEquals(4, repeat.viewsPlanned());
+        assertTrue(out.toString(StandardCharsets.UTF_8).contains("at /users/4242/projectsV2/6/views: GitHub answered 404"));
+    }
+
+    @Test
     void existingViewIsLeftAlone() throws IOException {
         fake.views.addObject().put("name", "Моя очередь");
         board(true).setup();
@@ -202,7 +236,8 @@ class BoardTest {
         assertEquals(4, setup.viewsFailed());
         assertEquals(7, setup.planned());
         String log = out.toString(StandardCharsets.UTF_8);
-        assertTrue(log.contains("WARN project view 'Расход' is not created: create view Расход: GitHub answered 422 (Validation Failed)"), log);
+        assertTrue(log.contains("WARN project view 'Расход' is not created: create view Расход at /users/Igibaev/projectsV2/6/views: GitHub answered 422 (Validation Failed)"), log);
+        assertEquals(4, fake.viewPaths.size(), "422 is not retried by the user number");
         assertTrue(log.contains("docs/procedures/board-views.md"), log);
         String journal = Files.readString(dir.resolve("journal.jsonl"));
         assertEquals(4, journal.lines().filter(l -> l.contains("\"action\":\"create_view\"") && l.contains("\"result\":\"error: ")).count());
@@ -219,6 +254,9 @@ class BoardTest {
         final List<String> viewVersions = new java.util.ArrayList<>();
         /** Ответ на создание вида; 201 — создан. */
         int viewStatus = 201;
+        /** Путь, по которому фейк создаёт вид; остальные пути /users/... — 404. Все попытки — в viewPaths. */
+        String viewPath = "/users/Igibaev/projectsV2/6/views";
+        final List<String> viewPaths = new java.util.ArrayList<>();
         final List<ObjectNode> issues = new java.util.ArrayList<>();
         /** Элементы проекта: узел issue -> значения полей по имени поля. */
         final Map<String, Map<String, String>> items = new LinkedHashMap<>();
@@ -256,7 +294,8 @@ class BoardTest {
             String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
             if (path.startsWith("/users/")) {
                 writes++;
-                if (!path.equals("/users/4242/projectsV2/6/views") || !exchange.getRequestMethod().equals("POST")) {
+                viewPaths.add(path);
+                if (!path.equals(viewPath) || !exchange.getRequestMethod().equals("POST")) {
                     respond(exchange, 404, "{\"message\":\"Not Found\"}");
                     return;
                 }
