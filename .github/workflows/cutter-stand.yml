@@ -108,6 +108,13 @@ jobs:
             25
           distribution: 'zulu'
 
+      # Как в build-e2e-tests.yml: сначала Avro SDK, клиентские SDK и сборка; jibDockerBuild ниже идёт с -x buildJavaSdk
+      # и без этого шага не находит сгенерированные классы (org.apache.fineract.avro.MessageV1).
+      - name: Build Fineract and its generated SDKs
+        uses: ./mono/.github/actions/setup-and-build-fineract
+        with:
+          working-directory: mono
+
       - name: Build the image
         working-directory: mono
         run: ./gradlew --no-daemon --console=plain :fineract-provider:jibDockerBuild -Djib.to.image=$IMAGE_NAME -x test -x cucumber -x buildJavaSdk
