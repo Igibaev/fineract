@@ -165,6 +165,7 @@ jobs:
         if: ${{ !cancelled() }}
         # Из каталога монолита: compose ищет env_file сервисов (extends) от текущего каталога,
         # с -f mono/... psql в контейнер не попадал и снимок выходил пустым.
+        # exec -T читает stdin и съедал список таблиц цикла, поэтому stdin закрыт (< /dev/null).
         working-directory: mono
         run: |
           set -euo pipefail
@@ -175,7 +176,7 @@ jobs:
             [[ "$t" =~ ^[a-z_][a-z0-9_]*$ ]] || { echo "::error::bad table name: $t"; exit 1; }
             if ! docker compose -f "$COMPOSE_FILE" exec -T db \
                 psql -U "$DB_USER" -d "$DB_NAME" -v ON_ERROR_STOP=1 \
-                -c "\copy (select * from $t order by 1) to stdout with csv header" > "../out/db/$t.csv"; then
+                -c "\copy (select * from $t order by 1) to stdout with csv header" < /dev/null > "../out/db/$t.csv"; then
               echo "::warning::table not dumped: $t"
               rm -f "../out/db/$t.csv"
             fi
@@ -183,7 +184,10 @@ jobs:
           ls -la ../out/db
           dumped=$(find ../out/db -name '*.csv' | wc -l)
           echo "tables dumped: $dumped" | tee -a "$GITHUB_STEP_SUMMARY"
+          listed=$(sed 's/#.*//' ../tool/monolith-cutter/stand/tables-loanaccount.txt | grep -c '[a-z]' || true)
+          echo "tables listed: $listed" | tee -a "$GITHUB_STEP_SUMMARY"
           [ "$dumped" -gt 0 ] || { echo "::error::no table dumped, snapshot is empty"; exit 1; }
+          [ "$dumped" -eq "$listed" ] || echo "::warning::dumped $dumped of $listed tables"
 
       - name: Upload snapshot
         if: ${{ !cancelled() }}
