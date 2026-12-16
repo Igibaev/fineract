@@ -48,6 +48,7 @@ import java.util.UUID;
  * board setup|sync --dry-run|--apply --config FILE [--rating-dir DIR --cutter-config cutter.yaml] [--summary FILE.md]
  *                [--journal FILE] [--api-url URL]
  * slice2         --repo DIR --piece PACKAGE --service NAME --commit SHA --boundary FILE --out-dir DIR
+ * coupling       --piece P (--before MAP --after MAP | --what-if --map MAP) --config cutter.yaml --out-dir DIR [--boundary FILE]
  * </pre>
  *
  * {@code board} берёт токены только из окружения: {@code CUTTER_PROJECT_TOKEN} для проекта, {@code GITHUB_TOKEN} для
@@ -90,6 +91,7 @@ public final class Main {
             case "pr-check" -> prCheck(options);
             case "pr-publish" -> prPublish(options);
             case "slice2" -> slice2(options);
+            case "coupling" -> Coupling.run(options);
             default -> usage();
         }
     }
