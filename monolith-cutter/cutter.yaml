@@ -63,3 +63,14 @@ history:
 # Дубли кода: PMD CPD, минимальная длина повтора в лексемах (по умолчанию CPD — 100).
 duplicates:
   min_tokens: 100
+
+# Рейтинг (T3.5). Веса — предложение системы, утверждает владелец; обоснование в spec/stage-1/REPORT.md.
+# Кандидаты меньше min_classes классов не ранжируются (обрывки пакетов: starter, util, exception).
+# Пары кусков с суммой (записи в таблицы друг друга + команды через границу) >= merge_min_links
+# рассматриваются вместе (принцип 5 ТЗ).
+rating:
+  weight_load: 0.4
+  weight_change: 0.3
+  weight_separability: 0.3
+  min_classes: 10
+  merge_min_links: 10

@@ -37,6 +37,7 @@ import java.util.UUID;
  * <pre>
  * map            --repo DIR --piece PACKAGE --commit SHA --out FILE
  * map-whole      --repo DIR --config cutter.yaml --commit SHA --out FILE [--history]
+ * measure        --repo DIR --config cutter.yaml --commit SHA --out-dir DIR [--golden-dir DIR]
  * stage0         --repo DIR --piece PACKAGE --commit SHA --golden FILE --out-dir DIR
  * rate           --map FILE --repo DIR --out-dir DIR
  * boundary-diff  --base MAP --head MAP --boundary FILE --out FILE.md
@@ -70,6 +71,7 @@ public final class Main {
             }
             case "map-whole" -> write(Path.of(required(options, "out")), MapBuilder.buildWhole(Path.of(required(options, "repo")),
                     CutterConfig.read(Path.of(required(options, "config"))), required(options, "commit"), options.containsKey("history")).toJson());
+            case "measure" -> measure(options);
             case "stage0" -> stage0(options);
             case "rate" -> rate(MapFile.read(Path.of(required(options, "map"))), Path.of(required(options, "repo")),
                     Path.of(required(options, "out-dir")));
@@ -146,6 +148,50 @@ public final class Main {
         System.out.println("PASS: map, rating and boundary report written to " + outDir + "; next link: board sync --dry-run");
     }
 
+    /**
+     * Срез 3: карта всего монолита с историей и рейтинг одной командой. Пишет {@code map.json}, {@code rating.json} и
+     * сверку с каждым эталоном из {@code --golden-dir}.
+     */
+    private static void measure(Map<String, String> options) throws IOException {
+        Path repo = Path.of(required(options, "repo"));
+        String commit = required(options, "commit");
+        CutterConfig config = CutterConfig.read(Path.of(required(options, "config")));
+        Path outDir = Path.of(required(options, "out-dir"));
+        long started = System.nanoTime();
+        CodeMap built;
+        GitHistory.Window window;
+        try {
+            built = MapBuilder.buildWhole(repo, config, commit, true);
+            window = GitHistory.window(repo, commit, (int) config.number("history", "window_days"));
+        } catch (IOException e) {
+            fail(e.getMessage());
+            throw e;
+        }
+        write(outDir.resolve("map.json"), built.toJson());
+        MapFile map = MapFile.read(outDir.resolve("map.json"));
+        Map<String, Object> rating = Ranking.rate(map, window, config);
+        String ratingJson = Ranking.toJson(rating);
+        write(outDir.resolve("rating.json"), ratingJson);
+        com.fasterxml.jackson.databind.JsonNode tree = new com.fasterxml.jackson.databind.ObjectMapper().readTree(ratingJson);
+        System.out.println("map: " + map.nodes().size() + " nodes, " + map.edges().size() + " edges; candidates: " + tree.path("candidates").size()
+                + ", merges: " + tree.path("merges").size() + ", flat: " + tree.path("spread").path("flat").asBoolean());
+        if (options.containsKey("golden-dir")) {
+            List<Path> goldens;
+            try (var list = Files.list(Path.of(options.get("golden-dir")))) {
+                goldens = list.filter(p -> p.toString().endsWith(".json")).sorted().toList();
+            }
+            for (Path golden : goldens) {
+                List<GoldenComparison.Result> results = new GoldenComparison(built).compare(golden);
+                String name = golden.getFileName().toString().replace(".json", "");
+                write(outDir.resolve("golden-" + name + ".md"), GoldenComparison.report(results, built, commit));
+                Map<GoldenComparison.Status, Long> totals = new java.util.TreeMap<>();
+                results.forEach(r -> totals.merge(r.status(), 1L, Long::sum));
+                System.out.println("golden " + name + ": " + totals);
+            }
+        }
+        System.out.println("PASS: measured in " + (System.nanoTime() - started) / 1_000_000_000 + " s, written to " + outDir);
+    }
+
     private static void stage0(Map<String, String> options) throws IOException {
         Path repo = Path.of(required(options, "repo"));
         String piece = required(options, "piece");
@@ -202,7 +248,7 @@ public final class Main {
     }
 
     private static void usage() {
-        fail("usage: map|map-whole|stage0|rate|boundary-diff|board|slice2, see the class comment of Main");
+        fail("usage: map|map-whole|measure|stage0|rate|boundary-diff|board|slice2, see the class comment of Main");
     }
 
     private static void fail(String message) {

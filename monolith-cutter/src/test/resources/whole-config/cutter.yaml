@@ -32,3 +32,10 @@ history:
 
 duplicates:
   min_tokens: 50
+
+rating:
+  weight_load: 0.4
+  weight_change: 0.3
+  weight_separability: 0.3
+  min_classes: 3
+  merge_min_links: 2
