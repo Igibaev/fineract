@@ -42,7 +42,8 @@ import java.util.UUID;
  * rate           --map FILE --repo DIR --out-dir DIR
  * boundary-diff  --base MAP --head MAP --boundary FILE --out FILE.md
  * pr-check       --base-repo DIR --head-repo DIR --config cutter.yaml --base-sha SHA --head-sha SHA --out-dir DIR
- *                [--pr-head SHA --merge-parent SHA] [--repo OWNER/NAME --pr N --dry-run|--apply [--journal FILE] [--api-url URL]]
+ *                [--pr-head SHA --merge-parent SHA] [--repo OWNER/NAME]
+ * pr-publish     --out-dir DIR --repo OWNER/NAME --pr N --pr-head SHA --dry-run|--apply [--journal FILE] [--api-url URL]
  * board setup|sync --dry-run|--apply --config FILE [--rating-dir DIR] [--journal FILE] [--api-url URL]
  * slice2         --repo DIR --piece PACKAGE --service NAME --commit SHA --boundary FILE --out-dir DIR
  * </pre>
@@ -51,8 +52,8 @@ import java.util.UUID;
  * issues. {@code slice2} проводит кусок через карту, рейтинг и отчёт о границе; доска — отдельным запуском {@code board}.
  *
  * {@code pr-check} строит карты всего монолита базы и кандидата слияния кодом системы (исходники кандидата — данные),
- * пишет {@code comment.md}, {@code summary.md}, {@code result.json}; с {@code --repo} публикует комментарий и check run
- * токеном {@code GITHUB_TOKEN}. Код выхода 0 при любом статусе проверки: итог несёт check run.
+ * пишет {@code comment.md}, {@code summary.md}, {@code result.json} и в GitHub не ходит. {@code pr-publish} публикует их:
+ * комментарий и check run токеном {@code GITHUB_TOKEN}. Код выхода 0 при любом статусе проверки: итог несёт check run.
  *
  * {@code stage0} строит карту дважды, требует побайтного совпадения и сверяет её с эталоном. Код выхода: 0 — команда
  * выполнена, 1 — карта не повторилась, 2 — ошибка запуска. Расхождения с эталоном код выхода не меняют: на ступени 0
@@ -85,6 +86,7 @@ public final class Main {
                     MapFile.read(Path.of(required(options, "head"))), Boundary.read(Path.of(required(options, "boundary")))));
             case "board" -> board(args, options);
             case "pr-check" -> prCheck(options);
+            case "pr-publish" -> prPublish(options);
             case "slice2" -> slice2(options);
             default -> usage();
         }
@@ -175,23 +177,29 @@ public final class Main {
         write(outDir.resolve("result.json"), "{\"status\": \"" + result.status() + "\", \"conclusion\": \"" + result.conclusion()
                 + "\", \"blocking\": " + blocking + "}\n");
         System.out.println("boundary check: " + result.status() + ", conclusion " + result.conclusion() + (blocking ? " (blocking)" : " (not blocking)"));
-        if (options.containsKey("repo")) {
-            boolean apply = options.containsKey("apply");
-            if (apply == options.containsKey("dry-run")) {
-                fail("pr-check with --repo needs exactly one of --dry-run, --apply");
-            }
-            GitHub github = new GitHub(options.getOrDefault("api-url", "https://api.github.com"), null, System.getenv("GITHUB_TOKEN"));
-            String runId = Optional.ofNullable(System.getenv("GITHUB_RUN_ID")).orElse(UUID.randomUUID().toString());
-            String actor = Optional.ofNullable(System.getenv("GITHUB_ACTOR")).orElse("local");
-            Path journal = options.containsKey("journal") ? Path.of(options.get("journal")) : null;
-            PrComment comment = new PrComment(github, required(options, "repo"), Integer.parseInt(required(options, "pr")),
-                    Optional.ofNullable(prHead).orElse(headSha), apply, journal, runId, actor);
-            try {
-                comment.publish(result).forEach(a -> System.out.println((apply ? "APPLY " : "PLAN ") + a));
-            } catch (GitHub.Failure e) {
-                System.err.println("FAIL: " + e.getMessage());
-                System.exit(1);
-            }
+    }
+
+    /** Публикует итог {@code pr-check} из его каталога: читает {@code result.json}, {@code comment.md}, {@code summary.md}. */
+    private static void prPublish(Map<String, String> options) throws IOException {
+        boolean apply = options.containsKey("apply");
+        if (apply == options.containsKey("dry-run")) {
+            fail("pr-publish needs exactly one of --dry-run, --apply");
+        }
+        Path outDir = Path.of(required(options, "out-dir"));
+        com.fasterxml.jackson.databind.JsonNode saved = new com.fasterxml.jackson.databind.ObjectMapper().readTree(outDir.resolve("result.json").toFile());
+        PrCheck.Result result = new PrCheck.Result(PrCheck.Status.valueOf(saved.path("status").asText()), saved.path("conclusion").asText(),
+                Files.readString(outDir.resolve("comment.md")), Files.readString(outDir.resolve("summary.md")));
+        GitHub github = new GitHub(options.getOrDefault("api-url", "https://api.github.com"), null, System.getenv("GITHUB_TOKEN"));
+        String runId = Optional.ofNullable(System.getenv("GITHUB_RUN_ID")).orElse(UUID.randomUUID().toString());
+        String actor = Optional.ofNullable(System.getenv("GITHUB_ACTOR")).orElse("local");
+        Path journal = options.containsKey("journal") ? Path.of(options.get("journal")) : null;
+        PrComment comment = new PrComment(github, required(options, "repo"), Integer.parseInt(required(options, "pr")),
+                required(options, "pr-head"), apply, journal, runId, actor);
+        try {
+            comment.publish(result).forEach(a -> System.out.println((apply ? "APPLY " : "PLAN ") + a));
+        } catch (GitHub.Failure e) {
+            System.err.println("FAIL: " + e.getMessage());
+            System.exit(1);
         }
     }
 
@@ -319,7 +327,7 @@ public final class Main {
     }
 
     private static void usage() {
-        fail("usage: map|map-whole|measure|stage0|rate|boundary-diff|pr-check|board|slice2, see the class comment of Main");
+        fail("usage: map|map-whole|measure|stage0|rate|boundary-diff|pr-check|pr-publish|board|slice2, see the class comment of Main");
     }
 
     private static void fail(String message) {

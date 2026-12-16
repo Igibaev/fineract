@@ -136,8 +136,10 @@ PR 10, только `.github/workflows/cutter-board.yml` (защищённый �
 
 #### Что сделано
 
-- `pr-check --base-repo --head-repo --config --base-sha --head-sha --out-dir [--pr-head --merge-parent] [--repo --pr --dry-run|--apply]`:
-  карты всего монолита базы и кандидата слияния (`MapBuilder.buildWhole`, без истории) строит код системы; исходники
+- `pr-check --base-repo --head-repo --config --base-sha --head-sha --out-dir [--pr-head --merge-parent] [--repo]`:
+  в GitHub не ходит, пишет `comment.md`, `summary.md`, `result.json`; публикует отдельная команда
+  `pr-publish --out-dir --repo --pr --pr-head --dry-run|--apply` (в workflow сначала `--dry-run`, затем `--apply`, без
+  повторного построения карт; токен есть только у шага публикации). Карты всего монолита базы и кандидата слияния (`MapBuilder.buildWhole`, без истории) строит код системы; исходники
   кандидата — только данные. Границы — все файлы из `boundaries_dir`, черновики тоже (бриф: «работает по черновику и пишет об этом»).
 - Правило границ (`BoundaryDiff.newCrossings`) судит только связи-зависимости: `depends_on`, `injects` (code и suspected),
   `accesses_table` только с `access: write` (запись через чужой репозиторий), `maps_table`, `sql_write`, `sql_read`,
@@ -168,6 +170,7 @@ PR 10, только `.github/workflows/cutter-board.yml` (защищённый �
 | Вид комментария | `commentStartsWithPlainSentenceThenDiagramThenTableAndLimitsLast`; падежи — `manyPairsAndRussianPlurals`; обрезка — `longListIsCutWithCount` | PASS |
 | T4.3 ворота | `blockingConfigTurnsTheSameResultIntoFailure`; `realConfigIsNotBlockingTestConfigIs`: основная `false`, тестовая (`whole-config`) `true`; `blockedIsNeverSilentAndFailsWhenBlocking` | PASS |
 | Один комментарий, обновление, снятие | `PrCommentTest`: первый FAIL — создать; второй коммит — обновить тот же; тот же текст — не писать; PASS после FAIL — «Снято», прежний текст зачёркнут; PASS без комментария — ничего; INVALID — комментарий не тронут; чужой комментарий с маркером не берётся; dry-run — ноль записей, план и журнал; токена нет в журнале | PASS |
+| CLI | `pr-check` с головой PR, не совпавшей с родителем кандидата слияния, — INVALID; `pr-publish --dry-run` — только `PLAN create_check`, комментарий не запрашивается | PASS |
 | Засеянные дефекты | ключ с происхождением — красный `secondImplementation…`; без фильтра видов — красный `historyDuplicates…`; без проверки автора — красный `foreignComment…` | PASS |
 | На монолите | `pr-check` на `9cca1eff1` против копии с засеянным `SeededLoanCloser` в `accounting.journalentry`: FAIL, 5 новых связей (3 `depends_on`, `injects` → `LoanWritePlatformServiceJpaRepositoryImpl`, запись в `m_loan` через `LoanRepository`), две карты за 45 с | PASS |
 | Сборка, тесты, `stage0` | `./gradlew -p monolith-cutter build`: `stage0` 50 из 50 | PASS |
