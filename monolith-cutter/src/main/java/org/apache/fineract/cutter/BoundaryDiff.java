@@ -25,23 +25,43 @@ import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 /**
- * Новые связи через границу: есть в карте кандидата ({@code head}) и нет в карте базы. Связь сравнивается по концам, виду
- * и происхождению, без строки кода: сдвиг строк новой связью не считается. Решение 0002.
+ * Новые связи через границу: есть в карте кандидата ({@code head}) и нет в карте базы. Связь сравнивается по концам и виду,
+ * без строки кода и происхождения: сдвиг строк и смена {@code code} на {@code suspected} (у интерфейса появилась вторая
+ * реализация) новой связью не считаются. Решение 0002.
+ *
+ * <p>
+ * Правило судит только связи-зависимости ({@link #RULE_KINDS}); {@code accesses_table} — только запись через репозиторий
+ * ({@code access: write}), объявление репозитория на таблице — нет. Дубли кода и совместные изменения (история) — не
+ * зависимости и правилом не судятся.
  */
 public final class BoundaryDiff {
 
     static final String LIMITS = "Правило не точнее карты: чего нет в карте (вызовы методов, сгенерированный код, SQL из частей строки, "
             + "новый конвейер команд), того правило не увидит. Решение 0002.";
 
+    /** Виды связей, которые судит правило границ. */
+    static final Set<String> RULE_KINDS = Set.of("depends_on", "injects", "accesses_table", "maps_table", "sql_write", "sql_read",
+            "dispatches_command", "handled_by", "dynamic_lookup");
+
     private BoundaryDiff() {}
 
+    /** Связь судится правилом: вид из {@link #RULE_KINDS}, у {@code accesses_table} — только запись. */
+    static boolean ruled(CodeMap.Edge e) {
+        return RULE_KINDS.contains(e.kind()) && (!e.kind().equals("accesses_table") || "write".equals(e.attrs().get("access")));
+    }
+
+    /** Новые связи через границу; из одинаковых по концам и виду остаётся одна, {@code code} раньше {@code suspected}. */
     public static List<CodeMap.Edge> newCrossings(MapFile base, MapFile head, Boundary boundary) {
-        Set<String> old = base.edges().stream().filter(boundary::crosses).map(BoundaryDiff::key).collect(Collectors.toSet());
-        return head.edges().stream().filter(boundary::crosses).filter(e -> !old.contains(key(e))).toList();
+        Set<String> old = base.edges().stream().filter(BoundaryDiff::ruled).filter(boundary::crosses).map(BoundaryDiff::key)
+                .collect(Collectors.toSet());
+        Map<String, CodeMap.Edge> found = new java.util.LinkedHashMap<>();
+        head.edges().stream().filter(BoundaryDiff::ruled).filter(boundary::crosses).filter(e -> !old.contains(key(e)))
+                .forEach(e -> found.merge(key(e), e, (a, b) -> a.origin().compareTo(b.origin()) <= 0 ? a : b));
+        return List.copyOf(found.values());
     }
 
     private static String key(CodeMap.Edge e) {
-        return String.join("\u0001", e.from(), e.to(), e.kind(), e.origin().name());
+        return String.join("\u0001", e.from(), e.to(), e.kind());
     }
 
     static String direction(CodeMap.Edge e, Boundary boundary) {

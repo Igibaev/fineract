@@ -41,12 +41,18 @@ import java.util.UUID;
  * stage0         --repo DIR --piece PACKAGE --commit SHA --golden FILE --out-dir DIR
  * rate           --map FILE --repo DIR --out-dir DIR
  * boundary-diff  --base MAP --head MAP --boundary FILE --out FILE.md
+ * pr-check       --base-repo DIR --head-repo DIR --config cutter.yaml --base-sha SHA --head-sha SHA --out-dir DIR
+ *                [--pr-head SHA --merge-parent SHA] [--repo OWNER/NAME --pr N --dry-run|--apply [--journal FILE] [--api-url URL]]
  * board setup|sync --dry-run|--apply --config FILE [--rating-dir DIR] [--journal FILE] [--api-url URL]
  * slice2         --repo DIR --piece PACKAGE --service NAME --commit SHA --boundary FILE --out-dir DIR
  * </pre>
  *
  * {@code board} берёт токены только из окружения: {@code CUTTER_PROJECT_TOKEN} для проекта, {@code GITHUB_TOKEN} для
  * issues. {@code slice2} проводит кусок через карту, рейтинг и отчёт о границе; доска — отдельным запуском {@code board}.
+ *
+ * {@code pr-check} строит карты всего монолита базы и кандидата слияния кодом системы (исходники кандидата — данные),
+ * пишет {@code comment.md}, {@code summary.md}, {@code result.json}; с {@code --repo} публикует комментарий и check run
+ * токеном {@code GITHUB_TOKEN}. Код выхода 0 при любом статусе проверки: итог несёт check run.
  *
  * {@code stage0} строит карту дважды, требует побайтного совпадения и сверяет её с эталоном. Код выхода: 0 — команда
  * выполнена, 1 — карта не повторилась, 2 — ошибка запуска. Расхождения с эталоном код выхода не меняют: на ступени 0
@@ -78,6 +84,7 @@ public final class Main {
             case "boundary-diff" -> write(Path.of(required(options, "out")), BoundaryDiff.report(MapFile.read(Path.of(required(options, "base"))),
                     MapFile.read(Path.of(required(options, "head"))), Boundary.read(Path.of(required(options, "boundary")))));
             case "board" -> board(args, options);
+            case "pr-check" -> prCheck(options);
             case "slice2" -> slice2(options);
             default -> usage();
         }
@@ -124,6 +131,68 @@ public final class Main {
             System.exit(1);
         }
         System.out.println((apply ? "writes executed: " : "writes planned (dry-run, nothing written): ") + board.planned());
+    }
+
+    private static void prCheck(Map<String, String> options) throws IOException {
+        Path configFile = Path.of(required(options, "config"));
+        CutterConfig config = CutterConfig.read(configFile);
+        boolean blocking = config.prCheckBlocking();
+        Path outDir = Path.of(required(options, "out-dir"));
+        String headSha = required(options, "head-sha");
+        List<Boundary> boundaries = new java.util.ArrayList<>();
+        try (var list = Files.list(configFile.toAbsolutePath().getParent().resolve(config.raw().path("boundaries_dir").asText()))) {
+            for (Path file : list.filter(p -> p.toString().endsWith(".yaml")).sorted().toList()) {
+                boundaries.add(Boundary.read(file));
+            }
+        }
+        PrCheck.Result result;
+        String prHead = options.get("pr-head");
+        String mergeParent = options.get("merge-parent");
+        if (boundaries.isEmpty()) {
+            result = PrCheck.blocked("в " + config.raw().path("boundaries_dir").asText() + " нет ни одного файла границы", blocking);
+        } else if (prHead != null && mergeParent != null && !prHead.equals(mergeParent)) {
+            result = PrCheck.invalid("кандидат слияния построен для головы " + mergeParent + ", а голова PR — " + prHead
+                    + ": GitHub ещё не обновил refs/pull/N/merge, результат был бы от другого коммита", blocking);
+        } else {
+            MapFile base;
+            MapFile head;
+            try {
+                write(outDir.resolve("base-map.json"),
+                        MapBuilder.buildWhole(Path.of(required(options, "base-repo")), config, required(options, "base-sha"), false).toJson());
+                write(outDir.resolve("head-map.json"), MapBuilder.buildWhole(Path.of(required(options, "head-repo")), config, headSha, false).toJson());
+                base = MapFile.read(outDir.resolve("base-map.json"));
+                head = MapFile.read(outDir.resolve("head-map.json"));
+            } catch (IOException | RuntimeException e) {
+                base = null;
+                head = null;
+                System.err.println("map failed: " + e);
+            }
+            result = base == null ? PrCheck.blocked("карта не построилась (подробности в логе проверки)", blocking)
+                    : PrCheck.evaluate(base, head, boundaries, blocking, new PrCheck.Links(options.getOrDefault("repo", "OWNER/NAME"), headSha));
+        }
+        write(outDir.resolve("comment.md"), result.comment());
+        write(outDir.resolve("summary.md"), result.summary());
+        write(outDir.resolve("result.json"), "{\"status\": \"" + result.status() + "\", \"conclusion\": \"" + result.conclusion()
+                + "\", \"blocking\": " + blocking + "}\n");
+        System.out.println("boundary check: " + result.status() + ", conclusion " + result.conclusion() + (blocking ? " (blocking)" : " (not blocking)"));
+        if (options.containsKey("repo")) {
+            boolean apply = options.containsKey("apply");
+            if (apply == options.containsKey("dry-run")) {
+                fail("pr-check with --repo needs exactly one of --dry-run, --apply");
+            }
+            GitHub github = new GitHub(options.getOrDefault("api-url", "https://api.github.com"), null, System.getenv("GITHUB_TOKEN"));
+            String runId = Optional.ofNullable(System.getenv("GITHUB_RUN_ID")).orElse(UUID.randomUUID().toString());
+            String actor = Optional.ofNullable(System.getenv("GITHUB_ACTOR")).orElse("local");
+            Path journal = options.containsKey("journal") ? Path.of(options.get("journal")) : null;
+            PrComment comment = new PrComment(github, required(options, "repo"), Integer.parseInt(required(options, "pr")),
+                    Optional.ofNullable(prHead).orElse(headSha), apply, journal, runId, actor);
+            try {
+                comment.publish(result).forEach(a -> System.out.println((apply ? "APPLY " : "PLAN ") + a));
+            } catch (GitHub.Failure e) {
+                System.err.println("FAIL: " + e.getMessage());
+                System.exit(1);
+            }
+        }
     }
 
     private static void slice2(Map<String, String> options) throws IOException {
@@ -250,7 +319,7 @@ public final class Main {
     }
 
     private static void usage() {
-        fail("usage: map|map-whole|measure|stage0|rate|boundary-diff|board|slice2, see the class comment of Main");
+        fail("usage: map|map-whole|measure|stage0|rate|boundary-diff|pr-check|board|slice2, see the class comment of Main");
     }
 
     private static void fail(String message) {
