@@ -149,8 +149,8 @@ public final class Main {
     }
 
     /**
-     * Срез 3: карта всего монолита с историей и рейтинг одной командой. Пишет {@code map.json}, {@code rating.json} и
-     * сверку с каждым эталоном из {@code --golden-dir}.
+     * Срез 3: карта всего монолита с историей, рейтинг и человекочитаемый вид одной командой. Пишет {@code map.json},
+     * {@code rating.json}, {@code rating.md}, {@code pieces.md} и сверку с каждым эталоном из {@code --golden-dir}.
      */
     private static void measure(Map<String, String> options) throws IOException {
         Path repo = Path.of(required(options, "repo"));
@@ -173,6 +173,8 @@ public final class Main {
         String ratingJson = Ranking.toJson(rating);
         write(outDir.resolve("rating.json"), ratingJson);
         com.fasterxml.jackson.databind.JsonNode tree = new com.fasterxml.jackson.databind.ObjectMapper().readTree(ratingJson);
+        write(outDir.resolve("rating.md"), Views.ratingMarkdown(tree));
+        write(outDir.resolve("pieces.md"), Views.piecesMarkdown(tree));
         System.out.println("map: " + map.nodes().size() + " nodes, " + map.edges().size() + " edges; candidates: " + tree.path("candidates").size()
                 + ", merges: " + tree.path("merges").size() + ", flat: " + tree.path("spread").path("flat").asBoolean());
         if (options.containsKey("golden-dir")) {

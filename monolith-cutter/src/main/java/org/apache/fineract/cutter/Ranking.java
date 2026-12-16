@@ -336,7 +336,7 @@ public final class Ranking {
     }
 
     private static String why(Raw r, double loadNorm, double changeNorm, double separability) {
-        return "входов и таблиц " + r.load() + " (" + percent(loadNorm) + " от максимума), коммитов за год " + r.commits.size() + " ("
+        return "REST-входов, таблиц и задач " + r.load() + " (" + percent(loadNorm) + " от максимума), коммитов за год " + r.commits.size() + " ("
                 + percent(changeNorm) + "), авторов " + r.authors + "; внутри кандидата " + percent(separability) + " его связей по коду";
     }
 
