@@ -1,0 +1,108 @@
+name: Cutter maps
+
+# Карта всего монолита и рейтинг при каждом влитии в develop (решение 0003, срез 3, T3.6).
+# Результат — в ветке данных cutter-maps без общей истории с develop: map.json.gz (gzip -n, без времени
+# в заголовке, поэтому повторяемый), rating.json, rating.md, pieces.md, golden-*.md. В сообщении коммита —
+# SHA монолита и время измерения. Ветку develop workflow не трогает. Запись в репозиторий есть только у шага
+# публикации; карта строится дважды, и разные байты останавливают публикацию.
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cutter-maps
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    name: Measure the monolith and publish to cutter-maps
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: '21'
+          distribution: 'zulu'
+
+      # Тесты системы идут в PR (Cutter build); здесь только сборка инструмента.
+      - name: Build the tool
+        run: |
+          set -euo pipefail
+          started=$(date +%s)
+          ./gradlew -p monolith-cutter installDist --no-daemon -q
+          echo "BUILD_SECONDS=$(( $(date +%s) - started ))" >> "$GITHUB_ENV"
+
+      - name: Measure twice
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse HEAD)
+          tool=monolith-cutter/build/install/monolith-cutter/bin/monolith-cutter
+          started=$(date +%s)
+          "$tool" measure --repo . --config monolith-cutter/cutter.yaml --commit "$sha" \
+            --out-dir "$RUNNER_TEMP/m1" --golden-dir monolith-cutter/golden
+          echo "MEASURE_SECONDS=$(( $(date +%s) - started ))" >> "$GITHUB_ENV"
+          "$tool" measure --repo . --config monolith-cutter/cutter.yaml --commit "$sha" \
+            --out-dir "$RUNNER_TEMP/m2" --golden-dir monolith-cutter/golden
+          if ! diff -rq "$RUNNER_TEMP/m1" "$RUNNER_TEMP/m2"; then
+            echo "::error::two measurements of $sha differ, nothing published"
+            exit 1
+          fi
+          echo "MONOLITH_SHA=$sha" >> "$GITHUB_ENV"
+
+      - name: Publish to cutter-maps
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Токен только в аргументах сетевых команд git этого шага, в .git/config не записывается.
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          net=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth")
+          data="$RUNNER_TEMP/data"
+          if git "${net[@]}" ls-remote --exit-code --heads origin cutter-maps > /dev/null; then
+            git "${net[@]}" fetch --no-tags --depth 1 origin cutter-maps
+            git worktree add --detach "$data" FETCH_HEAD
+          else
+            git worktree add --detach "$data"
+            git -C "$data" checkout -q --orphan "cutter-maps-$GITHUB_RUN_ID"
+            git -C "$data" rm -rfq .
+          fi
+          find "$data" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          gzip -n -9 -c "$RUNNER_TEMP/m1/map.json" > "$data/map.json.gz"
+          for f in "$RUNNER_TEMP"/m1/*; do
+            [[ "$(basename "$f")" == map.json ]] || cp "$f" "$data/"
+          done
+          git -C "$data" add -A
+          if git -C "$data" diff --cached --quiet && git -C "$data" rev-parse -q --verify HEAD > /dev/null; then
+            echo "::notice::map of $MONOLITH_SHA is the same as in cutter-maps, nothing to publish"
+            exit 0
+          fi
+          git -C "$data" -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "map of $MONOLITH_SHA" \
+            -m "monolith: $MONOLITH_SHA; build ${BUILD_SECONDS} s, one measurement ${MEASURE_SECONDS} s; run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          git -C "$data" "${net[@]}" push origin HEAD:refs/heads/cutter-maps
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Cutter maps"
+            echo "- monolith: \`${MONOLITH_SHA:-?}\`"
+            echo "- build: ${BUILD_SECONDS:-?} s; one measurement: ${MEASURE_SECONDS:-?} s"
+            echo "- data branch: [cutter-maps]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/cutter-maps)"
+          } >> "$GITHUB_STEP_SUMMARY"
