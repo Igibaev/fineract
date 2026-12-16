@@ -24,9 +24,9 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     permissions:
-      contents: read
-      pull-requests: write
-      checks: write
+      contents: read # базовая ветка: инструмент, cutter.yaml, файлы границ
+      pull-requests: write # один комментарий системы в PR
+      checks: write # check run «Cutter boundaries» на голове PR
     env:
       # Аргументы и тексты на русском: JVM читает их в кодировке локали.
       LC_ALL: C.UTF-8
@@ -48,7 +48,8 @@ jobs:
         working-directory: base
         run: ./gradlew -p monolith-cutter installDist --no-daemon -q
 
-      # Кандидат слияния и его первый родитель (база на момент слияния) — только данные.
+      # Кандидат слияния и его первый родитель (база на момент слияния) — только данные: git fetch без токена в отдельный
+      # каталог вне base/, ни Gradle, ни скриптов, ни конфигов сборки оттуда.
       - name: Fetch the merge candidate as data
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
