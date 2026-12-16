@@ -49,7 +49,7 @@ public final class Board {
     public record Service(String name, String title, String boundary, Map<String, String> values) {}
 
     public record Config(String owner, int project, String repo, String branch, String issueAuthor, List<Field> fields,
-            List<Service> services) {
+            List<Service> services, List<BoardPlan.Step> steps, int lookahead, boolean agentsEnabled) {
 
         public static Config read(Path file) throws IOException {
             JsonNode root = new ObjectMapper(new YAMLFactory()).readTree(file.toFile());
@@ -65,8 +65,11 @@ public final class Board {
                 s.path("values").fields().forEachRemaining(e -> values.put(e.getKey(), e.getValue().asText()));
                 services.add(new Service(s.path("name").asText(), s.path("title").asText(), s.path("boundary").asText(), values));
             }
+            List<BoardPlan.Step> steps = new ArrayList<>();
+            root.path("path").path("steps").forEach(s -> steps.add(new BoardPlan.Step(s.path("name").asText(), s.path("executor").asText())));
             return new Config(root.path("owner").asText(), root.path("project").asInt(), root.path("repo").asText(),
-                    root.path("branch").asText("develop"), root.path("issue_author").asText(), List.copyOf(fields), List.copyOf(services));
+                    root.path("branch").asText("develop"), root.path("issue_author").asText(), List.copyOf(fields), List.copyOf(services),
+                    List.copyOf(steps), root.path("path").path("lookahead").asInt(3), root.path("path").path("agents_enabled").asBoolean(false));
         }
     }
 
