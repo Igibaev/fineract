@@ -131,7 +131,7 @@ class PrCommentTest {
     void invalidLeavesTheCommentAlone() throws IOException {
         publish(fail("A"), true);
         PrCheck.Result invalid = PrCheck.invalid("merge ref is for another head", false);
-        assertEquals(List.of("create_check o/r@headsha neutral"), publish(invalid, true));
+        assertEquals(List.of("create_check o/r@headsha failure"), publish(invalid, true));
         assertTrue(fake.comments.get(0).path("body").asText().contains("A"));
         assertEquals("INVALID", fake.checks.get(1).path("output").path("title").asText());
     }

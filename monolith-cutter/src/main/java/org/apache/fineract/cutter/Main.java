@@ -153,7 +153,7 @@ public final class Main {
         if (options.containsKey("unavailable")) {
             result = PrCheck.blocked(required(options, "unavailable"), blocking);
         } else if (boundaries.isEmpty()) {
-            result = PrCheck.blocked("в " + config.raw().path("boundaries_dir").asText() + " нет ни одного файла границы", blocking);
+            result = PrCheck.invalid("в " + config.raw().path("boundaries_dir").asText() + " нет ни одного файла границы", blocking);
         } else if (prHead != null && mergeParent != null && !prHead.equals(mergeParent)) {
             result = PrCheck.invalid("кандидат слияния построен для головы " + mergeParent + ", а голова PR — " + prHead
                     + ": GitHub ещё не обновил refs/pull/N/merge, результат был бы от другого коммита", blocking);
@@ -172,7 +172,7 @@ public final class Main {
                 head = null;
                 System.err.println("map failed: " + e);
             }
-            result = base == null ? PrCheck.blocked("карта не построилась (подробности в логе проверки)", blocking)
+            result = base == null ? PrCheck.invalid("карта не построилась (подробности в логе проверки)", blocking)
                     : PrCheck.evaluate(base, head, boundaries, blocking, new PrCheck.Links(options.getOrDefault("repo", "OWNER/NAME"), headSha));
         }
         write(outDir.resolve("comment.md"), result.comment());

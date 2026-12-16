@@ -31,9 +31,15 @@ import java.util.stream.Collectors;
  * слияния, и текст комментария для человека. Чистая функция: GitHub здесь не вызывается.
  *
  * <p>
- * Статусы: PASS — новых связей нет; FAIL — есть; BLOCKED — карта не построилась; INVALID — результат не от того коммита.
- * Итог проверки на GitHub в режиме ступени 2 ({@code blocking: false}) — {@code neutral}, а не {@code failure}: комментарий
- * слияние не блокирует (принцип 12 ТЗ). PASS — всегда {@code success}.
+ * Статусы: PASS — новых связей нет; FAIL — есть; BLOCKED — нет кандидата слияния (конфликт с базой); INVALID — сбой самого
+ * инструмента (карта не построилась, нет файлов границ) или результат не от того коммита. Итог проверки на GitHub в режиме
+ * ступени 2 ({@code blocking: false}) для FAIL и BLOCKED — {@code neutral}, а не {@code failure}: комментарий слияние не
+ * блокирует (принцип 12 ТЗ). INVALID — всегда {@code failure}: сломанная проверка не должна выглядеть как работающая.
+ * PASS — всегда {@code success}.
+ *
+ * <p>
+ * Имена классов, таблиц, путей и кусков приходят из кода PR: в тексте комментария они экранируются ({@link #code},
+ * {@link #text}), а пути в ссылках кодируются, чтобы чужой PR не вставил ссылку, картинку или упоминание.
  */
 public final class PrCheck {
 
@@ -53,14 +59,21 @@ public final class PrCheck {
     public record Links(String repo, String sha) {
 
         String at(CodeMap.Edge e) {
-            return "[" + e.path() + ":" + e.line() + "](https://github.com/" + repo + "/blob/" + sha + "/" + e.path() + "#L" + e.line() + ")";
+            String path = java.util.Arrays.stream(e.path().split("/"))
+                    .map(seg -> java.net.URLEncoder.encode(seg, java.nio.charset.StandardCharsets.UTF_8).replace("+", "%20"))
+                    .collect(Collectors.joining("/"));
+            return "[" + text(e.path() + ":" + e.line()) + "](https://github.com/" + repo + "/blob/" + sha + "/" + path + "#L" + e.line() + ")";
         }
     }
 
     private PrCheck() {}
 
     private static String conclusion(Status status, boolean blocking) {
-        return status == Status.PASS ? "success" : blocking ? "failure" : "neutral";
+        return switch (status) {
+            case PASS -> "success";
+            case INVALID -> "failure";
+            case FAIL, BLOCKED -> blocking ? "failure" : "neutral";
+        };
     }
 
     public static Result evaluate(MapFile base, MapFile head, List<Boundary> boundaries, boolean blocking, Links links) {
@@ -95,8 +108,8 @@ public final class PrCheck {
         md.append("```mermaid\nflowchart LR\n");
         arrows.forEach((arrow, n) -> {
             String[] ends = arrow.split("\u0001");
-            md.append("  ").append(mermaidId(ends[0])).append("[\"").append(ends[0]).append("\"] -->|\"").append(linksNominative(n))
-                    .append("\"| ").append(mermaidId(ends[1])).append("[\"").append(ends[1]).append("\"]\n");
+            md.append("  ").append(mermaidId(ends[0])).append("[\"").append(mermaidLabel(ends[0])).append("\"] -->|\"").append(linksNominative(n))
+                    .append("\"| ").append(mermaidId(ends[1])).append("[\"").append(mermaidLabel(ends[1])).append("\"]\n");
         });
         md.append("```\n\n");
         boundaries.stream().filter(b -> boundaryOf.containsValue(b)).forEach(b -> md.append(mode(b, blocking)).append('\n'));
@@ -123,7 +136,7 @@ public final class PrCheck {
         return new Result(Status.FAIL, conclusion(Status.FAIL, blocking), md.toString(), summary);
     }
 
-    /** Карта не построилась: это не «нарушений нет». Комментарий говорит об этом прямо. */
+    /** Нет кандидата слияния: это не «нарушений нет». Комментарий говорит об этом прямо. */
     public static Result blocked(String reason, boolean blocking) {
         String text = "Проверку границ на этом коммите выполнить не удалось: " + reason + ". Это не значит, что новых связей нет: "
                 + "нужен повторный запуск или разбор причины в логе проверки.";
@@ -131,7 +144,7 @@ public final class PrCheck {
                 "### Проверка границ: BLOCKED\n\n" + text + "\n");
     }
 
-    /** Результат не от того коммита: комментарий не трогается, итог проверки говорит INVALID. */
+    /** Сбой инструмента или результат не от того коммита: комментарий не трогается, итог проверки — INVALID, {@code failure}. */
     public static Result invalid(String reason, boolean blocking) {
         return new Result(Status.INVALID, conclusion(Status.INVALID, blocking), "", "### Проверка границ: INVALID\n\n" + reason + "\n");
     }
@@ -149,17 +162,17 @@ public final class PrCheck {
     private static String sentence(int total, Map<String, Integer> pairs) {
         if (pairs.size() == 1) {
             String[] p = pairs.keySet().iterator().next().split("\u0001");
-            return "Этот PR добавляет " + links(total) + " между кусками `" + p[0] + "` и `" + p[1] + "`.";
+            return "Этот PR добавляет " + links(total) + " между кусками " + code(p[0]) + " и " + code(p[1]) + ".";
         }
         return "Этот PR добавляет " + links(total) + " между кусками: " + pairs.entrySet().stream().map(e -> {
             String[] p = e.getKey().split("\u0001");
-            return "`" + p[0] + "` и `" + p[1] + "` — " + e.getValue();
+            return code(p[0]) + " и " + code(p[1]) + " — " + e.getValue();
         }).collect(Collectors.joining(", ")) + ".";
     }
 
     private static String mode(Boundary b, boolean blocking) {
         String state = b.status().equals("approved") ? "утверждена" : "черновик, ещё не утверждена владельцем";
-        return "Граница куска `" + b.piece() + "` — " + state + ". " + (blocking ? "Проверка блокирует слияние." : "Проверка только сообщает и слияние не блокирует.");
+        return "Граница куска " + code(b.piece()) + " — " + state + ". " + (blocking ? "Проверка блокирует слияние." : "Проверка только сообщает и слияние не блокирует.");
     }
 
     /** Кусок узла по атрибуту {@code piece} карты кандидата, затем базы. */
@@ -171,6 +184,21 @@ public final class PrCheck {
             }
         }
         return "вне кусков";
+    }
+
+    /** Код в обратных кавычках: обратная кавычка и черта таблицы внутри не сломают разметку. */
+    static String code(String value) {
+        return "`" + value.replace("`", "'").replace("|", "\\|").replaceAll("[\\r\\n]", " ") + "`";
+    }
+
+    /** Обычный текст: служебные знаки Markdown и {@code @} экранируются, ссылка, картинка и упоминание не получатся. */
+    static String text(String value) {
+        return value.replaceAll("[\\r\\n]", " ").replaceAll("([\\\\`*_\\[\\]()<>#|!~@{}])", "\\\\$1");
+    }
+
+    /** Подпись узла Mermaid: только буквы, цифры, точка, дефис и подчёркивание. */
+    private static String mermaidLabel(String piece) {
+        return piece.replaceAll("[^\\p{L}\\p{N}._ -]", "_");
     }
 
     private static String mermaidId(String piece) {
@@ -200,10 +228,10 @@ public final class PrCheck {
         String kind = id.substring(0, colon);
         String rest = id.substring(colon + 1);
         return switch (kind) {
-            case "table" -> "таблица `" + rest + "`";
-            case "command", "typed_command" -> "команда `" + rest + "`";
-            case "class" -> "`" + rest.substring(rest.lastIndexOf('.') + 1) + "`";
-            default -> "`" + rest + "`";
+            case "table" -> "таблица " + code(rest);
+            case "command", "typed_command" -> "команда " + code(rest);
+            case "class" -> code(rest.substring(rest.lastIndexOf('.') + 1));
+            default -> code(rest);
         };
     }
 

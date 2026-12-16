@@ -185,11 +185,35 @@ class PrCheckTest {
 
     @Test
     void blockedIsNeverSilentAndFailsWhenBlocking() {
-        PrCheck.Result blocked = PrCheck.blocked("map of the candidate: parse error", false);
+        PrCheck.Result blocked = PrCheck.blocked("кандидат слияния недоступен", false);
         assertEquals(PrCheck.Status.BLOCKED, blocked.status());
         assertEquals("neutral", blocked.conclusion());
         assertTrue(blocked.comment().contains("не значит, что новых связей нет"), blocked.comment());
         assertEquals("failure", PrCheck.blocked("x", true).conclusion());
+    }
+
+    @Test
+    void invalidIsAlwaysFailureEvenWhenNotBlocking() {
+        PrCheck.Result invalid = PrCheck.invalid("карта не построилась", false);
+        assertEquals(PrCheck.Status.INVALID, invalid.status());
+        assertEquals("failure", invalid.conclusion());
+        assertEquals("", invalid.comment());
+        assertEquals("failure", PrCheck.invalid("x", true).conclusion());
+    }
+
+    @Test
+    void namesFromThePrAreEscaped() {
+        // Путь и имя класса пишет автор PR: ни ссылки, ни упоминания, ни выхода из ячейки таблицы.
+        CodeMap.Edge e = new CodeMap.Edge("class:demo.acct.A`|[x](http://evil)", "class:demo.loan.B", "depends_on", CodeMap.Origin.CODE,
+                "acct/[x](http:/evil) @owner|.java", 3, Map.of());
+        MapFile base = new MapFile("(whole)", "base", new TreeMap<>(), List.of());
+        MapFile head = new MapFile("(whole)", "head", new TreeMap<>(), List.of(e));
+        String md = PrCheck.evaluate(base, head, List.of(LOAN), false, new PrCheck.Links("o/r", "abc")).comment();
+        String row = md.lines().filter(l -> l.startsWith("| использует класс")).findFirst().orElseThrow();
+        assertTrue(row.contains("`A'\\|[x](http://evil)`"), row);
+        assertTrue(row.contains("[acct/\\[x\\]\\(http:/evil\\) \\@owner\\|.java:3]"), row);
+        assertTrue(row.contains("(https://github.com/o/r/blob/abc/acct/%5Bx%5D%28http%3A/evil%29%20%40owner%7C.java#L3)"), row);
+        assertEquals("`a\\|b'c`", PrCheck.code("a|b`c"));
     }
 
     @Test
