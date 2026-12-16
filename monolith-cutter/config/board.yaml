@@ -103,3 +103,8 @@ views:
     layout: table
     fields: [Title, Сервис, Шаг пути, Расход, Попытки, Исполнитель]
     sort_by: [{field: Сервис, direction: asc}, {field: Расход, direction: desc}]
+
+# Синхронизация доски по расписанию (workflow «Cutter board», каждые 15 минут): sync --apply на develop.
+# Включено 2026-12-16 после зелёных dry-run и apply с повтором 0. Выключить — enabled: false.
+schedule:
+  enabled: true
