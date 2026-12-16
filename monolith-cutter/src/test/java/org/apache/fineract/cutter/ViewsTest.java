@@ -97,11 +97,11 @@ class ViewsTest {
                 listed.add(line);
             }
         }
-        // у A соседи B и C (по одной связи) входят в кандидата «B + C» — одна стрелка с суммой 2;
-        // у «B + C» соседи A (2, уже нарисована) и D (d1→c2, 1)
-        List<String> expected = List.of("- `A` — `B + C`: 2 связей", "- `B + C` — `D`: 1 связей");
+        // у A соседи B (a3→b1) и C (c1→a1) входят в кандидата «B + C» — по стрелке в каждую сторону;
+        // у «B + C» соседи A (пара уже нарисована) и D (d1→c2)
+        List<String> expected = List.of("- `A` → `B + C`: 1", "- `B + C` → `A`: 1", "- `D` → `B + C`: 1");
         assertEquals(expected, listed);
-        long arrows = md.lines().filter(l -> l.contains(" --- ")).count();
+        long arrows = md.lines().filter(l -> l.contains(" --> ")).count();
         assertEquals(expected.size(), arrows);
     }
 
@@ -128,11 +128,12 @@ class ViewsTest {
             }
             if (i == 1) {
                 nb.put("side", 5);
+                ((com.fasterxml.jackson.databind.node.ObjectNode) c.path("numbers").path("separability").path("inputs")).putObject("neighbors_out").put("side", 5);
             }
         }
         String md = Views.piecesMarkdown(rating);
         assertTrue(md.contains("| `core` | `K1` 10, `K2` 20, `K3` 30 |"), md);
-        assertEquals(List.of("- `K1` — `side`: 5 связей"), md.lines().filter(l -> l.startsWith("- `")).toList());
+        assertEquals(List.of("- `K1` → `side`: 5"), md.lines().filter(l -> l.startsWith("- `")).toList());
         assertTrue(md.lines().noneMatch(l -> l.contains("[\"core\"]")), md);
     }
 }

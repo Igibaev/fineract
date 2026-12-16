@@ -173,7 +173,8 @@ public final class Views {
      * кандидатов (и не меньше {@value #SHARED_MIN}), — общий: на схеме он стянул бы к себе все стрелки, поэтому вынесен в
      * таблицу под схемой. У каждого кандидата — до {@value #NEIGHBORS_PER_CANDIDATE} остальных соседей с наибольшим числом
      * связей {@code depends_on}; подпись — это число из {@code rating.json} (у соседа из объединённого кандидата — сумма по
-     * его кускам). Пара рисуется один раз, узлов не больше {@value #MAX_NODES}.
+     * его кускам). Стрелки в обе стороны, у каждой — число связей в её сторону ({@code neighbors_out} и остаток). Пара
+     * выбирается один раз, узлов не больше {@value #MAX_NODES}.
      */
     public static String piecesMarkdown(JsonNode rating) {
         JsonNode candidates = rating.path("candidates");
@@ -182,6 +183,7 @@ public final class Views {
         candidates.forEach(c -> c.path("pieces").forEach(p -> candidateOf.put(p.asText(), c.path("candidate").asText())));
         Map<String, String> label = new LinkedHashMap<>();
         Map<String, Map<String, Integer>> byTop = new LinkedHashMap<>();
+        Map<String, Map<String, Integer>> outTop = new LinkedHashMap<>();
         for (JsonNode c : candidates) {
             if (byTop.size() == TOP) {
                 break;
@@ -192,6 +194,10 @@ public final class Views {
             c.path("numbers").path("separability").path("inputs").path("neighbors").fields()
                     .forEachRemaining(e -> byNeighbor.merge(candidateOf.getOrDefault(e.getKey(), e.getKey()), e.getValue().asInt(), Integer::sum));
             byTop.put(name, byNeighbor);
+            Map<String, Integer> out = new LinkedHashMap<>();
+            c.path("numbers").path("separability").path("inputs").path("neighbors_out").fields()
+                    .forEachRemaining(e -> out.merge(candidateOf.getOrDefault(e.getKey(), e.getKey()), e.getValue().asInt(), Integer::sum));
+            outTop.put(name, out);
         }
         Map<String, Integer> usage = new LinkedHashMap<>();
         byTop.values().forEach(m -> m.keySet().stream().filter(k -> !byTop.containsKey(k)).forEach(k -> usage.merge(k, 1, Integer::sum)));
@@ -218,22 +224,29 @@ public final class Views {
                 drawn.add(pair);
                 nodes.add(other);
                 label.putIfAbsent(other, other);
-                edges.add(new String[] { name, other, String.valueOf(nb.getValue()) });
+                // стрелка — кто от кого зависит; число — связи в эту сторону
+                int out = outTop.get(name).getOrDefault(other, 0);
+                if (out > 0) {
+                    edges.add(new String[] { name, other, String.valueOf(out) });
+                }
+                if (nb.getValue() - out > 0) {
+                    edges.add(new String[] { other, name, String.valueOf(nb.getValue() - out) });
+                }
                 taken++;
             }
         });
         Map<String, String> id = new LinkedHashMap<>();
         nodes.forEach(n -> id.put(n, "n" + id.size()));
         StringBuilder md = new StringBuilder("# Куски и связи между ними\n\n");
-        md.append(header(rating, "первые " + TOP + " кандидатов (жирная рамка) и их ближайшие соседи по коду. Подпись линии — "
-                + "сколько связей `depends_on` между кандидатом и соседом в обе стороны. Общие куски, от которых зависят почти все, "
+        md.append(header(rating, "первые " + TOP + " кандидатов (жирная рамка) и их ближайшие соседи по коду. Стрелка идёт от куска, который "
+                + "зависит, к куску, от которого он зависит; число — сколько связей `depends_on` в эту сторону. Общие куски, от которых зависят почти все, "
                 + "вынесены в таблицу под схемой. Не больше " + MAX_NODES + " узлов."));
         md.append("```mermaid\ngraph LR\n");
         for (String n : nodes) {
             md.append("    ").append(id.get(n)).append("[\"").append(label.get(n)).append("\"]\n");
         }
         for (String[] e : edges) {
-            md.append("    ").append(id.get(e[0])).append(" -- \"").append(e[2]).append("\" --- ").append(id.get(e[1])).append("\n");
+            md.append("    ").append(id.get(e[0])).append(" -- \"").append(e[2]).append("\" --> ").append(id.get(e[1])).append("\n");
         }
         md.append("    classDef top stroke-width:3px\n");
         for (String t : byTop.keySet()) {
@@ -243,7 +256,7 @@ public final class Views {
         if (shared.isEmpty()) {
             md.append("Нет: ни от одного куска не зависят ").append(sharedMin).append(" или больше первых кандидатов.\n");
         } else {
-            md.append("От этих кусков зависят ").append(sharedMin).append(" или больше первых кандидатов. Число — связи `depends_on`.\n\n")
+            md.append("От этих кусков зависят ").append(sharedMin).append(" или больше первых кандидатов. Число — связи `depends_on` в обе стороны.\n\n")
                     .append("| Общий кусок | Кандидаты и связи |\n|---|---|\n");
             for (String sh : shared) {
                 List<String> parts = new ArrayList<>();
@@ -257,7 +270,7 @@ public final class Views {
         }
         md.append("\n## Схема списком\n\n");
         for (String[] e : edges) {
-            md.append("- `").append(e[0]).append("` — `").append(e[1]).append("`: ").append(e[2]).append(" связей\n");
+            md.append("- `").append(e[0]).append("` → `").append(e[1]).append("`: ").append(e[2]).append("\n");
         }
         return md.toString();
     }
