@@ -199,7 +199,8 @@ public final class Ranking {
     // --- числа кандидата -------------------------------------------------------------------------------------
 
     private record Raw(String name, Set<String> pieces, int classes, List<String> rest, List<String> tables, List<String> jobs,
-            List<String> commits, int authors, int internal, int in, int out, Map<String, Integer> neighbors, Map<String, Integer> extra,
+            List<String> commits, int authors, int internal, int in, int out, Map<String, Integer> neighbors, Map<String, Integer> neighborsIn, Map<String, Integer> neighborsOut,
+            Map<String, Integer> extra,
             Map<String, Integer> clientOf) {
 
         int load() {
@@ -248,6 +249,8 @@ public final class Ranking {
         int in = 0;
         int out = 0;
         Map<String, Integer> neighbors = new TreeMap<>();
+        Map<String, Integer> neighborsIn = new TreeMap<>();
+        Map<String, Integer> neighborsOut = new TreeMap<>();
         Map<String, Integer> extra = new LinkedHashMap<>();
         Map<String, Integer> clientOf = new TreeMap<>();
         for (String k : List.of("table_writes_from_outside_code", "table_writes_from_outside_suspected", "commands_across_code",
@@ -266,9 +269,11 @@ public final class Ranking {
                     } else if (toIn && a != null) {
                         in++;
                         neighbors.merge(a, 1, Integer::sum);
+                        neighborsIn.merge(a, 1, Integer::sum);
                     } else if (fromIn && b != null) {
                         out++;
                         neighbors.merge(b, 1, Integer::sum);
+                        neighborsOut.merge(b, 1, Integer::sum);
                     }
                 }
                 case "accesses_table" -> count(extra, "table_writes_from_outside_code", toIn && !fromIn);
@@ -286,7 +291,8 @@ public final class Ranking {
                 }
             }
         }
-        return new Raw(name, sortedPieces, classCount, rest, tables, jobs, commits, authors.size(), internal, in, out, neighbors, extra, clientOf);
+        return new Raw(name, sortedPieces, classCount, rest, tables, jobs, commits, authors.size(), internal, in, out, neighbors, neighborsIn, neighborsOut, extra,
+                clientOf);
     }
 
     private static void count(Map<String, Integer> extra, String key, boolean condition) {
@@ -320,9 +326,9 @@ public final class Ranking {
                 "commits = коммиты окна истории, затронувшие файл класса кандидата; authors = разные адреса авторов (в файле только число)",
                 "value", ordered("commits", r.commits.size(), "authors", r.authors), "inputs", ordered("commit_shas", r.commits)));
         numbers.put("separability", ordered("source", "map, связи depends_on (code)", "formula",
-                "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны",
+                "separability = 1 - (in + out) / (internal + in + out); neighbors — число связей depends_on с каждым соседним куском в обе стороны; neighbors_in — от соседа к кандидату, neighbors_out — от кандидата к соседу",
                 "value", ordered("depends_on_internal", r.internal, "depends_on_in", r.in, "depends_on_out", r.out, "separability", separability),
-                "inputs", ordered("neighbors", r.neighbors)));
+                "inputs", ordered("neighbors", r.neighbors, "neighbors_in", r.neighborsIn, "neighbors_out", r.neighborsOut)));
         numbers.put("not_in_score", ordered("formula",
                 "связи через границу кандидата по видам; источник в имени (code, suspected, history); в балл не входят. "
                         + "client_of — кандидат клиент куска: число команд, которые он отправляет этому куску (code)",
