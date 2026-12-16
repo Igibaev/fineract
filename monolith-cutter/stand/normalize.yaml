@@ -52,3 +52,12 @@ ignore_columns:
       reason: время создания проводки по часам сервера
     - column: lastmodified_date
       reason: время изменения проводки по часам сервера
+
+# Столбцы с JSON: сравниваются с ключами объектов по алфавиту, значения сравниваются полностью.
+json_columns:
+  m_loan_progressive_model:
+    - column: json_model
+      reason: >-
+        ProgressiveLoanInterestScheduleModel пишется Gson, поле modifiers — HashMap с ключами-enum
+        (identity hashCode), порядок ключей в JSON меняется от запуска JVM. В A/A 16.12 все 4 строки разошлись
+        только этим (после снятия id остальные 38 таблиц совпали).

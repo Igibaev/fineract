@@ -176,4 +176,22 @@ class ReplayDiffTest {
         assertEquals(List.of(new ReplayDiff.Difference("missing_row", "m_loan", "*", "", "2,20.00", ""),
                 new ReplayDiff.Difference("extra_row", "m_loan", "*", "", "", "2,21.00")), result.tables().get(1).shown());
     }
+
+    @Test
+    void jsonColumnIsComparedIgnoringKeyOrder() throws IOException {
+        String record = "id,json_model\n1,\"{\"\"b\"\":1,\"\"a\"\":{\"\"y\"\":2,\"\"x\"\":1.10}}\"\n";
+        String sameOtherOrder = "id,json_model\n1,\"{\"\"a\"\":{\"\"x\"\":1.10,\"\"y\"\":2},\"\"b\"\":1}\"\n";
+        String changed = "id,json_model\n1,\"{\"\"a\"\":{\"\"x\"\":1.11,\"\"y\"\":2},\"\"b\"\":1}\"\n";
+        Path file = tmp.resolve("normalize-json.yaml");
+        Files.writeString(file, """
+                json_columns:
+                  m_loan:
+                    - column: json_model
+                      reason: модель сериализована из HashMap, порядок ключей не гарантирован
+                """, StandardCharsets.UTF_8);
+        assertEquals("FAIL", ReplayDiff.compare(dir("record", record, JOURNAL), dir("replay", sameOtherOrder, JOURNAL), null).status());
+        assertEquals("PASS", ReplayDiff.compare(tmp.resolve("record"), tmp.resolve("replay"), file).status());
+        Files.writeString(tmp.resolve("replay").resolve("db").resolve("m_loan.csv"), changed, StandardCharsets.UTF_8);
+        assertEquals("FAIL", ReplayDiff.compare(tmp.resolve("record"), tmp.resolve("replay"), file).status());
+    }
 }
