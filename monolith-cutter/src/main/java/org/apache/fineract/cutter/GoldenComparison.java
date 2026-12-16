@@ -76,14 +76,14 @@ public final class GoldenComparison {
         Origin expected = Origin.CODE;
         switch (kind) {
             case "module_dependency" -> edge = edge("module_depends_on", e -> e.from().equals("module:" + subject) && e.to().equals("module:" + object));
-            case "entity_table" -> edge = edge("maps_table", e -> simpleName(e.from()).equals(subject) && e.to().equals("table:" + object));
-            case "command_handler" -> edge = edge("handled_by", e -> e.from().equals("command:" + subject) && simpleName(e.to()).equals(object));
+            case "entity_table" -> edge = edge("maps_table", e -> sameClass(e.from(), subject) && e.to().equals("table:" + object));
+            case "command_handler" -> edge = edge("handled_by", e -> e.from().equals("command:" + subject) && sameClass(e.to(), object));
             case "command_dispatch" -> edge = edge("dispatches_command",
-                    e -> simpleName(e.from()).equals(subject) && object.equals(e.attrs().get("via")));
+                    e -> sameClass(e.from(), subject) && object.equals(e.attrs().get("via")));
             case "class_dependency" -> edge = edge("depends_on", e -> e.from().equals("class:" + subject) && e.to().equals("class:" + object));
             case "foreign_table_write" -> {
                 expected = Origin.SUSPECTED;
-                edge = edge("sql_write", e -> simpleName(e.from()).equals(subject) && e.to().equals("table:" + object));
+                edge = edge("sql_write", e -> sameClass(e.from(), subject) && e.to().equals("table:" + object));
             }
             case "table_created_in" -> {
                 return node(n -> n.id().equals("table:" + subject) && n.attrs().getOrDefault("created_in", "").contains(object + ":"))
@@ -91,7 +91,7 @@ public final class GoldenComparison {
                         .orElseGet(() -> new Result(id, kind, subject, object, Status.MISSING, ""));
             }
             case "rest_entry" -> {
-                return node(n -> n.kind().equals("class") && simpleName(n.id()).equals(subject) && object.equals(n.attrs().get("rest_path")))
+                return node(n -> n.kind().equals("class") && sameClass(n.id(), subject) && object.equals(n.attrs().get("rest_path")))
                         .map(n -> new Result(id, kind, subject, object, Status.FOUND, n.attrs().getOrDefault("path", "")))
                         .orElseGet(() -> new Result(id, kind, subject, object, Status.MISSING, ""));
             }
@@ -113,6 +113,11 @@ public final class GoldenComparison {
 
     private Optional<Node> node(Predicate<Node> predicate) {
         return map.nodes().stream().filter(predicate).findFirst();
+    }
+
+    /** Класс узла совпадает с именем из эталона: по полному имени, если эталон его даёт, иначе по простому. */
+    private static boolean sameClass(String id, String name) {
+        return name.contains(".") ? id.equals("class:" + name) : simpleName(id).equals(name);
     }
 
     private static String simpleName(String id) {

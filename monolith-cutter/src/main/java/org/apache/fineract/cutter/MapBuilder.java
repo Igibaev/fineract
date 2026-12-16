@@ -68,8 +68,15 @@ public final class MapBuilder {
     private static final Pattern PROJECT_DEPENDENCY = Pattern
             .compile("\\bproject\\(\\s*(?:path\\s*:\\s*)?['\"]:([A-Za-z0-9_-]+(?::[A-Za-z0-9_-]+)*)['\"]");
 
+    /** Кусок, в котором лежит весь монолит: карта всего монолита. */
+    public static final String WHOLE = "*";
+
+    private static final String IN = "in";
+    private static final String OUT = "out";
+
     private final SourceIndex index;
     private final String piece;
+    private final Pieces pieces;
     private final CodeMap map;
 
     /** Команда старого конвейера: пара сущность и действие. */
@@ -82,17 +89,38 @@ public final class MapBuilder {
 
     private record TableRef(String table, int line) {}
 
-    private MapBuilder(SourceIndex index, String piece, String commit) {
+    /** SQL в строках одного файла: таблица -> первая строка, где она встречается. */
+    private record SqlUse(Source source, String from, Map<String, Integer> writes, Map<String, Integer> reads) {}
+
+    /** Владелец таблицы: кусок и правило, по которому он выбран ({@code entity}, {@code changelog_module}, {@code sole_writer}). */
+    private record Owner(String key, String rule) {}
+
+    private MapBuilder(SourceIndex index, String piece, Pieces pieces, String commit) {
         this.index = index;
         this.piece = piece;
+        this.pieces = pieces;
         this.map = new CodeMap(piece, commit);
     }
 
+    /** Карта одного куска: узлы куска и связи, у которых хотя бы один конец в куске. */
     public static CodeMap build(Path repoRoot, String piece, String commit) throws IOException {
         SourceIndex index = SourceIndex.scan(repoRoot);
-        MapBuilder builder = new MapBuilder(index, piece, commit);
+        MapBuilder builder = new MapBuilder(index, piece, null, commit);
         builder.run();
         return builder.map;
+    }
+
+    /** Карта всего монолита: все узлы и связи; у узлов атрибут {@code piece} — кусок по {@link Pieces}. */
+    public static CodeMap buildWhole(Path repoRoot, CutterConfig config, String commit) throws IOException {
+        SourceIndex index = SourceIndex.scan(repoRoot, config.excludeModules());
+        MapBuilder builder = new MapBuilder(index, WHOLE, new Pieces(config), commit);
+        builder.run();
+        builder.assignPieces();
+        return builder.map;
+    }
+
+    private boolean whole() {
+        return pieces != null;
     }
 
     private void run() throws IOException {
@@ -100,12 +128,24 @@ public final class MapBuilder {
 
         Map<String, List<String>> createdIn = liquibaseTables();
         Map<String, String> entityTable = new TreeMap<>();
-        Set<String> pieceTables = new TreeSet<>();
+        Map<String, Set<String>> entityKeys = new TreeMap<>();
         for (Source source : index.sources()) {
-            entityTables(source, entityTable, pieceTables);
+            entityTables(source, entityTable, entityKeys);
         }
-        Set<String> knownTables = new HashSet<>(createdIn.keySet());
+        Set<String> knownTables = new TreeSet<>(createdIn.keySet());
         knownTables.addAll(entityTable.values());
+        List<SqlUse> sql = new java.util.ArrayList<>();
+        for (Source source : index.sources()) {
+            sqlUse(source, knownTables).ifPresent(sql::add);
+        }
+        Map<String, Owner> owners = owners(knownTables, createdIn, entityKeys, sql);
+        Set<String> pieceTables = new TreeSet<>();
+        for (String table : knownTables) {
+            Owner owner = owners.get(table);
+            if (whole() || (owner != null && owner.key().equals(IN))) {
+                pieceTables.add(table);
+            }
+        }
 
         for (Source source : index.sources()) {
             if (inPiece(source)) {
@@ -114,7 +154,10 @@ public final class MapBuilder {
             }
             classDependencies(source);
             repositoryAccess(source, entityTable, pieceTables);
-            sqlAccess(source, knownTables, pieceTables);
+        }
+        for (SqlUse use : sql) {
+            sqlEdges(use.source(), use.from(), use.writes(), "sql_write", pieceTables);
+            sqlEdges(use.source(), use.from(), use.reads(), "sql_read", pieceTables);
         }
         for (String table : pieceTables) {
             Map<String, String> attrs = new TreeMap<>();
@@ -122,6 +165,13 @@ public final class MapBuilder {
                 attrs.put("created_in", String.join(";", createdIn.get(table)));
             } else {
                 map.problem("table without createTable in Liquibase changelogs: " + table);
+            }
+            Owner owner = owners.get(table);
+            if (owner != null) {
+                attrs.put("owner_rule", owner.rule());
+                if (whole()) {
+                    attrs.put("piece", owner.key());
+                }
             }
             map.node("table:" + table, "table", true, attrs);
         }
@@ -140,11 +190,20 @@ public final class MapBuilder {
     }
 
     private boolean inPiece(Source source) {
-        return source.pkg().equals(piece) || source.pkg().startsWith(piece + ".");
+        return whole() || source.pkg().equals(piece) || source.pkg().startsWith(piece + ".");
     }
 
     private boolean inPiece(String fqn) {
-        return fqn.startsWith(piece + ".");
+        return whole() || fqn.startsWith(piece + ".");
+    }
+
+    /**
+     * Ключ куска для правил владения таблицей: в карте всего монолита — кусок по {@link Pieces}; в карте куска — {@code in}
+     * для куска, а снаружи — пакет класса (деления остального монолита на куски карта куска не знает, поэтому модуль
+     * снаружи считается принадлежащим одному куску, только если все его классы в одном пакете).
+     */
+    private String key(Source source) {
+        return whole() ? pieces.ofPackage(source.pkg()) : inPiece(source) ? IN : OUT + ":" + source.pkg();
     }
 
     private static String classId(String fqn) {
@@ -202,7 +261,7 @@ public final class MapBuilder {
 
     // --- таблицы -----------------------------------------------------------------------------------------------
 
-    private void entityTables(Source source, Map<String, String> entityTable, Set<String> pieceTables) {
+    private void entityTables(Source source, Map<String, String> entityTable, Map<String, Set<String>> entityKeys) {
         for (TypeDeclaration<?> type : source.cu().getTypes()) {
             Optional<AnnotationExpr> table = type.getAnnotationByName("Table");
             if (table.isEmpty()) {
@@ -217,8 +276,8 @@ public final class MapBuilder {
                 continue;
             }
             entityTable.put(fqn, name.get());
+            entityKeys.computeIfAbsent(name.get(), k -> new TreeSet<>()).add(key(source));
             if (inPiece(source)) {
-                pieceTables.add(name.get());
                 map.edge(classId(fqn), "table:" + name.get(), "maps_table", Origin.CODE, source.path(), line(table.get()), Map.of());
             }
         }
@@ -249,10 +308,10 @@ public final class MapBuilder {
         }
     }
 
-    private void sqlAccess(Source source, Set<String> knownTables, Set<String> pieceTables) {
+    private static Optional<SqlUse> sqlUse(Source source, Set<String> knownTables) {
         Optional<String> from = source.primaryType();
         if (from.isEmpty()) {
-            return;
+            return Optional.empty();
         }
         Map<String, Integer> writes = new TreeMap<>();
         Map<String, Integer> reads = new TreeMap<>();
@@ -262,8 +321,57 @@ public final class MapBuilder {
         for (TextBlockLiteralExpr block : source.cu().findAll(TextBlockLiteralExpr.class)) {
             scanSql(block.asString(), line(block), knownTables, writes, reads);
         }
-        sqlEdges(source, from.get(), writes, "sql_write", pieceTables);
-        sqlEdges(source, from.get(), reads, "sql_read", pieceTables);
+        return writes.isEmpty() && reads.isEmpty() ? Optional.empty() : Optional.of(new SqlUse(source, from.get(), writes, reads));
+    }
+
+    /**
+     * Владельцы таблиц по правилам по порядку: 1) кусок JPA-сущности с {@code @Table}; 2) кусок, которому целиком
+     * принадлежит модуль, где лежит {@code createTable}; 3) единственный кусок, код которого пишет в таблицу SQL-строкой.
+     * Ни одно правило не дало одного куска — владельца нет.
+     */
+    private Map<String, Owner> owners(Set<String> tables, Map<String, List<String>> createdIn, Map<String, Set<String>> entityKeys,
+            List<SqlUse> sql) {
+        Map<String, Set<String>> moduleKeys = new TreeMap<>();
+        for (Source source : index.sources()) {
+            moduleKeys.computeIfAbsent(source.module(), k -> new TreeSet<>()).add(key(source));
+        }
+        Map<String, Set<String>> writerKeys = new TreeMap<>();
+        for (SqlUse use : sql) {
+            use.writes().keySet().forEach(t -> writerKeys.computeIfAbsent(t, k -> new TreeSet<>()).add(key(use.source())));
+        }
+        Map<String, Owner> owners = new TreeMap<>();
+        for (String table : tables) {
+            Set<String> entity = entityKeys.getOrDefault(table, Set.of());
+            if (!entity.isEmpty()) {
+                if (entity.size() > 1) {
+                    map.problem("table mapped by entities of several pieces, first taken: " + table + " " + entity);
+                }
+                owners.put(table, new Owner(entity.iterator().next(), "entity"));
+                continue;
+            }
+            Set<String> fromModules = new TreeSet<>();
+            for (String at : createdIn.getOrDefault(table, List.of())) {
+                Set<String> keys = moduleKeys.getOrDefault(changelogModule(at), Set.of());
+                if (keys.size() == 1) {
+                    fromModules.addAll(keys);
+                }
+            }
+            if (fromModules.size() == 1) {
+                owners.put(table, new Owner(fromModules.iterator().next(), "changelog_module"));
+                continue;
+            }
+            Set<String> writers = writerKeys.getOrDefault(table, Set.of());
+            if (writers.size() == 1) {
+                owners.put(table, new Owner(writers.iterator().next(), "sole_writer"));
+            }
+        }
+        return owners;
+    }
+
+    /** Модуль changelog по месту {@code путь:строка}: путь до {@code /src/main/resources/}. */
+    private static String changelogModule(String at) {
+        int cut = at.indexOf("/src/main/resources/");
+        return cut < 0 ? "" : at.substring(0, cut);
     }
 
     private static void scanSql(String text, int line, Set<String> knownTables, Map<String, Integer> writes, Map<String, Integer> reads) {
@@ -566,6 +674,40 @@ public final class MapBuilder {
             i--;
         }
         return end > i + 1 ? text.substring(i + 1, end) : "unknown";
+    }
+
+    // --- куски в карте всего монолита -------------------------------------------------------------------------
+
+    /**
+     * Атрибут {@code piece}: у класса — кусок его пакета; у REST-входа и команды — кусок обработчика (у команды без
+     * обработчика — первого по порядку класса, который её диспетчеризует). У таблицы кусок задан правилами владения.
+     */
+    private void assignPieces() {
+        Map<String, String> classPiece = new TreeMap<>();
+        for (CodeMap.Node node : map.nodes()) {
+            if (node.kind().equals("class")) {
+                String fqn = node.id().substring("class:".length());
+                index.sourceOfType(fqn).ifPresent(s -> classPiece.put(node.id(), pieces.ofPackage(s.pkg())));
+            }
+        }
+        classPiece.forEach((id, key) -> map.node(id, "class", true, Map.of("piece", key)));
+        Map<String, String> handler = new TreeMap<>();
+        Map<String, String> dispatcher = new TreeMap<>();
+        for (CodeMap.Edge edge : map.edges()) {
+            if (edge.kind().equals("handled_by") && classPiece.containsKey(edge.to())) {
+                handler.putIfAbsent(edge.from(), classPiece.get(edge.to()));
+            } else if (edge.kind().equals("dispatches_command") && classPiece.containsKey(edge.from())) {
+                dispatcher.putIfAbsent(edge.to(), classPiece.get(edge.from()));
+            }
+        }
+        for (CodeMap.Node node : map.nodes()) {
+            if (node.kind().equals("rest_endpoint") || node.kind().equals("command")) {
+                String key = handler.getOrDefault(node.id(), dispatcher.get(node.id()));
+                if (key != null) {
+                    map.node(node.id(), node.kind(), true, Map.of("piece", key));
+                }
+            }
+        }
     }
 
     // --- общее -------------------------------------------------------------------------------------------------

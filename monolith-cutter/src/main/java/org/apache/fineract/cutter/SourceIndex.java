@@ -78,11 +78,19 @@ public final class SourceIndex {
     }
 
     public static SourceIndex scan(Path root) throws IOException {
+        return scan(root, List.of());
+    }
+
+    /** Разбирает исходники всех модулей, кроме исключённых (путь модуля от корня, например {@code fineract-e2e-tests}). */
+    public static SourceIndex scan(Path root, List<String> excludeModules) throws IOException {
         SourceIndex index = new SourceIndex(root);
         JavaParser parser = new JavaParser(new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_25));
         for (Path sourceRoot : sourceRoots(root)) {
             String rel = index.relative(sourceRoot);
             String module = rel.substring(0, rel.length() - MAIN_JAVA.length() - 1);
+            if (excludeModules.contains(module)) {
+                continue;
+            }
             List<Path> files;
             try (Stream<Path> walk = Files.walk(sourceRoot)) {
                 files = walk.filter(p -> p.toString().endsWith(".java")).sorted().toList();

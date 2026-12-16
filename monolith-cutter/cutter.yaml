@@ -1,0 +1,50 @@
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements. See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership. The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License. You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied. See the License for the
+# specific language governing permissions and limitations
+# under the License.
+
+# Конфигурация измерения всего монолита (срез 3). Читает команда measure.
+#
+# Кусок по умолчанию — «ключ фичи»: первые piece_depth сегментов пакета после root_package
+# (portfolio.loanaccount, accounting.journalentry). Так же делит код тест монолита
+# fineract-provider/.../architecture/AllModulesCrossFeatureBoundaryTest (featureKey), поэтому деление не выдумано системой.
+# Отличие: ключ берётся из пакета, а не из имени типа, поэтому класс прямо в org.apache.fineract.cob — кусок «cob», а не «cob.<Класс>».
+# Утверждённые границы (status: approved) из boundaries_dir важнее деления по умолчанию. Черновики не учитываются.
+
+root_package: org.apache.fineract
+piece_depth: 2
+boundaries_dir: docs/decisions/boundaries
+
+# Модули, которые не входят в сервер: клиенты API, тестовая обвязка, плагин сборки, генератор схем и примеры
+# расширений custom/acme. Их классы в карту не попадают.
+exclude_modules:
+  - fineract-client
+  - fineract-client-feign
+  - fineract-command-test
+  - fineract-testcontainers-support
+  - fineract-querydsl-gradle-plugin
+  - fineract-avro-schemas
+  - custom/acme/event/externalevent
+  - custom/acme/event/starter
+  - custom/acme/loan/cob
+  - custom/acme/loan/job
+  - custom/acme/loan/processor
+  - custom/acme/loan/starter
+  - custom/acme/note/service
+  - custom/acme/note/starter
+
+# Пакеты, которые модель-архитектор (ступень 3) не должна видеть: model_visible: false в карте.
+# Владелец пакетов не назвал; список пуст, поле обязано быть.
+hidden_packages: []

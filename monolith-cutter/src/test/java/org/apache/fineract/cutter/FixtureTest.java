@@ -53,7 +53,11 @@ final class FixtureTest {
 
     /** Копия учебного монолита во временный каталог, чтобы засевать дефекты. */
     static Path copyFixture(Path target) throws IOException {
-        Path source = fixture();
+        return copy(fixture(), target);
+    }
+
+    /** Копия каталога учебного монолита во временный каталог. */
+    static Path copy(Path source, Path target) throws IOException {
         try (Stream<Path> walk = Files.walk(source)) {
             walk.forEach(from -> {
                 Path to = target.resolve(source.relativize(from).toString());
