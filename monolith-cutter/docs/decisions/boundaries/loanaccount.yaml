@@ -21,7 +21,8 @@
 #
 # Что внутри границы:
 #   piece            — классы пакета piece и его подпакетов во всех модулях;
-#   tables           — таблицы с @Table на классах куска (узлы table карты);
+#   tables           — таблицы куска (узлы table карты): с @Table на классах куска; без сущности — если createTable
+#                      в модуле, где только классы куска, или в таблицу пишет SQL только код куска (срез 3, T3.1);
 #   command_entities — сущности команд старого конвейера, которые диспетчеризует или обрабатывает кусок.
 # REST-входы куска считаются внутри; модули граница не описывает.
 
@@ -35,6 +36,7 @@ tables:
   - m_loan
   - m_loan_amortization_allocation_mapping
   - m_loan_approved_amount_history
+  - m_loan_arrears_aging
   - m_loan_buy_down_fee_balance
   - m_loan_capitalized_income_balance
   - m_loan_charge

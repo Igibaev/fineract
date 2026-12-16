@@ -54,6 +54,8 @@ class GoldenComparisonTest {
         expected.put("D-010", Status.FOUND); // вызов на переменной типа построителя
         expected.put("D-011", Status.MISSING); // команда чужой сущности CLIENT в карту не попадает
         expected.put("D-012", Status.FOUND); // зависимость извне куска на класс куска
+        expected.put("D-013", Status.FOUND); // полное имя класса совпадает
+        expected.put("D-014", Status.MISSING); // простое имя то же, пакет другой: по полному имени не совпадает
         assertEquals(expected, actual);
     }
 
@@ -63,7 +65,7 @@ class GoldenComparisonTest {
         List<Result> results = new GoldenComparison(map).compare(FixtureTest.resource("/fixture-golden.json"));
         String report = GoldenComparison.report(results, map, COMMIT);
         String discrepancies = report.substring(report.indexOf("## Расхождения"), report.indexOf("## Проблемы разбора"));
-        for (String id : List.of("D-002", "D-004", "D-007", "D-011")) {
+        for (String id : List.of("D-002", "D-004", "D-007", "D-011", "D-014")) {
             assertTrue(discrepancies.contains("| " + id + " |"), id);
         }
         assertTrue(!discrepancies.contains("| D-001 |"));
