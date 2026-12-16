@@ -48,6 +48,7 @@ import java.util.UUID;
  * board setup|sync --dry-run|--apply --config FILE [--rating-dir DIR --cutter-config cutter.yaml] [--summary FILE.md]
  *                [--journal FILE] [--api-url URL]
  * slice2         --repo DIR --piece PACKAGE --service NAME --commit SHA --boundary FILE --out-dir DIR
+ * demo           --measure-dir DIR --out-dir DIR [--extra-dir DIR]   (страница index.html и summary.md из готовых файлов)
  * coupling       --piece P (--before MAP --after MAP | --what-if --map MAP) --config cutter.yaml --out-dir DIR [--boundary FILE]
  * replay-diff    --record DIR --replay DIR --normalize FILE --out-dir DIR   (код выхода: 0 PASS, 1 FAIL, 2 INVALID)
  * codeowners     --config cutter.yaml --repo DIR --codeowners FILE [--write]
@@ -94,6 +95,8 @@ public final class Main {
             case "pr-check" -> prCheck(options);
             case "pr-publish" -> prPublish(options);
             case "slice2" -> slice2(options);
+            case "demo" -> Demo.run(Path.of(required(options, "measure-dir")), Path.of(required(options, "out-dir")),
+                    options.containsKey("extra-dir") ? Path.of(options.get("extra-dir")) : null);
             case "coupling" -> Coupling.run(options);
             case "replay-diff" -> replayDiff(options);
             case "codeowners" -> System.exit(Codeowners.run(options));
@@ -370,6 +373,7 @@ public final class Main {
     }
 
     private static void usage() {
+        fail("usage: map|map-whole|measure|stage0|rate|boundary-diff|pr-check|pr-publish|board|slice2|demo, see the class comment of Main");
         fail("usage: map|map-whole|measure|stage0|rate|boundary-diff|pr-check|pr-publish|board|slice2|replay-diff, see the class comment of Main");
         fail("usage: map|map-whole|measure|stage0|rate|boundary-diff|pr-check|pr-publish|board|slice2|codeowners|card-scope, see the class comment of Main");
     }
