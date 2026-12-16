@@ -145,13 +145,14 @@ jobs:
           FAILED=0
           start=$(date +%s)
           # Путь от каталога модуля fineract-e2e-tests-runner: плагин cucumber приклеивает его к projectDir даже для абсолютного.
+          # allureReport отключён: отчёт стенду не нужен, а со второй фичи задача падает на уже созданном каталоге отчёта.
           for f in $FEATURES; do
             echo "::group::$f"
             if ! ./gradlew --no-daemon --console=plain --max-workers=1 \
               :fineract-e2e-tests-runner:cucumber \
               -Pcucumber.features="src/test/resources/features/$f" \
               -x buildJavaSdk -x :fineract-client:buildJavaSdk -x :fineract-client-feign:buildJavaSdk \
-              -x :fineract-avro-schemas:buildJavaSdk; then
+              -x :fineract-avro-schemas:buildJavaSdk -x allureReport; then
               echo "::error::scenario failed: $f"
               FAILED=1
             fi
