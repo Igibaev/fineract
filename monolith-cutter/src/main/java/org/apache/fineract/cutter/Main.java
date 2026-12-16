@@ -45,7 +45,8 @@ import java.util.UUID;
  *                [--pr-head SHA --merge-parent SHA] [--repo OWNER/NAME]
  * pr-check       --config cutter.yaml --out-dir DIR --unavailable REASON      (кандидата нет: BLOCKED с причиной)
  * pr-publish     --out-dir DIR --repo OWNER/NAME --pr N --pr-head SHA --dry-run|--apply [--journal FILE] [--api-url URL]
- * board setup|sync --dry-run|--apply --config FILE [--rating-dir DIR] [--journal FILE] [--api-url URL]
+ * board setup|sync --dry-run|--apply --config FILE [--rating-dir DIR --cutter-config cutter.yaml] [--summary FILE.md]
+ *                [--journal FILE] [--api-url URL]
  * slice2         --repo DIR --piece PACKAGE --service NAME --commit SHA --boundary FILE --out-dir DIR
  * </pre>
  *
@@ -110,7 +111,7 @@ public final class Main {
         String action = args.length > 1 ? args[1] : "";
         boolean apply = options.containsKey("apply");
         if (!(action.equals("setup") || action.equals("sync")) || apply == options.containsKey("dry-run")) {
-            fail("usage: board setup|sync --dry-run|--apply --config FILE [--rating-dir DIR] [--journal FILE] [--api-url URL]");
+            fail("usage: board setup|sync --dry-run|--apply --config FILE [--rating-dir DIR --cutter-config FILE] [--summary FILE] [--journal FILE] [--api-url URL]");
         }
         Board.Config config = Board.Config.read(Path.of(required(options, "config")));
         GitHub github = new GitHub(options.getOrDefault("api-url", "https://api.github.com"), System.getenv("CUTTER_PROJECT_TOKEN"),
@@ -118,22 +119,33 @@ public final class Main {
         String runId = Optional.ofNullable(System.getenv("GITHUB_RUN_ID")).orElse(UUID.randomUUID().toString());
         String actor = Optional.ofNullable(System.getenv("GITHUB_ACTOR")).orElse("local");
         Path journal = options.containsKey("journal") ? Path.of(options.get("journal")) : null;
-        Board board = new Board(config, github, apply, journal, System.out, runId, actor);
         try {
             if (action.equals("setup")) {
+                Board board = new Board(config, github, apply, journal, System.out, runId, actor);
                 board.setup();
-            } else {
-                Map<String, String> bodies = new HashMap<>();
-                for (Board.Service service : config.services()) {
-                    bodies.put(service.name(), Files.readString(Path.of(required(options, "rating-dir"), service.name(), "rating.md")));
-                }
-                board.sync(bodies);
+                System.out.println((apply ? "writes executed: " : "writes planned (dry-run, nothing written): ") + board.planned());
+                return;
             }
+            List<BoardPlan.Service> services = new java.util.ArrayList<>();
+            for (Board.Service service : config.services()) {
+                String rating = Files.readString(Path.of(required(options, "rating-dir"), service.name(), "rating.md"));
+                services.add(new BoardPlan.Service(service.name(), service.title(), rating + "\n\nФайл границы: https://github.com/" + config.repo()
+                        + "/blob/" + config.branch() + "/" + service.boundary() + "\n"));
+            }
+            CutterConfig cutter = CutterConfig.read(Path.of(required(options, "cutter-config")));
+            String runUrl = System.getenv("GITHUB_RUN_ID") == null ? ""
+                    : System.getenv("GITHUB_SERVER_URL") + "/" + System.getenv("GITHUB_REPOSITORY") + "/actions/runs/" + System.getenv("GITHUB_RUN_ID");
+            Stuck.Rules rules = Stuck.Rules.read(cutter.raw().path("stuck"), cutter.raw().path("calendar"), runUrl);
+            BoardSync sync = new BoardSync(config, github, apply, journal, System.out, runId, actor);
+            sync.run(new BoardPlan.Desired(services, config.steps(), config.lookahead(), config.agentsEnabled()), rules);
+            if (options.containsKey("summary")) {
+                write(Path.of(options.get("summary")), String.join("\n", sync.summary()) + "\n");
+            }
+            System.out.println((apply ? "writes executed: " : "writes planned (dry-run, nothing written): ") + sync.writes());
         } catch (GitHub.Failure e) {
             System.err.println("FAIL: " + e.getMessage());
             System.exit(1);
         }
-        System.out.println((apply ? "writes executed: " : "writes planned (dry-run, nothing written): ") + board.planned());
     }
 
     private static void prCheck(Map<String, String> options) throws IOException {
