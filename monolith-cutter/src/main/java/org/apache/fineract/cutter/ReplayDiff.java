@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.cutter;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -36,6 +37,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -44,7 +47,11 @@ import java.util.stream.Stream;
  *
  * Строки таблицы сопоставляются по первому столбцу (выгрузка идёт {@code order by 1}, обычно это {@code id}); при
  * повторе ключа — по строке целиком. Столбцы из файла нормализации ({@code ignore_columns: {table: [{column, reason}]}},
- * таблица {@code "*"} — для всех) не сравниваются. Ответы сравниваются попарно по порядку как JSON.
+ * таблица {@code "*"} — для всех) не сравниваются; в имени столбца {@code *} означает любую строку ({@code *_id}).
+ * Столбцы из {@code json_columns} (тот же формат) разбираются как JSON и сравниваются с ключами объектов по алфавиту.
+ * Если нормализован сам первый столбец (суррогатный {@code id}, порядок выдачи которого между прогонами не
+ * гарантирован), ключа у таблицы нет: строки сравниваются как мультимножество, ключ в отчёте — {@code *}.
+ * Ответы сравниваются попарно по порядку как JSON.
  *
  * Статусы: PASS — всё совпало; FAIL — есть расхождения; INVALID — сравнивать нечего (нет папки, нет {@code db/},
  * нормализация без причины, битый CSV).
@@ -55,6 +62,9 @@ public final class ReplayDiff {
     static final int LIMIT = 50;
 
     private static final ObjectMapper JSON = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
+
+    private static final ObjectMapper CANONICAL = new ObjectMapper().enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
+            .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
 
     private ReplayDiff() {}
 
@@ -89,8 +99,10 @@ public final class ReplayDiff {
             }
         }
         Map<String, Set<String>> ignored;
+        Map<String, Set<String>> json;
         try {
             ignored = ignoredColumns(normalize);
+            json = jsonColumns(normalize);
         } catch (IllegalArgumentException e) {
             return invalid(e.getMessage());
         }
@@ -101,7 +113,10 @@ public final class ReplayDiff {
             for (String name : names) {
                 Set<String> skip = new HashSet<>(ignored.getOrDefault("*", Set.of()));
                 skip.addAll(ignored.getOrDefault(name, Set.of()));
-                tables.add(compareTable(name, record.resolve("db").resolve(name + ".csv"), replay.resolve("db").resolve(name + ".csv"), skip));
+                Set<String> canonical = new HashSet<>(json.getOrDefault("*", Set.of()));
+                canonical.addAll(json.getOrDefault(name, Set.of()));
+                tables.add(compareTable(name, record.resolve("db").resolve(name + ".csv"), replay.resolve("db").resolve(name + ".csv"), skip,
+                        canonical));
             }
         } catch (IllegalArgumentException e) {
             return invalid(e.getMessage());
@@ -117,6 +132,15 @@ public final class ReplayDiff {
     }
 
     static Map<String, Set<String>> ignoredColumns(Path normalize) throws IOException {
+        return columns(normalize, "ignore_columns");
+    }
+
+    /** Столбцы с JSON, которые сравниваются в каноническом виде (ключи объектов по алфавиту). */
+    static Map<String, Set<String>> jsonColumns(Path normalize) throws IOException {
+        return columns(normalize, "json_columns");
+    }
+
+    private static Map<String, Set<String>> columns(Path normalize, String section) throws IOException {
         Map<String, Set<String>> result = new TreeMap<>();
         if (normalize == null) {
             return result;
@@ -125,7 +149,7 @@ public final class ReplayDiff {
             throw new IllegalArgumentException("нет файла нормализации " + normalize);
         }
         JsonNode root = new ObjectMapper(new YAMLFactory()).readTree(normalize.toFile());
-        JsonNode tables = root == null ? null : root.path("ignore_columns");
+        JsonNode tables = root == null ? null : root.path(section);
         if (tables == null || !tables.isObject()) {
             return result;
         }
@@ -147,15 +171,16 @@ public final class ReplayDiff {
         }
     }
 
-    private static TableResult compareTable(String name, Path recordFile, Path replayFile, Set<String> skip) throws IOException {
+    private static TableResult compareTable(String name, Path recordFile, Path replayFile, Set<String> skip, Set<String> canonical)
+            throws IOException {
         List<Difference> diffs = new ArrayList<>();
         if (!Files.exists(recordFile) || !Files.exists(replayFile)) {
             diffs.add(new Difference("missing_table", name, "", "", Files.exists(recordFile) ? "есть" : "нет",
                     Files.exists(replayFile) ? "есть" : "нет"));
             return result(name, false, diffs);
         }
-        Table left = Table.read(recordFile, skip);
-        Table right = Table.read(replayFile, skip);
+        Table left = Table.read(recordFile, skip, canonical);
+        Table right = Table.read(replayFile, skip, canonical);
         if (!left.header.equals(right.header)) {
             diffs.add(new Difference("columns", name, "", "", String.join(",", left.header), String.join(",", right.header)));
             return result(name, false, diffs);
@@ -268,17 +293,18 @@ public final class ReplayDiff {
     }
 
     /** Таблица из CSV без нормализованных столбцов. */
-    private record Table(List<String> header, List<List<String>> rows) {
+    private record Table(List<String> header, List<List<String>> rows, boolean keyed) {
 
-        static Table read(Path file, Set<String> skip) throws IOException {
+        static Table read(Path file, Set<String> skip, Set<String> canonical) throws IOException {
             List<List<String>> records = parseCsv(Files.readString(file, StandardCharsets.UTF_8), file);
             if (records.isEmpty()) {
                 throw new IllegalArgumentException("пустой CSV без заголовка: " + file);
             }
             List<String> fullHeader = records.get(0);
+            boolean keyed = !fullHeader.isEmpty() && !skipped(fullHeader.get(0), skip);
             List<Integer> keep = new ArrayList<>();
             for (int i = 0; i < fullHeader.size(); i++) {
-                if (i == 0 || !skip.contains(fullHeader.get(i))) {
+                if ((i == 0 && keyed) || !skipped(fullHeader.get(i), skip)) {
                     keep.add(i);
                 }
             }
@@ -287,14 +313,39 @@ public final class ReplayDiff {
                 if (row.size() != fullHeader.size()) {
                     throw new IllegalArgumentException("строка CSV не совпадает с заголовком по числу столбцов: " + file);
                 }
-                rows.add(keep.stream().map(row::get).toList());
+                rows.add(keep.stream().map(i -> canonical.contains(fullHeader.get(i)) ? canonicalJson(row.get(i), file) : row.get(i)).toList());
             }
-            return new Table(keep.stream().map(fullHeader::get).toList(), rows);
+            return new Table(keep.stream().map(fullHeader::get).toList(), rows, keyed);
+        }
+
+        /** JSON с ключами объектов по алфавиту: порядок ключей (например, из HashMap) между прогонами не гарантирован. */
+        static String canonicalJson(String value, Path file) {
+            if (value.isEmpty()) {
+                return value;
+            }
+            try {
+                return CANONICAL.writeValueAsString(CANONICAL.readValue(value, Object.class));
+            } catch (IOException e) {
+                throw new IllegalArgumentException("столбец из json_columns не JSON в " + file + ": " + e.getMessage());
+            }
+        }
+
+        static boolean skipped(String column, Set<String> skip) {
+            for (String pattern : skip) {
+                if (pattern.equals(column) || (pattern.contains("*") && column.matches(globRegex(pattern)))) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static String globRegex(String pattern) {
+            return Stream.of(pattern.split("\\*", -1)).map(Pattern::quote).collect(Collectors.joining(".*"));
         }
 
         Map<String, List<List<String>>> byKey() {
             Map<String, List<List<String>>> result = new LinkedHashMap<>();
-            rows.forEach(row -> result.computeIfAbsent(row.get(0), k -> new ArrayList<>()).add(row));
+            rows.forEach(row -> result.computeIfAbsent(keyed ? row.get(0) : "*", k -> new ArrayList<>()).add(row));
             return result;
         }
     }
