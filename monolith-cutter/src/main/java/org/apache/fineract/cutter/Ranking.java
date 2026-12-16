@@ -77,11 +77,19 @@ public final class Ranking {
         }
     }
 
-    /** Связь двух кусков для объединения: записи в таблицы друг друга и команды через границу. */
-    public record Merge(String a, String b, int tableWrites, int commands) {
+    /**
+     * Связь двух кусков для объединения (принцип 5 ТЗ — транзакция через границу): записи в таблицы друг друга в любую
+     * сторону и команды, но команды — только если они идут в обе стороны. Команды в одну сторону — это клиент соседа: при
+     * разрезе они станут вызовом его API, а не общей транзакцией.
+     */
+    public record Merge(String a, String b, int tableWrites, int commandsAtoB, int commandsBtoA) {
+
+        int commands() {
+            return commandsAtoB > 0 && commandsBtoA > 0 ? commandsAtoB + commandsBtoA : 0;
+        }
 
         int total() {
-            return tableWrites + commands;
+            return tableWrites + commands();
         }
     }
 
@@ -127,7 +135,7 @@ public final class Ranking {
         }
         List<Map<String, Object>> mergeList = new ArrayList<>();
         merges.stream().filter(m -> m.total() >= mergeMinLinks).forEach(m -> mergeList.add(ordered("pieces", List.of(m.a(), m.b()),
-                "table_writes", m.tableWrites(), "commands", m.commands(), "total", m.total())));
+                "table_writes", m.tableWrites(), "commands_a_to_b", m.commandsAtoB(), "commands_b_to_a", m.commandsBtoA(), "total", m.total())));
 
         Map<String, Object> root = new LinkedHashMap<>();
         root.put("schema", 2);
@@ -135,8 +143,8 @@ public final class Ranking {
         root.put("score_formula", SCORE_FORMULA);
         root.put("weights", ordered("load", wLoad, "change", wChange, "separability", wSeparability));
         root.put("min_classes", minClasses);
-        root.put("merge_rule", "куски с суммой (записи в таблицы друг друга + команды через границу) >= " + mergeMinLinks
-                + " рассматриваются вместе, по транзитивности");
+        root.put("merge_rule", "куски с суммой (записи в таблицы друг друга в любую сторону + команды, если они идут в обе стороны) >= "
+                + mergeMinLinks + " рассматриваются вместе, по транзитивности; команды в одну сторону — клиент соседа, не объединение");
         root.put("spread", spread(ranked));
         root.put("candidates", ranked);
         root.put("merges", mergeList);
@@ -159,13 +167,14 @@ public final class Ranking {
             if (a == null || b == null || a.equals(b)) {
                 continue;
             }
-            String key = a.compareTo(b) < 0 ? a + "\u0001" + b : b + "\u0001" + a;
-            pairs.computeIfAbsent(key, k -> new int[2])[write ? 0 : 1]++;
+            boolean forward = a.compareTo(b) < 0;
+            String key = forward ? a + "\u0001" + b : b + "\u0001" + a;
+            pairs.computeIfAbsent(key, k -> new int[3])[write ? 0 : forward ? 1 : 2]++;
         }
         List<Merge> result = new ArrayList<>();
         pairs.forEach((k, v) -> {
             String[] ab = k.split("\u0001");
-            result.add(new Merge(ab[0], ab[1], v[0], v[1]));
+            result.add(new Merge(ab[0], ab[1], v[0], v[1], v[2]));
         });
         return result;
     }
@@ -190,7 +199,8 @@ public final class Ranking {
     // --- числа кандидата -------------------------------------------------------------------------------------
 
     private record Raw(String name, Set<String> pieces, int classes, List<String> rest, List<String> tables, List<String> jobs,
-            List<String> commits, int authors, int internal, int in, int out, Map<String, Integer> neighbors, Map<String, Integer> extra) {
+            List<String> commits, int authors, int internal, int in, int out, Map<String, Integer> neighbors, Map<String, Integer> extra,
+            Map<String, Integer> clientOf) {
 
         int load() {
             return rest.size() + tables.size() + jobs.size();
@@ -239,6 +249,7 @@ public final class Ranking {
         int out = 0;
         Map<String, Integer> neighbors = new TreeMap<>();
         Map<String, Integer> extra = new LinkedHashMap<>();
+        Map<String, Integer> clientOf = new TreeMap<>();
         for (String k : List.of("table_writes_from_outside_code", "table_writes_from_outside_suspected", "commands_across_code",
                 "changes_with_across_history", "duplicates_across_code", "dynamic_lookups_suspected")) {
             extra.put(k, 0);
@@ -262,7 +273,12 @@ public final class Ranking {
                 }
                 case "accesses_table" -> count(extra, "table_writes_from_outside_code", toIn && !fromIn);
                 case "sql_write" -> count(extra, "table_writes_from_outside_suspected", toIn && !fromIn);
-                case "dispatches_command" -> count(extra, "commands_across_code", fromIn != toIn && a != null && b != null);
+                case "dispatches_command" -> {
+                    count(extra, "commands_across_code", fromIn != toIn && a != null && b != null);
+                    if (fromIn && !toIn && b != null) {
+                        clientOf.merge(b, 1, Integer::sum);
+                    }
+                }
                 case "changes_with" -> count(extra, "changes_with_across_history", fromIn != toIn);
                 case "duplicates" -> count(extra, "duplicates_across_code", fromIn != toIn);
                 case "dynamic_lookup" -> count(extra, "dynamic_lookups_suspected", fromIn);
@@ -270,7 +286,7 @@ public final class Ranking {
                 }
             }
         }
-        return new Raw(name, sortedPieces, classCount, rest, tables, jobs, commits, authors.size(), internal, in, out, neighbors, extra);
+        return new Raw(name, sortedPieces, classCount, rest, tables, jobs, commits, authors.size(), internal, in, out, neighbors, extra, clientOf);
     }
 
     private static void count(Map<String, Integer> extra, String key, boolean condition) {
@@ -308,8 +324,9 @@ public final class Ranking {
                 "value", ordered("depends_on_internal", r.internal, "depends_on_in", r.in, "depends_on_out", r.out, "separability", separability),
                 "inputs", ordered("neighbors", r.neighbors)));
         numbers.put("not_in_score", ordered("formula",
-                "связи через границу кандидата по видам; источник в имени (code, suspected, history); в балл не входят",
-                "value", r.extra));
+                "связи через границу кандидата по видам; источник в имени (code, suspected, history); в балл не входят. "
+                        + "client_of — кандидат клиент куска: число команд, которые он отправляет этому куску (code)",
+                "value", r.extra, "client_of", r.clientOf));
         c.put("numbers", numbers);
         return c;
     }

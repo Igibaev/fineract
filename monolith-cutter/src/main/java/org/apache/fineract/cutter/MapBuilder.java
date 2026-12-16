@@ -118,7 +118,8 @@ public final class MapBuilder {
     /** То же с историей git (нужен полный клон): у класса {@code commits} и {@code authors}, связи {@code changes_with}. */
     public static CodeMap buildWhole(Path repoRoot, CutterConfig config, String commit, boolean history) throws IOException {
         SourceIndex index = SourceIndex.scan(repoRoot, config.excludeModules());
-        MapBuilder builder = new MapBuilder(index, WHOLE, new Pieces(config), commit);
+        Pieces pieces = new Pieces(config, index.sources().stream().map(SourceIndex.Source::pkg).toList());
+        MapBuilder builder = new MapBuilder(index, WHOLE, pieces, commit);
         builder.run();
         new MapExtensions(index, builder.map, config).run();
         for (String done : List.of("background_jobs", "typed_command_pipeline")) {

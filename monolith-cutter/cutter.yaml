@@ -25,6 +25,11 @@
 
 root_package: org.apache.fineract
 piece_depth: 2
+
+# Слоевые пакеты. Если прямо внутри пакета первого уровня лежит такой пакет (investor.api, investor.service),
+# фича разложена по слоям, и кусок — весь пакет первого уровня (investor), а не investor.api, investor.service.
+# portfolio.* и infrastructure.* слоёв прямо внутри не имеют и делятся по глубине.
+layer_packages: [api, domain, service, data, handler, exception, exceptions, serialization]
 boundaries_dir: docs/decisions/boundaries
 
 # Модули, которые не входят в сервер: клиенты API, тестовая обвязка, плагин сборки, генератор схем и примеры
@@ -66,8 +71,9 @@ duplicates:
 
 # Рейтинг (T3.5). Веса — предложение системы, утверждает владелец; обоснование в spec/stage-1/REPORT.md.
 # Кандидаты меньше min_classes классов не ранжируются (обрывки пакетов: starter, util, exception).
-# Пары кусков с суммой (записи в таблицы друг друга + команды через границу) >= merge_min_links
-# рассматриваются вместе (принцип 5 ТЗ).
+# Пары кусков с суммой (записи в таблицы друг друга в любую сторону + команды, если они идут в обе стороны)
+# >= merge_min_links рассматриваются вместе (принцип 5 ТЗ: транзакция через границу). Команды в одну сторону —
+# клиент соседа (при разрезе станут вызовом API), они в rating.json в not_in_score.client_of.
 rating:
   weight_load: 0.4
   weight_change: 0.3

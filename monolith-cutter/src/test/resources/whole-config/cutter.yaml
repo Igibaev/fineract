@@ -18,6 +18,7 @@
 # Конфигурация учебного монолита whole для тестов среза 3.
 root_package: demo
 piece_depth: 1
+layer_packages: []
 exclude_modules: []
 hidden_packages: []
 boundaries_dir: boundaries

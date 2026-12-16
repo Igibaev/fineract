@@ -41,7 +41,8 @@ import org.junit.jupiter.api.Test;
  * кусок C: классы c1..c3
  * кусок D: класс d1 — меньше min_classes 3, не ранжируется
  * depends_on: a1→a2, a2→a3 (внутри A), a3→b1, c1→a1, b1→b2 (внутри B), d1→c2
- * dispatches_command: b2→c3 дважды — B и C объединяются (merge_min_links 2)
+ * dispatches_command: b2→c3 и c2→b3 — команды в обе стороны, B и C объединяются (merge_min_links 2);
+ *   в варианте «в одну сторону» b2→c3 дважды — B клиент C, объединения нет
  * sql_write: a2→tB один раз — меньше порога, но считается в not_in_score у B + C
  * коммиты окна: 1 {A1} x, 2 {A1, B1} y, 3 {C1} x, 4 {D1} z, 5 {A2} x
  * </pre>
@@ -49,6 +50,10 @@ import org.junit.jupiter.api.Test;
 class RankingTest {
 
     static MapFile map() {
+        return map(true);
+    }
+
+    static MapFile map(boolean twoWay) {
         Map<String, CodeMap.Node> nodes = new LinkedHashMap<>();
         for (String c : List.of("a1", "a2", "a3", "a4", "b1", "b2", "b3", "c1", "c2", "c3", "d1")) {
             String piece = c.substring(0, 1).toUpperCase();
@@ -70,7 +75,7 @@ class RankingTest {
             edges.add(edge(e[0], e[1], "depends_on", CodeMap.Origin.CODE));
         }
         edges.add(edge("b2", "c3", "dispatches_command", CodeMap.Origin.CODE));
-        edges.add(edge("b2", "c3", "dispatches_command", CodeMap.Origin.CODE));
+        edges.add(twoWay ? edge("c2", "b3", "dispatches_command", CodeMap.Origin.CODE) : edge("b2", "c3", "dispatches_command", CodeMap.Origin.CODE));
         edges.add(edge("a2", "tB", "sql_write", CodeMap.Origin.SUSPECTED));
         return new MapFile("*", "abc", nodes, edges);
     }
@@ -115,7 +120,7 @@ class RankingTest {
         assertEquals(6, c.get(1).path("classes").asInt());
         assertEquals(1, c.get(1).path("numbers").path("not_in_score").path("value").path("table_writes_from_outside_suspected").asInt());
         assertEquals("[{\"candidate\":\"D\",\"classes\":1}]", r.path("not_ranked").toString());
-        assertEquals("[{\"pieces\":[\"B\",\"C\"],\"table_writes\":0,\"commands\":2,\"total\":2}]", r.path("merges").toString());
+        assertEquals("[{\"pieces\":[\"B\",\"C\"],\"table_writes\":0,\"commands_a_to_b\":1,\"commands_b_to_a\":1,\"total\":2}]", r.path("merges").toString());
         // разброс: (0,85 - 0,475) / 0,85 = 0,4412
         assertEquals(0.4412, r.path("spread").path("relative_gap").asDouble(), 1e-9);
         assertFalse(r.path("spread").path("flat").asBoolean());
@@ -128,6 +133,19 @@ class RankingTest {
         assertEquals(3, c.size());
         assertEquals("C", c.get(2).path("candidate").asText());
         assertEquals(0.1, c.get(2).path("score").asDouble(), 1e-9);
+    }
+
+    @Test
+    void oneWayCommandsAreClientNotMerge() throws IOException {
+        // B шлёт C две команды, C в B — ни одной: объединения нет, у B client_of {C: 2}
+        JsonNode r = new ObjectMapper().readTree(Ranking.toJson(Ranking.rate(map(false), window(), config(2))));
+        assertEquals(0, r.path("merges").size());
+        JsonNode c = r.path("candidates");
+        assertEquals(3, c.size());
+        assertEquals("B", c.get(1).path("candidate").asText());
+        // B: нагрузка 2 из 4 → 0,2; коммит 2 = 1 из 3 → 0,1; внутри 1, внутрь 1 (a3→b1), наружу 0 → 0,5 → 0,15
+        assertEquals(0.45, c.get(1).path("score").asDouble(), 1e-9);
+        assertEquals("{\"C\":2}", c.get(1).path("numbers").path("not_in_score").path("client_of").toString());
     }
 
     @Test

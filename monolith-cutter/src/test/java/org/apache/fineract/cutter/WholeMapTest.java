@@ -163,14 +163,53 @@ class WholeMapTest {
     @Test
     void realConfigParsesAndSplitsLikeFeatureKey() throws IOException {
         CutterConfig real = CutterConfig.read(Path.of("cutter.yaml"));
-        Pieces pieces = new Pieces(real);
+        Pieces pieces = new Pieces(real, java.util.List.of("org.apache.fineract.investor.api", "org.apache.fineract.cob.domain",
+                "org.apache.fineract.portfolio.loanaccount.domain"));
         // первые два сегмента после org.apache.fineract
         assertEquals("portfolio.loanaccount", pieces.ofPackage("org.apache.fineract.portfolio.loanaccount.domain.transactionprocessor"));
         assertEquals("accounting.journalentry", pieces.ofPackage("org.apache.fineract.accounting.journalentry"));
         assertEquals("cob", pieces.ofPackage("org.apache.fineract.cob"));
         assertEquals(Pieces.ROOT, pieces.ofPackage("org.apache.fineract"));
         assertEquals("~com.acme.fineract", pieces.ofPackage("com.acme.fineract.loan.job"));
+        // investor и cob разложены по слоям прямо внутри: кусок — весь пакет первого уровня
+        assertEquals("investor", pieces.ofPackage("org.apache.fineract.investor.service.search"));
+        assertEquals("cob", pieces.ofPackage("org.apache.fineract.cob.data"));
         assertTrue(real.hiddenPackages().isEmpty());
         assertTrue(real.excludeModules().contains("fineract-client"));
+    }
+
+    // --- фича, разложенная по слоям ---------------------------------------------------------------------------
+
+    private static CutterConfig depthTwo(String... layers) throws IOException {
+        CutterConfig base = config();
+        com.fasterxml.jackson.databind.node.ObjectNode raw = base.raw().deepCopy();
+        com.fasterxml.jackson.databind.node.ArrayNode list = raw.putArray("layer_packages");
+        for (String layer : layers) {
+            list.add(layer);
+        }
+        return new CutterConfig(base.rootPackage(), 2, base.excludeModules(), base.hiddenPackages(), base.approvedBoundaries(), raw);
+    }
+
+    private static Map<String, String> classPieces(CodeMap map) {
+        Map<String, String> result = new TreeMap<>();
+        map.nodes().stream().filter(n -> n.kind().equals("class") && n.id().startsWith("class:demo.loan."))
+                .forEach(n -> result.put(n.id(), n.attrs().get("piece")));
+        return result;
+    }
+
+    @Test
+    void layeredFeatureIsOnePiece() throws IOException {
+        // глубина 2; в demo.loan прямо лежит пакет internal, он объявлен слоем — весь demo.loan один кусок
+        Map<String, String> pieces = classPieces(MapBuilder.buildWhole(whole(), depthTwo("internal"), COMMIT));
+        assertEquals("loan", pieces.get("class:demo.loan.internal.Calc"));
+        assertEquals("loan", pieces.get("class:demo.loan.Loan"));
+        assertEquals(1, new java.util.TreeSet<>(pieces.values()).size(), pieces.toString());
+    }
+
+    @Test
+    void seededDefectWithoutLayersSplitsByDepth() throws IOException {
+        Map<String, String> pieces = classPieces(MapBuilder.buildWhole(whole(), depthTwo(), COMMIT));
+        assertEquals("loan.internal", pieces.get("class:demo.loan.internal.Calc"));
+        assertEquals("loan", pieces.get("class:demo.loan.Loan"));
     }
 }
