@@ -102,8 +102,8 @@ class BoardSyncTest {
         assertEquals(Set.of(s1, s2, s3), fake.subIssues.get(parent));
         assertEquals(Set.of(s1), fake.blockedBy.get(s2));
         assertEquals(Set.of(s2), fake.blockedBy.get(s3));
-        assertEquals(Map.of("Статус", "Готово к работе", "Шаг пути", "1", "Исполнитель", "Человек", "Сервис", "loanaccount"), fake.items.get(s1));
-        assertEquals(Map.of("Статус", "Предложено", "Шаг пути", "1", "Исполнитель", "Человек", "Сервис", "loanaccount"), fake.items.get(parent));
+        assertEquals(Map.of("Статус", "Готово к работе", "Шаг пути", "1 · Выбор куска и граница", "Исполнитель", "Человек", "Сервис", "loanaccount"), fake.items.get(s1));
+        assertEquals(Map.of("Статус", "Предложено", "Шаг пути", "1 · Выбор куска и граница", "Исполнитель", "Человек", "Сервис", "loanaccount"), fake.items.get(parent));
         assertEquals(List.of(), run(true));
         assertEquals(29, fake.writes);
     }

@@ -99,13 +99,13 @@ class BoardPlanTest {
                 "create_issue svc#2 [svc · шаг 2: Тесты на границу]", "create_issue svc#3 [svc · шаг 3: Один интерфейс]",
                 "add_sub_issue svc -> svc#1", "add_sub_issue svc -> svc#2", "add_blocked_by svc#2 -> svc#1", "add_sub_issue svc -> svc#3",
                 "add_blocked_by svc#3 -> svc#2",
-                "set_field svc#1 [Сервис] = svc", "set_field svc#1 [Шаг пути] = 1", "set_field svc#1 [Исполнитель] = Человек",
+                "set_field svc#1 [Сервис] = svc", "set_field svc#1 [Шаг пути] = 1 · Выбор куска и граница", "set_field svc#1 [Исполнитель] = Человек",
                 "set_field svc#1 [Статус] = Готово к работе",
-                "set_field svc#2 [Сервис] = svc", "set_field svc#2 [Шаг пути] = 2", "set_field svc#2 [Исполнитель] = Человек",
+                "set_field svc#2 [Сервис] = svc", "set_field svc#2 [Шаг пути] = 2 · Тесты на границу", "set_field svc#2 [Исполнитель] = Человек",
                 "set_field svc#2 [Статус] = Предложено",
-                "set_field svc#3 [Сервис] = svc", "set_field svc#3 [Шаг пути] = 3", "set_field svc#3 [Исполнитель] = Человек",
+                "set_field svc#3 [Сервис] = svc", "set_field svc#3 [Шаг пути] = 3 · Один интерфейс", "set_field svc#3 [Исполнитель] = Человек",
                 "set_field svc#3 [Статус] = Предложено",
-                "set_field svc [Сервис] = svc", "set_field svc [Шаг пути] = 1", "set_field svc [Статус] = Предложено",
+                "set_field svc [Сервис] = svc", "set_field svc [Шаг пути] = 1 · Выбор куска и граница", "set_field svc [Статус] = Предложено",
                 "set_field svc [Исполнитель] = Человек"), plan);
     }
 
@@ -137,8 +137,8 @@ class BoardPlanTest {
         List<String> plan = text(BoardPlan.plan(desired(), board.cards, T0, RULES));
         // Руками: окно сдвинулось на шаги 2–4; создаётся шаг 4 (заблокирован шагом 3), шаг 2 становится текущим.
         assertEquals(List.of("create_issue svc#4 [svc · шаг 4: Данные]", "add_sub_issue svc -> svc#4", "add_blocked_by svc#4 -> svc#3",
-                "set_field svc#2 [Статус] = Готово к работе", "set_field svc#4 [Сервис] = svc", "set_field svc#4 [Шаг пути] = 4",
-                "set_field svc#4 [Исполнитель] = Человек", "set_field svc#4 [Статус] = Предложено", "set_field svc [Шаг пути] = 2"), plan);
+                "set_field svc#2 [Статус] = Готово к работе", "set_field svc#4 [Сервис] = svc", "set_field svc#4 [Шаг пути] = 4 · Данные",
+                "set_field svc#4 [Исполнитель] = Человек", "set_field svc#4 [Статус] = Предложено", "set_field svc [Шаг пути] = 2 · Тесты на границу"), plan);
         board.apply(BoardPlan.plan(desired(), board.cards, T0, RULES), T0);
         assertEquals(List.of(), BoardPlan.plan(desired(), board.cards, T0, RULES));
     }
