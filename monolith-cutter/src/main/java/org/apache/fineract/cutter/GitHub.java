@@ -87,16 +87,35 @@ public final class GitHub {
         if (!method.equals("GET")) {
             writes++;
         }
-        return send(what, method, path, body, issuesToken, "GITHUB_TOKEN");
+        return send(what, method, path, body, issuesToken, "GITHUB_TOKEN", REST_VERSION);
     }
 
+    /**
+     * REST-запрос к проекту пользователя токеном проекта. Виды проекта есть только в REST и только с версии API
+     * {@link #PROJECT_VIEWS_VERSION}.
+     */
+    public JsonNode projectRest(String what, String method, String path, JsonNode body) throws IOException {
+        if (!method.equals("GET")) {
+            writes++;
+        }
+        return send(what, method, path, body, projectToken, "CUTTER_PROJECT_TOKEN", PROJECT_VIEWS_VERSION);
+    }
+
+    private static final String REST_VERSION = "2022-11-28";
+    static final String PROJECT_VIEWS_VERSION = "2026-03-10";
+
     private JsonNode send(String what, String method, String path, JsonNode body, String token, String tokenName) throws IOException {
+        return send(what, method, path, body, token, tokenName, REST_VERSION);
+    }
+
+    private JsonNode send(String what, String method, String path, JsonNode body, String token, String tokenName, String version)
+            throws IOException {
         if (token == null || token.isBlank()) {
             throw new Failure(what + ": environment variable " + tokenName + " is empty");
         }
         HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(apiUrl + path)).timeout(Duration.ofSeconds(60))
                 .header("Authorization", "Bearer " + token).header("Accept", "application/vnd.github+json")
-                .header("X-GitHub-Api-Version", "2022-11-28").header("User-Agent", "monolith-cutter");
+                .header("X-GitHub-Api-Version", version).header("User-Agent", "monolith-cutter");
         request.method(method, body == null ? HttpRequest.BodyPublishers.noBody()
                 : HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(body)));
         HttpResponse<String> response;
@@ -125,7 +144,13 @@ public final class GitHub {
                     + " or the request rate limit is exceeded");
         }
         if (status >= 300) {
-            throw new Failure(what + ": GitHub answered " + status);
+            String message = "";
+            try {
+                message = JSON.readTree(response.body()).path("message").asText("");
+            } catch (IOException e) {
+                // тело не JSON: хватит кода ответа
+            }
+            throw new Failure(what + ": GitHub answered " + status + (message.isEmpty() ? "" : " (" + message + ")"));
         }
         return response.body().isBlank() ? JSON.createObjectNode() : JSON.readTree(response.body());
     }

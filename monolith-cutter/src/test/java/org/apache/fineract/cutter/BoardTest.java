@@ -89,10 +89,10 @@ class BoardTest {
     @Test
     void setupTwiceSecondRunWritesNothing() throws IOException {
         board(true).setup();
-        assertEquals(7, fake.writes);
+        assertEquals(11, fake.writes);
         Board second = board(true);
         second.setup();
-        assertEquals(7, fake.writes);
+        assertEquals(11, fake.writes);
         assertEquals(0, second.planned());
     }
 
@@ -102,11 +102,12 @@ class BoardTest {
         Board setup = board(false, PROJECT_TOKEN, out);
         setup.setup();
         assertEquals(0, fake.writes);
-        assertEquals(7, setup.planned());
+        assertEquals(11, setup.planned());
         String plan = out.toString(StandardCharsets.UTF_8);
         assertTrue(plan.contains("PLAN create_field project field 'Статус' SINGLE_SELECT"), plan);
+        assertTrue(plan.contains("PLAN create_view project view 'Всё, что стоит'"), plan);
         List<String> journal = Files.readAllLines(dir.resolve("journal.jsonl"));
-        assertEquals(7, journal.size());
+        assertEquals(11, journal.size());
         JsonNode line = JSON.readTree(journal.get(0));
         assertEquals("dry-run", line.path("decision").asText());
         assertEquals("not executed", line.path("result").asText());
@@ -133,9 +134,78 @@ class BoardTest {
     void applyJournalHasEveryWriteWithoutToken() throws IOException {
         board(true).setup();
         String journal = Files.readString(dir.resolve("journal.jsonl"));
-        assertEquals(7, journal.lines().count());
+        assertEquals(11, journal.lines().count());
         assertTrue(journal.lines().allMatch(l -> l.contains("\"decision\":\"apply\"") && l.contains("\"result\":\"ok\"")), journal);
         assertFalse(journal.contains(PROJECT_TOKEN) || journal.contains(REPO_TOKEN));
+    }
+
+    @Test
+    void configHasFourViewsFromSpec() {
+        assertEquals(List.of("Всё, что стоит", "Моя очередь", "Путь сервиса", "Расход"), config.views().stream().map(Board.View::name).toList());
+        java.util.Set<String> fieldNames = new java.util.HashSet<>(List.of("Title", "Assignees"));
+        config.fields().forEach(f -> fieldNames.add(f.name()));
+        for (Board.View view : config.views()) {
+            List<String> used = new java.util.ArrayList<>(view.fields());
+            view.sortBy().forEach(o -> used.add(o.field()));
+            if (view.groupBy() != null) {
+                used.add(view.groupBy());
+            }
+            if (view.columnsBy() != null) {
+                used.add(view.columnsBy());
+            }
+            assertTrue(fieldNames.containsAll(used), view.name() + " uses a field the board does not have: " + used);
+            assertFalse(used.contains("Status"), view.name() + " shows the built-in Status");
+        }
+    }
+
+    @Test
+    void viewsAreCreatedByFieldNumbersWithoutBuiltInStatus() throws IOException {
+        board(true).setup();
+        assertEquals(4, fake.viewRequests.size());
+        assertTrue(fake.viewVersions.stream().allMatch(GitHub.PROJECT_VIEWS_VERSION::equals), fake.viewVersions.toString());
+        Map<String, Long> number = new LinkedHashMap<>();
+        fake.fields.forEach(f -> number.put(f.path("name").asText(), f.path("databaseId").asLong()));
+        JsonNode stuck = fake.viewRequests.get(0);
+        assertEquals("Всё, что стоит", stuck.path("name").asText());
+        assertEquals("table", stuck.path("layout").asText());
+        assertEquals("статус:Застрял", stuck.path("filter").asText());
+        assertEquals(number.get("Причина застревания"), stuck.path("group_by").get(0).asLong());
+        assertEquals(number.get("Title"), stuck.path("visible_fields").get(0).asLong());
+        JsonNode path = fake.viewRequests.get(2);
+        assertEquals("board", path.path("layout").asText());
+        assertEquals(number.get("Шаг пути"), path.path("vertical_group_by").get(0).asLong());
+        JsonNode spend = fake.viewRequests.get(3);
+        assertEquals(number.get("Расход"), spend.path("sort_by").get(1).get(0).asLong());
+        assertEquals("desc", spend.path("sort_by").get(1).get(1).asText());
+        for (JsonNode request : fake.viewRequests) {
+            for (String key : List.of("visible_fields", "group_by", "vertical_group_by", "sort_by")) {
+                String text = request.path(key).toString();
+                assertFalse(text.contains(String.valueOf(number.get("Status"))), request.path("name") + " " + key + " " + text);
+                assertFalse(text.matches(".*\\b0\\b.*"), request.path("name") + " " + key + " refers to a missing field: " + text);
+            }
+        }
+    }
+
+    @Test
+    void existingViewIsLeftAlone() throws IOException {
+        fake.views.addObject().put("name", "Моя очередь");
+        board(true).setup();
+        assertEquals(List.of("Всё, что стоит", "Путь сервиса", "Расход"), fake.viewRequests.stream().map(v -> v.path("name").asText()).toList());
+    }
+
+    @Test
+    void refusedViewDoesNotStopSetupAndPointsToTheProcedure() throws IOException {
+        fake.viewStatus = 422;
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        Board setup = board(true, PROJECT_TOKEN, out);
+        setup.setup();
+        assertEquals(4, setup.viewsFailed());
+        assertEquals(7, setup.planned());
+        String log = out.toString(StandardCharsets.UTF_8);
+        assertTrue(log.contains("WARN project view 'Расход' is not created: create view Расход: GitHub answered 422 (Validation Failed)"), log);
+        assertTrue(log.contains("docs/procedures/board-views.md"), log);
+        String journal = Files.readString(dir.resolve("journal.jsonl"));
+        assertEquals(4, journal.lines().filter(l -> l.contains("\"action\":\"create_view\"") && l.contains("\"result\":\"error: ")).count());
     }
 
     /** Поддельный GitHub: GraphQL проекта и REST issues, с состоянием в памяти и счётчиком запросов на запись. */
@@ -143,6 +213,12 @@ class BoardTest {
 
         final HttpServer server;
         final ArrayNode fields = JSON.createArrayNode();
+        final ArrayNode views = JSON.createArrayNode();
+        /** Тела запросов на вид и их заголовки версии API. */
+        final List<JsonNode> viewRequests = new java.util.ArrayList<>();
+        final List<String> viewVersions = new java.util.ArrayList<>();
+        /** Ответ на создание вида; 201 — создан. */
+        int viewStatus = 201;
         final List<ObjectNode> issues = new java.util.ArrayList<>();
         /** Элементы проекта: узел issue -> значения полей по имени поля. */
         final Map<String, Map<String, String>> items = new LinkedHashMap<>();
@@ -150,6 +226,11 @@ class BoardTest {
         private int ids;
 
         FakeGitHub() throws IOException {
+            // встроенные поля проекта есть всегда
+            fields.addObject().put("id", "F_title").put("databaseId", 1001).put("name", "Title").put("dataType", "TITLE");
+            fields.addObject().put("id", "F_assignees").put("databaseId", 1002).put("name", "Assignees").put("dataType", "ASSIGNEES");
+            fields.addObject().put("id", "F_status").put("databaseId", 1003).put("name", "Status").put("dataType", "SINGLE_SELECT")
+                    .putArray("options").addObject().put("id", "O_todo").put("name", "Todo");
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             server.createContext("/", this::handle);
             server.start();
@@ -166,12 +247,30 @@ class BoardTest {
         private void handle(HttpExchange exchange) throws IOException {
             String path = exchange.getRequestURI().getPath();
             boolean graphql = path.equals("/graphql");
+            boolean project = graphql || path.startsWith("/users/");
             String auth = exchange.getRequestHeaders().getFirst("Authorization");
-            if (!("Bearer " + (graphql ? PROJECT_TOKEN : REPO_TOKEN)).equals(auth)) {
+            if (!("Bearer " + (project ? PROJECT_TOKEN : REPO_TOKEN)).equals(auth)) {
                 respond(exchange, 401, "{\"message\":\"Bad credentials\"}");
                 return;
             }
             String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+            if (path.startsWith("/users/")) {
+                writes++;
+                if (!path.equals("/users/4242/projectsV2/6/views") || !exchange.getRequestMethod().equals("POST")) {
+                    respond(exchange, 404, "{\"message\":\"Not Found\"}");
+                    return;
+                }
+                JsonNode request = JSON.readTree(body);
+                viewRequests.add(request);
+                viewVersions.add(exchange.getRequestHeaders().getFirst("X-GitHub-Api-Version"));
+                if (viewStatus != 201) {
+                    respond(exchange, viewStatus, "{\"message\":\"Validation Failed\"}");
+                    return;
+                }
+                views.addObject().put("name", request.path("name").asText());
+                respond(exchange, 201, JSON.writeValueAsString(request));
+                return;
+            }
             JsonNode answer = graphql ? graphql(JSON.readTree(body)) : rest(exchange.getRequestMethod(), exchange.getRequestURI().getQuery(), path, body);
             respond(exchange, 200, JSON.writeValueAsString(answer));
         }
@@ -184,7 +283,7 @@ class BoardTest {
                 writes++;
             }
             if (query.contains("createProjectV2Field")) {
-                ObjectNode field = fields.addObject().put("id", id("F")).put("name", input.path("name").asText())
+                ObjectNode field = fields.addObject().put("id", id("F")).put("databaseId", 2000 + ids).put("name", input.path("name").asText())
                         .put("dataType", input.path("dataType").asText());
                 if (input.has("singleSelectOptions")) {
                     ArrayNode options = field.putArray("options");
@@ -202,8 +301,10 @@ class BoardTest {
                 items.get(input.path("itemId").asText().substring("ITEM:".length())).put(field.path("name").asText(), text);
                 data.putObject("updateProjectV2ItemFieldValue").putObject("projectV2Item").put("id", input.path("itemId").asText());
             } else if (query.contains("projectV2(number")) {
-                ObjectNode project = data.putObject("user").putObject("projectV2").put("id", "P_1");
+                ObjectNode user = data.putObject("user").put("databaseId", 4242);
+                ObjectNode project = user.putObject("projectV2").put("id", "P_1");
                 project.putObject("fields").set("nodes", fields.deepCopy());
+                project.putObject("views").set("nodes", views.deepCopy());
             } else if (query.contains("projectItems")) {
                 String issue = request.path("variables").path("issue").asText();
                 ArrayNode nodes = data.putObject("node").putObject("projectItems").putArray("nodes");

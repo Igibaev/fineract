@@ -45,8 +45,17 @@ public final class Board {
 
     public record Service(String name, String title, String boundary, Map<String, String> values) {}
 
+    /** Сортировка вида: поле и направление {@code asc} или {@code desc}. */
+    public record Sort(String field, String direction) {}
+
+    /**
+     * Вид доски из таблицы «Виды доски» ТЗ. Поля называются по имени, как на доске; встроенные — {@code Title},
+     * {@code Assignees}. Встроенного {@code Status} в видах нет: статус системы — поле «Статус».
+     */
+    public record View(String name, String layout, String filter, String groupBy, String columnsBy, List<String> fields, List<Sort> sortBy) {}
+
     public record Config(String owner, int project, String repo, String branch, String issueAuthor, List<Field> fields,
-            List<Service> services, List<BoardPlan.Step> steps, int lookahead, boolean agentsEnabled) {
+            List<Service> services, List<BoardPlan.Step> steps, int lookahead, boolean agentsEnabled, List<View> views) {
 
         public static Config read(Path file) throws IOException {
             JsonNode root = new ObjectMapper(new YAMLFactory()).readTree(file.toFile());
@@ -64,27 +73,44 @@ public final class Board {
             }
             List<BoardPlan.Step> steps = new ArrayList<>();
             root.path("path").path("steps").forEach(s -> steps.add(new BoardPlan.Step(s.path("name").asText(), s.path("executor").asText())));
+            List<View> views = new ArrayList<>();
+            for (JsonNode v : root.path("views")) {
+                List<String> shown = new ArrayList<>();
+                v.path("fields").forEach(f -> shown.add(f.asText()));
+                List<Sort> sort = new ArrayList<>();
+                v.path("sort_by").forEach(o -> sort.add(new Sort(o.path("field").asText(), o.path("direction").asText("asc"))));
+                views.add(new View(v.path("name").asText(), v.path("layout").asText("table"), text(v, "filter"), text(v, "group_by"),
+                        text(v, "columns_by"), List.copyOf(shown), List.copyOf(sort)));
+            }
             return new Config(root.path("owner").asText(), root.path("project").asInt(), root.path("repo").asText(),
                     root.path("branch").asText("develop"), root.path("issue_author").asText(), List.copyOf(fields), List.copyOf(services),
-                    List.copyOf(steps), root.path("path").path("lookahead").asInt(3), root.path("path").path("agents_enabled").asBoolean(false));
+                    List.copyOf(steps), root.path("path").path("lookahead").asInt(3), root.path("path").path("agents_enabled").asBoolean(false),
+                    List.copyOf(views));
+        }
+
+        private static String text(JsonNode node, String name) {
+            JsonNode value = node.path(name);
+            return value.isMissingNode() || value.isNull() || value.asText().isBlank() ? null : value.asText();
         }
     }
 
     /** Поле проекта на GitHub: идентификатор, тип и варианты выбора по имени. */
-    record RemoteField(String id, String type, Map<String, String> options) {}
+    record RemoteField(String id, String type, Map<String, String> options, long databaseId) {}
 
     private static final String RULE = "board-sync/1";
     private static final String PROJECT = """
             query($login: String!, $number: Int!) {
               user(login: $login) {
+                databaseId
                 projectV2(number: $number) {
                   id
                   fields(first: 100) {
                     nodes {
-                      ... on ProjectV2FieldCommon { id name dataType }
+                      ... on ProjectV2FieldCommon { id databaseId name dataType }
                       ... on ProjectV2SingleSelectField { options { id name } }
                     }
                   }
+                  views(first: 50) { nodes { name } }
                 }
               }
             }""";
@@ -121,8 +147,10 @@ public final class Board {
     // --- setup -------------------------------------------------------------------------------------------------
 
     public void setup() throws IOException {
-        JsonNode project = project();
+        JsonNode owner = owner(github, config);
+        JsonNode project = owner.path("projectV2");
         Map<String, RemoteField> remote = fields(project);
+        int before = planned;
         for (Field field : config.fields()) {
             RemoteField existing = remote.get(field.name());
             if (existing == null) {
@@ -144,7 +172,75 @@ public final class Board {
                 }
             }
         }
+        if (apply && planned > before) {
+            // у новых полей появились номера: виды ссылаются на поля по номеру
+            owner = owner(github, config);
+            project = owner.path("projectV2");
+            remote = fields(project);
+        }
+        views(project, remote, owner.path("databaseId").asLong());
     }
+
+    /** Сколько видов не удалось создать в этом запуске (apply). */
+    public int viewsFailed() {
+        return viewsFailed;
+    }
+
+    private int viewsFailed;
+
+    /**
+     * Недостающие виды по имени. Существующие не меняются: владелец мог настроить их руками. Отказ API на вид не
+     * останавливает setup: поля и карточки важнее, а вид делается руками по docs/procedures/board-views.md.
+     */
+    private void views(JsonNode project, Map<String, RemoteField> remote, long userId) throws IOException {
+        java.util.Set<String> existing = new java.util.HashSet<>();
+        project.path("views").path("nodes").forEach(v -> existing.add(v.path("name").asText()));
+        for (View view : config.views()) {
+            if (existing.contains(view.name())) {
+                continue;
+            }
+            ObjectNode body = viewBody(view, remote);
+            String path = "/users/" + userId + "/projectsV2/" + config.project() + "/views";
+            try {
+                write("create_view", "project view '" + view.name() + "' " + JSON.writeValueAsString(body),
+                        () -> github.projectRest("create view " + view.name(), "POST", path, body));
+            } catch (GitHub.Failure e) {
+                planned--; // записи не было
+                viewsFailed++;
+                out.println("WARN project view '" + view.name() + "' is not created: " + e.getMessage()
+                        + "; create it by hand: monolith-cutter/docs/procedures/board-views.md");
+            }
+        }
+    }
+
+    /** Тело запроса на вид. Поле, которого на доске ещё нет (только в dry-run), идёт номером 0. */
+    static ObjectNode viewBody(View view, Map<String, RemoteField> remote) {
+        ObjectNode body = JSON.createObjectNode().put("name", view.name()).put("layout", view.layout());
+        if (view.filter() != null) {
+            body.put("filter", view.filter());
+        }
+        if (!view.fields().isEmpty() && !view.layout().equals("roadmap")) {
+            ArrayNode visible = body.putArray("visible_fields");
+            view.fields().forEach(f -> visible.add(fieldNumber(remote, f)));
+        }
+        if (!view.sortBy().isEmpty()) {
+            ArrayNode sort = body.putArray("sort_by");
+            view.sortBy().forEach(o -> sort.addArray().add(fieldNumber(remote, o.field())).add(o.direction()));
+        }
+        if (view.groupBy() != null) {
+            body.putArray("group_by").add(fieldNumber(remote, view.groupBy()));
+        }
+        if (view.columnsBy() != null) {
+            body.putArray("vertical_group_by").add(fieldNumber(remote, view.columnsBy()));
+        }
+        return body;
+    }
+
+    private static long fieldNumber(Map<String, RemoteField> remote, String name) {
+        RemoteField field = remote.get(name);
+        return field == null ? 0 : field.databaseId();
+    }
+
 
     private static String optionsText(Field field) {
         return field.options().isEmpty() ? "" : " " + field.options();
@@ -152,17 +248,19 @@ public final class Board {
 
     // --- общее -------------------------------------------------------------------------------------------------
 
-    private JsonNode project() throws IOException {
-        return project(github, config);
+    static JsonNode project(GitHub github, Config config) throws IOException {
+        return owner(github, config).path("projectV2");
     }
 
-    static JsonNode project(GitHub github, Config config) throws IOException {
-        JsonNode project = github.graphql("read project", PROJECT,
-                JSON.createObjectNode().put("login", config.owner()).put("number", config.project())).path("user").path("projectV2");
+    /** Владелец проекта с номером пользователя ({@code databaseId}) и самим проектом ({@code projectV2}). */
+    static JsonNode owner(GitHub github, Config config) throws IOException {
+        JsonNode user = github.graphql("read project", PROJECT,
+                JSON.createObjectNode().put("login", config.owner()).put("number", config.project())).path("user");
+        JsonNode project = user.path("projectV2");
         if (project.isMissingNode() || project.isNull()) {
             throw new GitHub.Failure("project " + config.owner() + "/" + config.project() + " is not visible to the token");
         }
-        return project;
+        return user;
     }
 
     static Map<String, RemoteField> fields(JsonNode project) {
@@ -170,7 +268,8 @@ public final class Board {
         for (JsonNode field : project.path("fields").path("nodes")) {
             Map<String, String> options = new LinkedHashMap<>();
             field.path("options").forEach(o -> options.put(o.path("name").asText(), o.path("id").asText()));
-            result.put(field.path("name").asText(), new RemoteField(field.path("id").asText(), field.path("dataType").asText(), options));
+            result.put(field.path("name").asText(),
+                    new RemoteField(field.path("id").asText(), field.path("dataType").asText(), options, field.path("databaseId").asLong()));
         }
         return result;
     }
