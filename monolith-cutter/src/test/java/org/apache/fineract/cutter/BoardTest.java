@@ -44,7 +44,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Команда board против поддельного GitHub: повторный запуск ничего не пишет, dry-run ничего не пишет, токен не утекает. */
+/** Команда board setup против поддельного GitHub: повторный запуск ничего не пишет, dry-run ничего не пишет, токен не утекает. Карточки — {@link BoardSyncTest}. */
 class BoardTest {
 
     private static final String PROJECT_TOKEN = "proj-secret-0001";
@@ -77,10 +77,6 @@ class BoardTest {
         return board(apply, PROJECT_TOKEN, new ByteArrayOutputStream());
     }
 
-    private static Map<String, String> bodies() {
-        return Map.of("loanaccount", "## Рейтинг\n\nnumbers");
-    }
-
     @Test
     void configHasSevenFieldsFromSpecAndOneService() {
         assertEquals(List.of("Статус", "Шаг пути", "Исполнитель", "Причина застревания", "Попытки", "Расход", "Сервис"),
@@ -101,65 +97,16 @@ class BoardTest {
     }
 
     @Test
-    void syncTwiceSecondRunWritesNothing() throws IOException {
-        board(true).setup();
-        int afterSetup = fake.writes;
-        board(true).sync(bodies());
-        // issue, элемент проекта, четыре поля
-        assertEquals(afterSetup + 6, fake.writes);
-        assertEquals(Map.of("Статус", "Предложено", "Шаг пути", "1", "Исполнитель", "Человек", "Сервис", "loanaccount"),
-                fake.items.values().iterator().next());
-        assertTrue(fake.issues.get(0).path("body").asText().startsWith(Board.marker("loanaccount")));
-        Board second = board(true);
-        second.sync(bodies());
-        assertEquals(afterSetup + 6, fake.writes);
-        assertEquals(0, second.planned());
-    }
-
-    @Test
-    void changedRatingUpdatesOnlyTheIssueBody() throws IOException {
-        board(true).setup();
-        board(true).sync(bodies());
-        int before = fake.writes;
-        board(true).sync(Map.of("loanaccount", "## Рейтинг\n\nother numbers"));
-        assertEquals(before + 1, fake.writes);
-        assertEquals(1, fake.issues.size());
-    }
-
-    @Test
-    void foreignIssueWithMarkerIsNotTaken() throws IOException {
-        // чужая issue с тем же маркером, раньше нашей; поддельный сервер фильтр creator не применяет
-        ObjectNode foreign = JSON.createObjectNode().put("number", 1).put("node_id", "I_1").put("title", "hello")
-                .put("body", "spam " + Board.marker("loanaccount"));
-        foreign.putObject("user").put("login", "mallory");
-        fake.issues.add(foreign);
-        board(true).setup();
-        board(true).sync(bodies());
-        assertEquals("hello", fake.issues.get(0).path("title").asText());
-        assertEquals("spam " + Board.marker("loanaccount"), fake.issues.get(0).path("body").asText());
-        assertFalse(fake.items.containsKey("I_1"));
-        assertEquals(2, fake.issues.size());
-        assertEquals("Сервис-кандидат: loanaccount", fake.issues.get(1).path("title").asText());
-        int before = fake.writes;
-        board(true).sync(bodies());
-        assertEquals(before, fake.writes);
-    }
-
-    @Test
     void dryRunWritesNothing() throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         Board setup = board(false, PROJECT_TOKEN, out);
         setup.setup();
-        Board sync = board(false, PROJECT_TOKEN, out);
-        sync.sync(bodies());
         assertEquals(0, fake.writes);
         assertEquals(7, setup.planned());
-        assertEquals(6, sync.planned());
         String plan = out.toString(StandardCharsets.UTF_8);
         assertTrue(plan.contains("PLAN create_field project field 'Статус' SINGLE_SELECT"), plan);
-        assertTrue(plan.contains("PLAN create_issue issue 'Сервис-кандидат: loanaccount'"), plan);
         List<String> journal = Files.readAllLines(dir.resolve("journal.jsonl"));
-        assertEquals(13, journal.size());
+        assertEquals(7, journal.size());
         JsonNode line = JSON.readTree(journal.get(0));
         assertEquals("dry-run", line.path("decision").asText());
         assertEquals("not executed", line.path("result").asText());
@@ -185,9 +132,8 @@ class BoardTest {
     @Test
     void applyJournalHasEveryWriteWithoutToken() throws IOException {
         board(true).setup();
-        board(true).sync(bodies());
         String journal = Files.readString(dir.resolve("journal.jsonl"));
-        assertEquals(13, journal.lines().count());
+        assertEquals(7, journal.lines().count());
         assertTrue(journal.lines().allMatch(l -> l.contains("\"decision\":\"apply\"") && l.contains("\"result\":\"ok\"")), journal);
         assertFalse(journal.contains(PROJECT_TOKEN) || journal.contains(REPO_TOKEN));
     }

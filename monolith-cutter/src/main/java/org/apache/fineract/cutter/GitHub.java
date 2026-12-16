@@ -50,11 +50,17 @@ public final class GitHub {
     private final String projectToken;
     private final String issuesToken;
     private int writes;
+    private java.time.Instant lastDate;
 
     public GitHub(String apiUrl, String projectToken, String issuesToken) {
         this.apiUrl = apiUrl.endsWith("/") ? apiUrl.substring(0, apiUrl.length() - 1) : apiUrl;
         this.projectToken = projectToken;
         this.issuesToken = issuesToken;
+    }
+
+    /** Время по часам GitHub из заголовка {@code Date} последнего ответа; ответов не было — пусто. */
+    public java.util.Optional<java.time.Instant> lastDate() {
+        return java.util.Optional.ofNullable(lastDate);
     }
 
     /** Сколько запросов на запись отправлено. */
@@ -102,6 +108,13 @@ public final class GitHub {
         } catch (IOException e) {
             throw new Failure(what + ": no answer from " + apiUrl + " (" + e.getClass().getSimpleName() + ")");
         }
+        response.headers().firstValue("date").ifPresent(d -> {
+            try {
+                lastDate = java.time.ZonedDateTime.parse(d, java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME).toInstant();
+            } catch (java.time.format.DateTimeParseException e) {
+                // без времени GitHub застревание по таймеру не считается: вызывающий получит пустое lastDate
+            }
+        });
         int status = response.statusCode();
         if (status == 401) {
             throw new Failure(what + ": GitHub answered 401, the token in " + tokenName + " is missing, expired or revoked");

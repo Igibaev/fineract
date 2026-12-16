@@ -237,3 +237,72 @@ PR 10, только `.github/workflows/cutter-board.yml` (защищённый �
 - Чтение доски и запись на GitHub (issues, sub-issues, blocked by, поля, комментарии) — следующий PR 4b-io с поддельным
   HTTP-сервером; реальная доска — после него, через workflow `Cutter board` с dry-run.
 - Праздники календарь не знает: только дни недели.
+
+### T4.1. Синтетический PR на GitHub
+
+Демо-PR [#24](https://github.com/Igibaev/fineract/pull/24) «[demo] … — не сливать», не закрывается: нужен для показа в срезе 5.
+Первый запуск workflow на `pull_request_target` закончился `startup_failure` (run 49721202242): с 2 декабря 2026 GitHub
+по умолчанию блокирует этот триггер в публичных репозиториях. Проверка переделана на `pull_request` + `workflow_run` (PR 25).
+
+| Коммит PR 24 | Что в нём | Запуск «Cutter boundaries» | Итог |
+|---|---|---|---|
+| `4f88621dc` | засеянный `DemoLoanCloser`: внедрение `LoanWritePlatformService`, запись в `m_loan` и `m_loan_transaction` через чужие репозитории | [49721976297](https://github.com/Igibaev/fineract/actions/runs/49721976297) | комментарий 7759739548 создан, 8 новых связей; check `neutral` / FAIL |
+| `450b22254` | убрана вторая засеянная связь | [49722502109](https://github.com/Igibaev/fineract/actions/runs/49722502109) | **тот же** комментарий обновлён: 5 связей; `neutral` |
+| `127861709` | класс удалён | [49722731461](https://github.com/Igibaev/fineract/actions/runs/49722731461) | комментарий «**Снято.**», прежний текст зачёркнут; check `success` / PASS |
+| `cbc4cfb96` | класс возвращён для демо | — | живой комментарий с нарушением |
+
+PR без кода монолита (PR 26, [49722698989](https://github.com/Igibaev/fineract/actions/runs/49722698989)): check `success`, комментария нет.
+
+### T4.2. Повтор PR Apache
+
+Пять недавних PR `apache/fineract`, которые уже есть в истории `develop` форка как коммиты слияния: база — первый родитель
+слияния, кандидат — само слияние (тот же кандидат, что проверил бы workflow). Инструмент с `develop` после PR 26, `cutter.yaml`
+и черновая граница займов из `develop`.
+
+| PR | Слияние | Файлов | Итог | Найденные связи | Разбор |
+|---|---|---|---|---|---|
+| [7304](https://github.com/apache/fineract/pull/7304) journal entries для отложенных сборов | `1d48fe046` | 17 | FAIL, 2 | `LoanJournalEntryPosterImpl` → `PlatformDataIntegrityException` (infrastructure.core); `LoanJournalEntryPosterImpl` → `ChargeAmortizationIncomeType` (portfolio.charge) | обе настоящие новые зависимости в коде; первая — на общую инфраструктуру (исключение платформы), для человека это шум |
+| [7227](https://github.com/apache/fineract/pull/7227) chargeback для working capital | `6ff05e1e4` | 42 | FAIL, 1 | `WorkingCapitalLoanCreditAllocationRule` → `LoanTransactionType` (portfolio.loanaccount) | настоящая: кусок оборотных займов начал зависеть от перечисления займов |
+| [7278](https://github.com/apache/fineract/pull/7278) запросы реструктуризации на QueryDSL | `b64bb5175` | 2 | PASS | — | изменение внутри куска займов |
+| [7299](https://github.com/apache/fineract/pull/7299) FINERACT-3006 | `65eafacd0` | 4 | PASS | — | — |
+| [7197](https://github.com/apache/fineract/pull/7197) разделы COB займов на QueryDSL | `fd25aeea7` | 4 | PASS | — | — |
+
+Ложных срабатываний (связи, которой нет в коде) — 0 из 3, порог брифа «больше трети» не достигнут. Одна из трёх — связь с
+общей инфраструктурой (`infrastructure.core`): верная, но малополезная. Предложение владельцу (не сделано): список общих
+кусков, связи с которыми правило не показывает. Пропуски (связь есть, правило молчит) повтор не проверял.
+
+### PR 4b-io. Чтение и запись доски на GitHub (T4.4, T4.5)
+
+Проверяемый коммит: см. описание PR; база — `develop` после PR 26.
+
+#### Что сделано
+
+- `BoardSync`: читает доску (элементы проекта и поля одним запросом GraphQL с постраничностью; issues автора
+  `github-actions[bot]` с маркером сервиса или шага; дочерние, blocked by, комментарии; PR по ссылке в карточке — размер,
+  коммиты, check runs головы), считает `BoardPlan.plan` и выполняет: issue, добавление в проект, sub-issue, blocked by,
+  поля (выбор, число, текст, очистка), исполнитель, комментарий. Время — заголовок `Date` ответа GitHub.
+- `board sync` теперь требует `--cutter-config` (пороги застревания и календарь) и пишет сводку `--summary` для job summary:
+  «Карточек создано: N, сдвинуто: M, застряло: K» со ссылками. «Сдвинуто» — смена статуса или шага у карточки, которая
+  была до запуска; начальные поля новых карточек не считаются.
+- Старый `Board.sync` (одна карточка сервиса) удалён; `Board` оставил только `setup`.
+- `GitHub.lastDate()` — время ответа GitHub.
+
+#### Что проверено и как
+
+| Проверка | Тест | Статус |
+|---|---|---|
+| Первый запуск: сервис, три шага, дочерние, blocked by, поля; 25 действий + 4 добавления в проект = 29 записей; второй запуск — 0 | `BoardSyncTest.firstRunBuildsTheServiceWithThreeStepsSecondRunWritesNothing` | PASS |
+| T4.4 по HTTP: сервер отвечает 500 после k записей, для каждого k = 0…28 — следующий запуск доводит до того же состояния, третий — 0 записей | `killedAfterAnyWriteTheNextRunReachesTheSameState` | PASS |
+| dry-run: 0 записей, 25 строк журнала `not executed`, сводка с пометкой dry-run | `dryRunWritesNothingButJournalsThePlan` | PASS |
+| Чужая issue с маркером не берётся | `foreignIssueWithMarkerIsNotTaken` | PASS |
+| T4.5 по HTTP: «В работе, Агент», последнее событие 31 минуту назад по `Date` GitHub → «Застрял», «Молчит», исполнитель, комментарий от бота; повтор — 0 записей | `silentAgentCardGetsStuckOnTheFakeBoardAndStaysStuck` | PASS |
+| PR по ссылке в комментарии: 500 + 200 строк при норме 600 → «Расползся» | `prLinkedInTheCardIsReadAndTooBigPrSprawls` | PASS |
+| Токенов нет в журнале и выводе | `tokensNeverReachTheJournalOrOutput` | PASS |
+| `board setup` (прежние тесты) | `BoardTest` | PASS |
+
+#### Что не проверено
+
+- Настоящий GitHub: REST sub-issues и dependencies, мутация `clearProjectV2ItemFieldValue`, запрос элементов проекта —
+  проверит первый dry-run workflow `Cutter board` после PR с расписанием.
+- `HttpServer` JDK сам ставит заголовок `Date` по настоящим часам, поэтому в тестах по HTTP события кладутся в прошлое;
+  сдвиг часов GitHub проверен только чистыми тестами `StuckTest`.

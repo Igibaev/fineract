@@ -25,7 +25,6 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import java.io.IOException;
 import java.io.PrintStream;
-import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -35,12 +34,10 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 /**
- * Синхронизация с доской GitHub Projects. Состояние только на GitHub: карточка сервиса находится по скрытому маркеру в
- * теле issue. {@code setup} создаёт недостающие поля, {@code sync} — карточку сервиса с полями. Повторный запуск на тех же
- * входах ничего не пишет. В режиме dry-run запросы на запись не отправляются.
+ * Поля доски GitHub Projects: {@code setup} создаёт недостающие поля из конфигурации. Карточки ведёт {@link BoardSync}.
+ * Повторный запуск ничего не пишет. В режиме dry-run запросы на запись не отправляются.
  */
 public final class Board {
 
@@ -74,7 +71,7 @@ public final class Board {
     }
 
     /** Поле проекта на GitHub: идентификатор, тип и варианты выбора по имени. */
-    private record RemoteField(String id, String type, Map<String, String> options) {}
+    record RemoteField(String id, String type, Map<String, String> options) {}
 
     private static final String RULE = "board-sync/1";
     private static final String PROJECT = """
@@ -91,37 +88,9 @@ public final class Board {
                 }
               }
             }""";
-    private static final String ITEMS = """
-            query($issue: ID!) {
-              node(id: $issue) {
-                ... on Issue {
-                  projectItems(first: 100) {
-                    nodes {
-                      id
-                      project { id }
-                      fieldValues(first: 100) {
-                        nodes {
-                          ... on ProjectV2ItemFieldSingleSelectValue { name field { ... on ProjectV2FieldCommon { name } } }
-                          ... on ProjectV2ItemFieldTextValue { text field { ... on ProjectV2FieldCommon { name } } }
-                          ... on ProjectV2ItemFieldNumberValue { number field { ... on ProjectV2FieldCommon { name } } }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }""";
     private static final String CREATE_FIELD = """
             mutation($input: CreateProjectV2FieldInput!) {
               createProjectV2Field(input: $input) { projectV2Field { ... on ProjectV2FieldCommon { id } } }
-            }""";
-    private static final String ADD_ITEM = """
-            mutation($input: AddProjectV2ItemByIdInput!) {
-              addProjectV2ItemById(input: $input) { item { id } }
-            }""";
-    private static final String SET_FIELD = """
-            mutation($input: UpdateProjectV2ItemFieldValueInput!) {
-              updateProjectV2ItemFieldValue(input: $input) { projectV2Item { id } }
             }""";
 
     private static final ObjectMapper JSON = new ObjectMapper();
@@ -147,10 +116,6 @@ public final class Board {
     /** Сколько записей запланировано (dry-run) или выполнено (apply) за этот запуск. */
     public int planned() {
         return planned;
-    }
-
-    public static String marker(String service) {
-        return "<!-- cutter:service=" + service + " -->";
     }
 
     // --- setup -------------------------------------------------------------------------------------------------
@@ -185,132 +150,13 @@ public final class Board {
         return field.options().isEmpty() ? "" : " " + field.options();
     }
 
-    // --- sync --------------------------------------------------------------------------------------------------
-
-    /** Карточка каждого сервиса: issue с маркером, элемент проекта и значения полей. */
-    public void sync(Map<String, String> bodies) throws IOException {
-        JsonNode project = project();
-        Map<String, RemoteField> remote = fields(project);
-        String projectId = project.path("id").asText();
-        for (Service service : config.services()) {
-            String body = marker(service.name()) + "\n\n" + bodies.get(service.name()) + "\n\nФайл границы: https://github.com/"
-                    + config.repo() + "/blob/" + config.branch() + "/" + service.boundary() + "\n";
-            Optional<JsonNode> issue = findIssue(service.name());
-            String issueNodeId;
-            if (issue.isEmpty()) {
-                ObjectNode create = JSON.createObjectNode().put("title", service.title()).put("body", body);
-                JsonNode created = write("create_issue", "issue '" + service.title() + "' in " + config.repo(),
-                        () -> github.rest("create issue", "POST", "/repos/" + config.repo() + "/issues", create));
-                issueNodeId = created == null ? null : created.path("node_id").asText();
-            } else {
-                JsonNode existing = issue.get();
-                if (!existing.path("title").asText().equals(service.title()) || !normalize(existing.path("body").asText()).equals(normalize(body))) {
-                    ObjectNode update = JSON.createObjectNode().put("title", service.title()).put("body", body);
-                    String number = existing.path("number").asText();
-                    write("update_issue", "issue #" + number + " title and body",
-                            () -> github.rest("update issue", "PATCH", "/repos/" + config.repo() + "/issues/" + number, update));
-                }
-                issueNodeId = existing.path("node_id").asText();
-            }
-            item(service, projectId, remote, issueNodeId);
-        }
-    }
-
-    private void item(Service service, String projectId, Map<String, RemoteField> remote, String issueNodeId) throws IOException {
-        String itemId = null;
-        Map<String, String> current = new LinkedHashMap<>();
-        if (issueNodeId != null) {
-            JsonNode items = github.graphql("read project items of the issue", ITEMS,
-                    JSON.createObjectNode().put("issue", issueNodeId)).path("node").path("projectItems").path("nodes");
-            for (JsonNode item : items) {
-                if (item.path("project").path("id").asText().equals(projectId)) {
-                    itemId = item.path("id").asText();
-                    for (JsonNode value : item.path("fieldValues").path("nodes")) {
-                        String name = value.path("field").path("name").asText();
-                        if (value.has("name")) {
-                            current.put(name, value.get("name").asText());
-                        } else if (value.has("text")) {
-                            current.put(name, value.get("text").asText());
-                        } else if (value.has("number")) {
-                            current.put(name, value.get("number").asText());
-                        }
-                    }
-                }
-            }
-        }
-        if (itemId == null) {
-            ObjectNode input = JSON.createObjectNode().put("projectId", projectId).put("contentId", issueNodeId);
-            JsonNode added = write("add_item", "issue of service '" + service.name() + "' to project " + config.owner() + "/" + config.project(),
-                    () -> github.graphql("add issue to project", ADD_ITEM, wrap(input)));
-            itemId = added == null ? null : added.path("addProjectV2ItemById").path("item").path("id").asText();
-        }
-        for (Map.Entry<String, String> wanted : service.values().entrySet()) {
-            if (same(current.get(wanted.getKey()), wanted.getValue())) {
-                continue;
-            }
-            RemoteField field = remote.get(wanted.getKey());
-            String resource = "field '" + wanted.getKey() + "' = '" + wanted.getValue() + "' on the card of '" + service.name() + "'";
-            if (field == null && apply) {
-                throw new GitHub.Failure("project field '" + wanted.getKey() + "' does not exist: run 'board setup' first");
-            }
-            ObjectNode input = JSON.createObjectNode().put("projectId", projectId).put("itemId", itemId)
-                    .put("fieldId", field == null ? null : field.id());
-            ObjectNode value = input.putObject("value");
-            if (field != null && field.type().equals("SINGLE_SELECT")) {
-                String option = field.options().get(wanted.getValue());
-                if (option == null) {
-                    throw new GitHub.Failure("project field '" + wanted.getKey() + "' has no option '" + wanted.getValue() + "'");
-                }
-                value.put("singleSelectOptionId", option);
-            } else if (field != null && field.type().equals("NUMBER")) {
-                value.put("number", Double.parseDouble(wanted.getValue()));
-            } else {
-                value.put("text", wanted.getValue());
-            }
-            write("set_field", resource + (field == null ? " (field is created by setup)" : ""),
-                    () -> github.graphql("set field " + wanted.getKey(), SET_FIELD, wrap(input)));
-        }
-    }
-
-    private static boolean same(String current, String wanted) {
-        if (current == null) {
-            return false;
-        }
-        try {
-            return current.equals(wanted) || Double.parseDouble(current) == Double.parseDouble(wanted);
-        } catch (NumberFormatException e) {
-            return false;
-        }
-    }
-
-    /**
-     * Карточка сервиса: самая старая issue автора из конфигурации с маркером. Репозиторий публичный, поэтому чужая issue
-     * с тем же маркером не считается: иначе её перезаписал бы sync.
-     */
-    private Optional<JsonNode> findIssue(String service) throws IOException {
-        if (config.issueAuthor().isBlank()) {
-            throw new GitHub.Failure("board config needs issue_author: the only author whose issues sync may change");
-        }
-        String marker = marker(service);
-        String creator = URLEncoder.encode(config.issueAuthor(), StandardCharsets.UTF_8);
-        for (int page = 1;; page++) {
-            JsonNode issues = github.rest("list issues", "GET", "/repos/" + config.repo() + "/issues?state=all&creator=" + creator
-                    + "&sort=created&direction=asc&per_page=100&page=" + page, null);
-            for (JsonNode issue : issues) {
-                if (!issue.has("pull_request") && issue.path("user").path("login").asText().equals(config.issueAuthor())
-                        && issue.path("body").asText().contains(marker)) {
-                    return Optional.of(issue);
-                }
-            }
-            if (issues.size() < 100) {
-                return Optional.empty();
-            }
-        }
-    }
-
     // --- общее -------------------------------------------------------------------------------------------------
 
     private JsonNode project() throws IOException {
+        return project(github, config);
+    }
+
+    static JsonNode project(GitHub github, Config config) throws IOException {
         JsonNode project = github.graphql("read project", PROJECT,
                 JSON.createObjectNode().put("login", config.owner()).put("number", config.project())).path("user").path("projectV2");
         if (project.isMissingNode() || project.isNull()) {
@@ -319,7 +165,7 @@ public final class Board {
         return project;
     }
 
-    private static Map<String, RemoteField> fields(JsonNode project) {
+    static Map<String, RemoteField> fields(JsonNode project) {
         Map<String, RemoteField> result = new LinkedHashMap<>();
         for (JsonNode field : project.path("fields").path("nodes")) {
             Map<String, String> options = new LinkedHashMap<>();
@@ -333,10 +179,6 @@ public final class Board {
         ObjectNode variables = JSON.createObjectNode();
         variables.set("input", input);
         return variables;
-    }
-
-    private static String normalize(String text) {
-        return text.replace("\r\n", "\n").strip();
     }
 
     private interface Call {
