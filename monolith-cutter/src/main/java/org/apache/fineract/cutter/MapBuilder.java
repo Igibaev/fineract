@@ -112,10 +112,25 @@ public final class MapBuilder {
 
     /** Карта всего монолита: все узлы и связи; у узлов атрибут {@code piece} — кусок по {@link Pieces}. */
     public static CodeMap buildWhole(Path repoRoot, CutterConfig config, String commit) throws IOException {
+        return buildWhole(repoRoot, config, commit, false);
+    }
+
+    /** То же с историей git (нужен полный клон): у класса {@code commits} и {@code authors}, связи {@code changes_with}. */
+    public static CodeMap buildWhole(Path repoRoot, CutterConfig config, String commit, boolean history) throws IOException {
         SourceIndex index = SourceIndex.scan(repoRoot, config.excludeModules());
         MapBuilder builder = new MapBuilder(index, WHOLE, new Pieces(config), commit);
         builder.run();
+        new MapExtensions(index, builder.map, config).run();
+        for (String done : List.of("background_jobs", "typed_command_pipeline")) {
+            builder.map.built(done);
+        }
+        builder.map.notBuilt("external_clients", "Клиенты внешних сервисов распознаются по импортам; адрес сервиса из конфигурации не читается.");
+        builder.map.notBuilt("reflection_targets", "Цель getBean по имени и Class.forName без литерала неизвестна: узел dynamic:...:?, связь suspected.");
+        if (history) {
+            builder.history(config, commit);
+        }
         builder.assignPieces();
+        builder.hide(config.hiddenPackages());
         return builder.map;
     }
 
@@ -680,7 +695,8 @@ public final class MapBuilder {
 
     /**
      * Атрибут {@code piece}: у класса — кусок его пакета; у REST-входа и команды — кусок обработчика (у команды без
-     * обработчика — первого по порядку класса, который её диспетчеризует). У таблицы кусок задан правилами владения.
+     * обработчика — первого по порядку класса, который её диспетчеризует); у клиента внешнего сервиса — кусок класса-владельца;
+     * у имени задачи — кусок перечисления. У таблицы кусок задан правилами владения. У цели reflection куска нет.
      */
     private void assignPieces() {
         Map<String, String> classPiece = new TreeMap<>();
@@ -701,11 +717,75 @@ public final class MapBuilder {
             }
         }
         for (CodeMap.Node node : map.nodes()) {
-            if (node.kind().equals("rest_endpoint") || node.kind().equals("command")) {
-                String key = handler.getOrDefault(node.id(), dispatcher.get(node.id()));
-                if (key != null) {
-                    map.node(node.id(), node.kind(), true, Map.of("piece", key));
+            String key = switch (node.kind()) {
+                case "rest_endpoint", "command", "typed_command" -> handler.getOrDefault(node.id(), dispatcher.get(node.id()));
+                case "external_client" -> classPiece.get(classId(node.attrs().get("owner")));
+                case "job_name" -> classPiece.get(classId(node.attrs().get("enum")));
+                default -> null;
+            };
+            if (key != null) {
+                map.node(node.id(), node.kind(), true, Map.of("piece", key));
+            }
+        }
+    }
+
+    /**
+     * История git: у каждого класса число коммитов окна и разных авторов; связь {@code changes_with} между классами,
+     * файлы которых менялись вместе не меньше {@code changes_with_min} раз. Коммиты больше {@code max_files_per_commit}
+     * файлов (массовые правки: лицензии, форматирование) в пары не идут, но в счёт коммитов файла входят.
+     */
+    private void history(CutterConfig config, String commit) throws IOException {
+        int days = (int) config.number("history", "window_days");
+        int minTogether = (int) config.number("history", "changes_with_min");
+        int maxFiles = (int) config.number("history", "max_files_per_commit");
+        GitHistory.Window window = GitHistory.window(index.root(), commit, days);
+        Map<String, String> fileClass = new TreeMap<>();
+        for (Source source : index.sources()) {
+            source.primaryType().ifPresent(fqn -> fileClass.put(source.path(), fqn));
+        }
+        Map<String, Integer> commits = new TreeMap<>();
+        Map<String, Set<String>> authors = new TreeMap<>();
+        Map<String, Integer> together = new TreeMap<>();
+        for (GitHistory.Commit c : window.commits()) {
+            List<String> classes = c.files().stream().filter(fileClass::containsKey).map(fileClass::get).distinct().sorted().toList();
+            for (String fqn : classes) {
+                commits.merge(fqn, 1, Integer::sum);
+                authors.computeIfAbsent(fqn, k -> new TreeSet<>()).add(c.author());
+            }
+            if (c.files().size() > maxFiles) {
+                continue;
+            }
+            for (int i = 0; i < classes.size(); i++) {
+                for (int j = i + 1; j < classes.size(); j++) {
+                    together.merge(classes.get(i) + "\u0001" + classes.get(j), 1, Integer::sum);
                 }
+            }
+        }
+        for (Map.Entry<String, String> file : fileClass.entrySet()) {
+            String fqn = file.getValue();
+            map.node(classId(fqn), "class", true, Map.of("commits", String.valueOf(commits.getOrDefault(fqn, 0)), "authors",
+                    String.valueOf(authors.getOrDefault(fqn, Set.of()).size())));
+        }
+        Map<String, String> classFile = new TreeMap<>();
+        fileClass.forEach((file, fqn) -> classFile.putIfAbsent(fqn, file));
+        together.forEach((pair, count) -> {
+            if (count >= minTogether) {
+                String[] ends = pair.split("\u0001");
+                map.edge(classId(ends[0]), classId(ends[1]), "changes_with", Origin.HISTORY, classFile.get(ends[0]), 0,
+                        Map.of("count", String.valueOf(count)));
+            }
+        });
+        map.built("git_history");
+        map.notBuilt("history_window", "История за " + days + " дней до коммита карты (с " + java.time.Instant.ofEpochSecond(window.since())
+                + "); переименованные файлы до переименования не учтены; история форка — это история сообщества Apache.");
+    }
+
+    /** Узлы классов из скрытых пакетов: {@code model_visible: false}. */
+    private void hide(List<String> hiddenPackages) {
+        for (Source source : index.sources()) {
+            boolean hidden = hiddenPackages.stream().anyMatch(p -> source.pkg().equals(p) || source.pkg().startsWith(p + "."));
+            if (hidden) {
+                source.primaryType().ifPresent(fqn -> map.hide(classId(fqn)));
             }
         }
     }

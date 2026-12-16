@@ -48,3 +48,18 @@ exclude_modules:
 # Пакеты, которые модель-архитектор (ступень 3) не должна видеть: model_visible: false в карте.
 # Владелец пакетов не назвал; список пуст, поле обязано быть.
 hidden_packages: []
+
+# Перечисление имён фоновых задач (значения — узлы job_name).
+jobs:
+  name_enum: org.apache.fineract.infrastructure.jobs.service.JobName
+
+# История git (нужен полный клон). Окно — дни до даты коммита карты. Пары файлов, менявшихся вместе не меньше
+# changes_with_min раз, дают связь changes_with; коммиты больше max_files_per_commit файлов (массовые правки) в пары не идут.
+history:
+  window_days: 365
+  changes_with_min: 5
+  max_files_per_commit: 30
+
+# Дубли кода: PMD CPD, минимальная длина повтора в лексемах (по умолчанию CPD — 100).
+duplicates:
+  min_tokens: 100

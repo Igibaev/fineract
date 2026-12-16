@@ -106,6 +106,18 @@ class WholeMapTest {
         expected.put("demo.ops.Report", "ops");
         expected.put("demo.ops.night.NightJob", "ops.night"); // утверждённая граница важнее деления по глубине 1
         expected.put("other.tools.Helper", "~other.tools"); // вне корневого пакета
+        // классы, добавленные для расширений карты (T3.3)
+        for (String infra : new String[] { "JobName", "Command", "CommandHandler", "CommandDispatcher" }) {
+            expected.put("demo.infra." + infra, "infra");
+        }
+        for (String ops : new String[] { "CleanupTasklet", "LoanReader", "Ticker", "JobConfig", "EventPublisher", "Plugins" }) {
+            expected.put("demo.ops." + ops, "ops");
+        }
+        for (String acct : new String[] { "LedgerClient", "CloseRequest", "CloseCommand", "ReopenCommand", "WriteOffCommand", "CloseHandler", "AccrualMath" }) {
+            expected.put("demo.acct." + acct, "acct");
+        }
+        expected.put("demo.loan.LoanCloser", "loan");
+        expected.put("demo.loan.ScheduleMath", "loan");
         assertEquals(expected, pieces);
     }
 
@@ -125,6 +137,15 @@ class WholeMapTest {
         expected.put("rest:POST /loans", "loan"); // обработчик LoanResource
         expected.put("command:LOAN:CREATE", "loan"); // обработчик CreateLoanHandler
         expected.put("command:JOURNAL:POST", "acct"); // обработчик PostJournalHandler
+        // T3.3
+        expected.put("job_name:CLEANUP", "infra"); // значение перечисления demo.infra.JobName
+        expected.put("job_name:TICK", "infra");
+        expected.put("external_client:kafka:demo.ops.EventPublisher", "ops"); // кусок класса-владельца
+        expected.put("external_client:rest_template:demo.acct.LedgerClient", "acct");
+        expected.put("typed_command:demo.acct.CloseCommand", "acct"); // обработчик CloseHandler
+        expected.put("typed_command:demo.acct.ReopenCommand", "acct");
+        expected.put("typed_command:demo.acct.WriteOffCommand", "acct");
+        expected.put("dynamic:bean:journalWriter", "-"); // цель getBean по имени неизвестна
         assertEquals(expected, pieces);
     }
 

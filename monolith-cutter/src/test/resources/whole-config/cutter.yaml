@@ -21,3 +21,14 @@ piece_depth: 1
 exclude_modules: []
 hidden_packages: []
 boundaries_dir: boundaries
+
+jobs:
+  name_enum: demo.infra.JobName
+
+history:
+  window_days: 365
+  changes_with_min: 2
+  max_files_per_commit: 5
+
+duplicates:
+  min_tokens: 50
