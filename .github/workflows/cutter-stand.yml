@@ -77,7 +77,6 @@ jobs:
       - name: Validate inputs
         run: |
           set -euo pipefail
-          # Путь от каталога модуля fineract-e2e-tests-runner: плагин cucumber приклеивает его к projectDir даже для абсолютного.
           for f in $FEATURES; do
             [[ "$f" =~ ^[A-Za-z0-9._-]+\.feature$ ]] || { echo "::error::bad feature name: $f"; exit 1; }
           done
