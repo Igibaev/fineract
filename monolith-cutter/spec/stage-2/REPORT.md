@@ -95,11 +95,25 @@ PR 10, только `.github/workflows/cutter-board.yml` (защищённый �
 только в шагах board; после `apply` — повторный `dry-run` с порогом «повтор: 0 записей». zizmor 1.33.1 `--offline`:
 без находок; `--persona auditor`: `secrets-outside-env` (environment для секрета — настройка владельца).
 
-#### Не проверено до первого реального запуска
+### T2.6. Сквозной запуск на GitHub (16.12.2026)
 
-- Workflow не запускался: из облачной сессии Actions API закрыт.
-- Фильтр `creator=github-actions[bot]` на настоящем API не проверен. Если GitHub вернёт пустой список, каждый `apply` создавал бы новую issue; это ловит шаг «Repeat check after apply».
-- Схема GraphQL-запросов (`ProjectV2FieldCommon`, вход `createProjectV2Field`) проверена только по документации и поддельным сервером.
+Коммит `develop` во всех трёх запусках: `913f9352cbc1fc335a73b7fc7ac622ec6a663c74`.
+
+| Запуск | Кто | Режим | Результат | Статус |
+|---|---|---|---|---|
+| [49707453990](https://github.com/Igibaev/fineract/actions/runs/49707453990) | владелец | dry-run | `slice2` PASS, рейтинг как выше; план: 7 `create_field` + `create_issue`, `add_item`, 4 `set_field` = 13, совпадает с тестами | PASS |
+| [49707759447](https://github.com/Igibaev/fineract/actions/runs/49707759447) | владелец | apply | `writes executed: 7` и `6`; issue [#12](https://github.com/Igibaev/fineract/issues/12) «Сервис-кандидат: loanaccount» создана `github-actions[bot]`; шаг повтора: «повтор: 0 записей» | PASS |
+| dry-run после apply (job 153120969958) | плановый тред, через `dispatches` | dry-run | `setup` 0, `sync` 0 записей | PASS |
+
+Подтвердилось на настоящем API: токен читает и пишет проект пользователя; GraphQL-запросы и мутации приняты схемой
+(`ProjectV2FieldCommon`, `createProjectV2Field` с `name`, `color`, `description` у вариантов); фильтр
+`creator=github-actions[bot]` находит карточку — повторный запуск её не дублирует.
+
+Поправка к прежнему «Actions API закрыт»: из облачной сессии закрыты только части Actions API (секреты, список запусков);
+логи job и `workflow_dispatch` (`POST .../dispatches`, ответ 204) работают.
+
+Срез 2 закрыт: пять звеньев (карта, нагрузка, строка рейтинга, отчёт о границе, карточка на доске) прошли одной
+кнопкой workflow, запись на доску — после `dry-run`.
 
 ### T2.0. Проверка API GitHub по документации (15.12.2026)
 
