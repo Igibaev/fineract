@@ -1,10 +1,14 @@
 name: Cutter board
 
 # Доска системы распила: карта, рейтинг и отчёт о границе займов, затем план записей на доску (dry-run)
-# или сами записи (apply). Запуск только вручную. Первый apply делает владелец после просмотра плана dry-run.
+# или сами записи (apply). Вручную — dry-run или apply; по расписанию (срез 4) — каждый раз сначала dry-run, затем apply,
+# только если в config/board.yaml schedule.enabled: true (включает владелец PR-ом после ручной проверки).
 # Процедура: monolith-cutter/docs/procedures/sync-board.md.
 
 on:
+  # Каждые 15 минут: тишина агента ловится за 30 минут порога плюс не больше 15 минут задержки.
+  schedule:
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -24,12 +28,17 @@ concurrency:
 
 jobs:
   board:
-    name: Board ${{ inputs.mode }}
+    name: Board ${{ inputs.mode || 'schedule' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     permissions:
       contents: read # checkout of the monolith and the system
-      issues: write # board sync creates and updates the service issue with GITHUB_TOKEN
+      issues: write # карточки, дочерние, blocked by, исполнители, комментарии о застревании — GITHUB_TOKEN
+      pull-requests: read # PR карточки шага: размер и коммиты
+      checks: read # проверки PR карточки шага: «Ходит по кругу», «Расползся»
+    env:
+      # Тексты карточек и сводки на русском: JVM читает аргументы в кодировке локали.
+      LC_ALL: C.UTF-8
     steps:
       - name: Checkout with full history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -44,41 +53,56 @@ jobs:
           java-version: '21'
           distribution: 'zulu'
 
+      - name: Is the schedule enabled
+        if: github.event_name == 'schedule'
+        run: |
+          set -euo pipefail
+          if ! grep -Eq '^  enabled: true' <(sed -n '/^schedule:/,/^[^ ]/p' monolith-cutter/config/board.yaml); then
+            echo "::notice::schedule.enabled is not true in config/board.yaml, nothing to do"
+            echo "SKIP=true" >> "$GITHUB_ENV"
+          fi
+
       # Без токенов: сборка и сквозной путь до доски.
       - name: Map, rating and boundary report
+        if: env.SKIP != 'true'
         run: |
           set -euo pipefail
           echo "evidence: head=$(git rev-parse HEAD) ref=$GITHUB_REF"
           ./gradlew -p monolith-cutter installDist slice2 --no-daemon
 
-      # Токен проекта есть только в этом шаге.
+      # Токен проекта есть только в этом шаге и в повторной проверке.
       - name: Board plan or apply
+        if: env.SKIP != 'true'
         env:
-          MODE: ${{ inputs.mode }}
+          MODE: ${{ inputs.mode || 'schedule' }}
           CUTTER_PROJECT_TOKEN: ${{ secrets.CUTTER_PROJECT_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if [[ "$MODE" == "apply" ]]; then
-            if [[ "$GITHUB_REF" != "refs/heads/develop" ]]; then
-              echo "::error::apply runs only on develop, got $GITHUB_REF"
-              exit 1
-            fi
-            flag=--apply
-          else
-            flag=--dry-run
+          if [[ "$MODE" != "dry-run" && "$GITHUB_REF" != "refs/heads/develop" ]]; then
+            echo "::error::apply runs only on develop, got $GITHUB_REF"
+            exit 1
           fi
           bin=monolith-cutter/build/install/monolith-cutter/bin/monolith-cutter
           journal="$RUNNER_TEMP/board/journal.jsonl"
           mkdir -p "$(dirname "$journal")"
-          "$bin" board setup "$flag" --config monolith-cutter/config/board.yaml --journal "$journal"
-          "$bin" board sync "$flag" --config monolith-cutter/config/board.yaml --rating-dir monolith-cutter/build/slice2 --journal "$journal"
+          sync=(--config monolith-cutter/config/board.yaml --rating-dir monolith-cutter/build/slice2
+                --cutter-config monolith-cutter/cutter.yaml --journal "$journal")
+          # Каждый запуск сначала план.
+          "$bin" board setup --dry-run --config monolith-cutter/config/board.yaml --journal "$journal"
+          "$bin" board sync --dry-run "${sync[@]}" --summary "$RUNNER_TEMP/board/plan.md"
+          if [[ "$MODE" == "dry-run" ]]; then
+            cp "$RUNNER_TEMP/board/plan.md" "$RUNNER_TEMP/board/summary.md"
+            exit 0
+          fi
+          "$bin" board setup --apply --config monolith-cutter/config/board.yaml --journal "$journal"
+          "$bin" board sync --apply "${sync[@]}" --summary "$RUNNER_TEMP/board/summary.md"
 
       # После apply тот же вход ещё раз в dry-run: ноль записей значит, что доска и карточка находятся,
       # а повторный запуск ничего не меняет. Иначе, например, если фильтр issue по автору не сработал,
       # каждый apply создавал бы новую issue.
       - name: Repeat check after apply
-        if: inputs.mode == 'apply'
+        if: env.SKIP != 'true' && inputs.mode != 'dry-run'
         env:
           CUTTER_PROJECT_TOKEN: ${{ secrets.CUTTER_PROJECT_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -87,7 +111,8 @@ jobs:
           bin=monolith-cutter/build/install/monolith-cutter/bin/monolith-cutter
           total=0
           for action in setup sync; do
-            out=$("$bin" board "$action" --dry-run --config monolith-cutter/config/board.yaml --rating-dir monolith-cutter/build/slice2)
+            out=$("$bin" board "$action" --dry-run --config monolith-cutter/config/board.yaml --rating-dir monolith-cutter/build/slice2 \
+              --cutter-config monolith-cutter/cutter.yaml)
             echo "$out"
             n=$(echo "$out" | sed -n 's/^writes planned (dry-run, nothing written): \([0-9]*\)$/\1/p')
             if [[ -z "$n" ]]; then
@@ -102,13 +127,20 @@ jobs:
             exit 1
           fi
 
+      - name: Summary
+        if: always() && env.SKIP != 'true'
+        run: |
+          f="$RUNNER_TEMP/board/summary.md"
+          if [[ -f "$f" ]]; then cat "$f" >> "$GITHUB_STEP_SUMMARY"; else echo "### Синхронизация доски: сводки нет, см. лог" >> "$GITHUB_STEP_SUMMARY"; fi
+
       - name: Upload journal and reports
-        if: always()
+        if: always() && env.SKIP != 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cutter-board-${{ github.run_id }}
           path: |
             ${{ runner.temp }}/board/journal.jsonl
+            ${{ runner.temp }}/board/summary.md
             monolith-cutter/build/slice2/loanaccount/rating.json
             monolith-cutter/build/slice2/loanaccount/rating.md
             monolith-cutter/build/slice2/loanaccount/boundary-report.md
