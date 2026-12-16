@@ -1,6 +1,6 @@
 # Сверка карты с эталоном
 
-Кусок: `*`. Коммит монолита: `46c86f42c9ab31868a2ec1e8e172ed2d82065d3f`.
+Кусок: `*`. Коммит монолита: `9cca1eff1f639fe305ce381feb42cc42768dcded`.
 
 Файл создан командой `stage0` или `measure`, руками не правится.
 
@@ -8,9 +8,9 @@
 
 | Статус | Фактов |
 |---|---|
-| FOUND | 23 |
+| FOUND | 39 |
 | FOUND_OTHER_ORIGIN | 0 |
-| MISSING | 28 |
+| MISSING | 12 |
 | UNSUPPORTED | 0 |
 | Всего | 51 |
 
@@ -18,14 +18,6 @@
 
 | Факт | Вид | Что | С чем | Статус | Где в карте |
 |---|---|---|---|---|---|
-| AC-014 | injected_implementation | `org.apache.fineract.accounting.accrual.service.AccrualAccountingWritePlatformServiceImpl` | `org.apache.fineract.portfolio.loanaccount.service.LoanAccrualsProcessingServiceImpl` | MISSING |  |
-| AC-015 | injected_implementation | `org.apache.fineract.accounting.journalentry.service.JournalEntryWritePlatformServiceImpl` | `org.apache.fineract.investor.service.AccountingServiceImpl` | MISSING |  |
-| AC-016 | injected_implementation | `org.apache.fineract.accounting.glaccount.api.GLAccountsApiResource` | `org.apache.fineract.commands.service.PortfolioCommandSourceWritePlatformServiceImpl` | MISSING |  |
-| AC-017 | injected_implementation | `org.apache.fineract.accounting.journalentry.service.AccountingProcessorHelperImpl` | `org.apache.fineract.portfolio.account.service.AccountTransfersReadPlatformServiceImpl` | MISSING |  |
-| AC-018 | injected_implementation | `org.apache.fineract.accounting.provisioning.service.ProvisioningEntriesWritePlatformServiceJpaRepositoryImpl` | `org.apache.fineract.organisation.provisioning.service.ProvisioningCriteriaReadPlatformServiceImpl` | MISSING |  |
-| AC-019 | injected_implementation | `org.apache.fineract.accounting.rule.api.AccountingRuleApiResource` | `org.apache.fineract.infrastructure.codes.service.CodeValueReadPlatformServiceImpl` | MISSING |  |
-| AC-020 | injected_implementation | `org.apache.fineract.accounting.journalentry.service.JournalEntryWritePlatformServiceImpl` | `org.apache.fineract.portfolio.paymentdetail.service.PaymentDetailWritePlatformServiceJpaRepositoryImpl` | MISSING |  |
-| AC-021 | injected_implementation | `org.apache.fineract.accounting.closure.api.GLClosuresApiResource` | `org.apache.fineract.organisation.office.service.OfficeReadPlatformServiceImpl` | MISSING |  |
 | AC-022 | boundary_allowed_dependency | `fineract-accounting` | `fineract-core` | MISSING | карта не хранит правил границ из тестов монолита |
 | AC-023 | boundary_allowed_dependency | `fineract-accounting` | `fineract-command` | MISSING | карта не хранит правил границ из тестов монолита |
 | AC-024 | boundary_allowed_dependency | `fineract-accounting` | `fineract-querydsl` | MISSING | карта не хранит правил границ из тестов монолита |
@@ -33,14 +25,6 @@
 | AC-026 | boundary_forbidden_dependency | `fineract-accounting` | `fineract-loan` | MISSING | карта не хранит правил границ из тестов монолита |
 | AC-037 | job_table | `org.apache.fineract.accounting.glaccount.jobs.updatetrialbalancedetails.UpdateTrialBalanceDetailsTasklet` | `m_trial_balance` | MISSING |  |
 | AC-038 | job_table | `org.apache.fineract.accounting.jobs.accountrunningbalanceupdate.AccountRunningBalanceUpdateTasklet` | `acc_gl_journal_entry` | MISSING |  |
-| AC-039 | injected_implementation | `org.apache.fineract.portfolio.shareaccounts.service.ShareAccountWritePlatformServiceJpaRepositoryImpl` | `org.apache.fineract.accounting.journalentry.service.JournalEntryWritePlatformServiceImpl` | MISSING |  |
-| AC-040 | injected_implementation | `org.apache.fineract.portfolio.loanaccount.service.LoanJournalEntryPosterImpl` | `org.apache.fineract.accounting.journalentry.service.JournalEntryWritePlatformServiceImpl` | MISSING |  |
-| AC-041 | injected_implementation | `org.apache.fineract.portfolio.savings.service.DepositAccountWriteHelper` | `org.apache.fineract.accounting.journalentry.service.JournalEntryWritePlatformServiceImpl` | MISSING |  |
-| AC-042 | injected_implementation | `org.apache.fineract.infrastructure.bulkimport.service.BulkImportWorkbookPopulatorServiceImpl` | `org.apache.fineract.accounting.glaccount.service.GLAccountReadPlatformServiceImpl` | MISSING |  |
-| AC-043 | injected_implementation | `org.apache.fineract.organisation.provisioning.service.ProvisioningCriteriaReadPlatformServiceImpl` | `org.apache.fineract.accounting.glaccount.service.GLAccountReadPlatformServiceImpl` | MISSING |  |
-| AC-044 | injected_implementation | `org.apache.fineract.portfolio.loanaccount.jobs.generateloanlossprovisioning.GenerateLoanlossProvisioningTasklet` | `org.apache.fineract.accounting.provisioning.service.ProvisioningEntriesWritePlatformServiceJpaRepositoryImpl` | MISSING |  |
-| AC-045 | injected_implementation | `org.apache.fineract.portfolio.savings.service.FixedDepositProductWritePlatformServiceJpaRepositoryImpl` | `org.apache.fineract.accounting.productaccountmapping.service.ProductToGLAccountMappingWritePlatformServiceImpl` | MISSING |  |
-| AC-046 | injected_implementation | `org.apache.fineract.portfolio.shareproducts.service.ShareProductWritePlatformServiceJpaRepositoryImpl` | `org.apache.fineract.accounting.productaccountmapping.service.ProductToGLAccountMappingWritePlatformServiceImpl` | MISSING |  |
 | AC-047 | bean_by_name | `org.apache.fineract.accounting.journalentry.service.AccountingProcessorForLoanFactory` | `org.apache.fineract.accounting.journalentry.service.CashBasedAccountingProcessorForLoan` | MISSING |  |
 | AC-048 | bean_by_name | `org.apache.fineract.accounting.journalentry.service.AccountingProcessorForSharesFactory` | `org.apache.fineract.accounting.journalentry.service.CashBasedAccountingProcessorForShares` | MISSING |  |
 | AC-049 | bean_by_name | `org.apache.fineract.accounting.journalentry.service.AccountingProcessorForSavingsFactory` | `org.apache.fineract.accounting.journalentry.service.CashBasedAccountingProcessorForSavings` | MISSING |  |
@@ -85,14 +69,14 @@
 | AC-011 | module_dependency | `fineract-accounting` | `fineract-core` | FOUND | code at fineract-accounting/dependencies.gradle:27 |
 | AC-012 | module_dependency | `fineract-accounting` | `fineract-command` | FOUND | code at fineract-accounting/dependencies.gradle:28 |
 | AC-013 | foreign_table_write | `org.apache.fineract.portfolio.savings.service.SavingsSchedularInterestPoster` | `acc_gl_journal_entry` | FOUND | suspected at fineract-savings/src/main/java/org/apache/fineract/portfolio/savings/service/SavingsSchedularInterestPoster.java:275 |
-| AC-014 | injected_implementation | `org.apache.fineract.accounting.accrual.service.AccrualAccountingWritePlatformServiceImpl` | `org.apache.fineract.portfolio.loanaccount.service.LoanAccrualsProcessingServiceImpl` | MISSING |  |
-| AC-015 | injected_implementation | `org.apache.fineract.accounting.journalentry.service.JournalEntryWritePlatformServiceImpl` | `org.apache.fineract.investor.service.AccountingServiceImpl` | MISSING |  |
-| AC-016 | injected_implementation | `org.apache.fineract.accounting.glaccount.api.GLAccountsApiResource` | `org.apache.fineract.commands.service.PortfolioCommandSourceWritePlatformServiceImpl` | MISSING |  |
-| AC-017 | injected_implementation | `org.apache.fineract.accounting.journalentry.service.AccountingProcessorHelperImpl` | `org.apache.fineract.portfolio.account.service.AccountTransfersReadPlatformServiceImpl` | MISSING |  |
-| AC-018 | injected_implementation | `org.apache.fineract.accounting.provisioning.service.ProvisioningEntriesWritePlatformServiceJpaRepositoryImpl` | `org.apache.fineract.organisation.provisioning.service.ProvisioningCriteriaReadPlatformServiceImpl` | MISSING |  |
-| AC-019 | injected_implementation | `org.apache.fineract.accounting.rule.api.AccountingRuleApiResource` | `org.apache.fineract.infrastructure.codes.service.CodeValueReadPlatformServiceImpl` | MISSING |  |
-| AC-020 | injected_implementation | `org.apache.fineract.accounting.journalentry.service.JournalEntryWritePlatformServiceImpl` | `org.apache.fineract.portfolio.paymentdetail.service.PaymentDetailWritePlatformServiceJpaRepositoryImpl` | MISSING |  |
-| AC-021 | injected_implementation | `org.apache.fineract.accounting.closure.api.GLClosuresApiResource` | `org.apache.fineract.organisation.office.service.OfficeReadPlatformServiceImpl` | MISSING |  |
+| AC-014 | injected_implementation | `org.apache.fineract.accounting.accrual.service.AccrualAccountingWritePlatformServiceImpl` | `org.apache.fineract.portfolio.loanaccount.service.LoanAccrualsProcessingServiceImpl` | FOUND | code at fineract-provider/src/main/java/org/apache/fineract/accounting/accrual/service/AccrualAccountingWritePlatformServiceImpl.java:41 |
+| AC-015 | injected_implementation | `org.apache.fineract.accounting.journalentry.service.JournalEntryWritePlatformServiceImpl` | `org.apache.fineract.investor.service.AccountingServiceImpl` | FOUND | code at fineract-provider/src/main/java/org/apache/fineract/accounting/journalentry/service/JournalEntryWritePlatformServiceImpl.java:118 |
+| AC-016 | injected_implementation | `org.apache.fineract.accounting.glaccount.api.GLAccountsApiResource` | `org.apache.fineract.commands.service.PortfolioCommandSourceWritePlatformServiceImpl` | FOUND | code at fineract-accounting/src/main/java/org/apache/fineract/accounting/glaccount/api/GLAccountsApiResource.java:88 |
+| AC-017 | injected_implementation | `org.apache.fineract.accounting.journalentry.service.AccountingProcessorHelperImpl` | `org.apache.fineract.portfolio.account.service.AccountTransfersReadPlatformServiceImpl` | FOUND | code at fineract-provider/src/main/java/org/apache/fineract/accounting/journalentry/service/AccountingProcessorHelperImpl.java:113 |
+| AC-018 | injected_implementation | `org.apache.fineract.accounting.provisioning.service.ProvisioningEntriesWritePlatformServiceJpaRepositoryImpl` | `org.apache.fineract.organisation.provisioning.service.ProvisioningCriteriaReadPlatformServiceImpl` | FOUND | code at fineract-provider/src/main/java/org/apache/fineract/accounting/provisioning/service/ProvisioningEntriesWritePlatformServiceJpaRepositoryImpl.java:79 |
+| AC-019 | injected_implementation | `org.apache.fineract.accounting.rule.api.AccountingRuleApiResource` | `org.apache.fineract.infrastructure.codes.service.CodeValueReadPlatformServiceImpl` | FOUND | code at fineract-accounting/src/main/java/org/apache/fineract/accounting/rule/api/AccountingRuleApiResource.java:93 |
+| AC-020 | injected_implementation | `org.apache.fineract.accounting.journalentry.service.JournalEntryWritePlatformServiceImpl` | `org.apache.fineract.portfolio.paymentdetail.service.PaymentDetailWritePlatformServiceJpaRepositoryImpl` | FOUND | code at fineract-provider/src/main/java/org/apache/fineract/accounting/journalentry/service/JournalEntryWritePlatformServiceImpl.java:114 |
+| AC-021 | injected_implementation | `org.apache.fineract.accounting.closure.api.GLClosuresApiResource` | `org.apache.fineract.organisation.office.service.OfficeReadPlatformServiceImpl` | FOUND | code at fineract-accounting/src/main/java/org/apache/fineract/accounting/closure/api/GLClosuresApiResource.java:85 |
 | AC-022 | boundary_allowed_dependency | `fineract-accounting` | `fineract-core` | MISSING | карта не хранит правил границ из тестов монолита |
 | AC-023 | boundary_allowed_dependency | `fineract-accounting` | `fineract-command` | MISSING | карта не хранит правил границ из тестов монолита |
 | AC-024 | boundary_allowed_dependency | `fineract-accounting` | `fineract-querydsl` | MISSING | карта не хранит правил границ из тестов монолита |
@@ -110,14 +94,14 @@
 | AC-036 | job_name_use | `org.apache.fineract.accounting.jobs.accountrunningbalanceupdate.AccountRunningBalanceUpdateConfig` | `ACCOUNTING_RUNNING_BALANCE_UPDATE` | FOUND | code at fineract-provider/src/main/java/org/apache/fineract/accounting/jobs/accountrunningbalanceupdate/AccountRunningBalanceUpdateConfig.java:45 |
 | AC-037 | job_table | `org.apache.fineract.accounting.glaccount.jobs.updatetrialbalancedetails.UpdateTrialBalanceDetailsTasklet` | `m_trial_balance` | MISSING |  |
 | AC-038 | job_table | `org.apache.fineract.accounting.jobs.accountrunningbalanceupdate.AccountRunningBalanceUpdateTasklet` | `acc_gl_journal_entry` | MISSING |  |
-| AC-039 | injected_implementation | `org.apache.fineract.portfolio.shareaccounts.service.ShareAccountWritePlatformServiceJpaRepositoryImpl` | `org.apache.fineract.accounting.journalentry.service.JournalEntryWritePlatformServiceImpl` | MISSING |  |
-| AC-040 | injected_implementation | `org.apache.fineract.portfolio.loanaccount.service.LoanJournalEntryPosterImpl` | `org.apache.fineract.accounting.journalentry.service.JournalEntryWritePlatformServiceImpl` | MISSING |  |
-| AC-041 | injected_implementation | `org.apache.fineract.portfolio.savings.service.DepositAccountWriteHelper` | `org.apache.fineract.accounting.journalentry.service.JournalEntryWritePlatformServiceImpl` | MISSING |  |
-| AC-042 | injected_implementation | `org.apache.fineract.infrastructure.bulkimport.service.BulkImportWorkbookPopulatorServiceImpl` | `org.apache.fineract.accounting.glaccount.service.GLAccountReadPlatformServiceImpl` | MISSING |  |
-| AC-043 | injected_implementation | `org.apache.fineract.organisation.provisioning.service.ProvisioningCriteriaReadPlatformServiceImpl` | `org.apache.fineract.accounting.glaccount.service.GLAccountReadPlatformServiceImpl` | MISSING |  |
-| AC-044 | injected_implementation | `org.apache.fineract.portfolio.loanaccount.jobs.generateloanlossprovisioning.GenerateLoanlossProvisioningTasklet` | `org.apache.fineract.accounting.provisioning.service.ProvisioningEntriesWritePlatformServiceJpaRepositoryImpl` | MISSING |  |
-| AC-045 | injected_implementation | `org.apache.fineract.portfolio.savings.service.FixedDepositProductWritePlatformServiceJpaRepositoryImpl` | `org.apache.fineract.accounting.productaccountmapping.service.ProductToGLAccountMappingWritePlatformServiceImpl` | MISSING |  |
-| AC-046 | injected_implementation | `org.apache.fineract.portfolio.shareproducts.service.ShareProductWritePlatformServiceJpaRepositoryImpl` | `org.apache.fineract.accounting.productaccountmapping.service.ProductToGLAccountMappingWritePlatformServiceImpl` | MISSING |  |
+| AC-039 | injected_implementation | `org.apache.fineract.portfolio.shareaccounts.service.ShareAccountWritePlatformServiceJpaRepositoryImpl` | `org.apache.fineract.accounting.journalentry.service.JournalEntryWritePlatformServiceImpl` | FOUND | code at fineract-provider/src/main/java/org/apache/fineract/portfolio/shareaccounts/service/ShareAccountWritePlatformServiceJpaRepositoryImpl.java:75 |
+| AC-040 | injected_implementation | `org.apache.fineract.portfolio.loanaccount.service.LoanJournalEntryPosterImpl` | `org.apache.fineract.accounting.journalentry.service.JournalEntryWritePlatformServiceImpl` | FOUND | code at fineract-provider/src/main/java/org/apache/fineract/portfolio/loanaccount/service/LoanJournalEntryPosterImpl.java:84 |
+| AC-041 | injected_implementation | `org.apache.fineract.portfolio.savings.service.DepositAccountWriteHelper` | `org.apache.fineract.accounting.journalentry.service.JournalEntryWritePlatformServiceImpl` | FOUND | code at fineract-provider/src/main/java/org/apache/fineract/portfolio/savings/service/DepositAccountWriteHelper.java:50 |
+| AC-042 | injected_implementation | `org.apache.fineract.infrastructure.bulkimport.service.BulkImportWorkbookPopulatorServiceImpl` | `org.apache.fineract.accounting.glaccount.service.GLAccountReadPlatformServiceImpl` | FOUND | code at fineract-provider/src/main/java/org/apache/fineract/infrastructure/bulkimport/service/BulkImportWorkbookPopulatorServiceImpl.java:144 |
+| AC-043 | injected_implementation | `org.apache.fineract.organisation.provisioning.service.ProvisioningCriteriaReadPlatformServiceImpl` | `org.apache.fineract.accounting.glaccount.service.GLAccountReadPlatformServiceImpl` | FOUND | code at fineract-provider/src/main/java/org/apache/fineract/organisation/provisioning/service/ProvisioningCriteriaReadPlatformServiceImpl.java:54 |
+| AC-044 | injected_implementation | `org.apache.fineract.portfolio.loanaccount.jobs.generateloanlossprovisioning.GenerateLoanlossProvisioningTasklet` | `org.apache.fineract.accounting.provisioning.service.ProvisioningEntriesWritePlatformServiceJpaRepositoryImpl` | FOUND | code at fineract-loan/src/main/java/org/apache/fineract/portfolio/loanaccount/jobs/generateloanlossprovisioning/GenerateLoanlossProvisioningTasklet.java:42 |
+| AC-045 | injected_implementation | `org.apache.fineract.portfolio.savings.service.FixedDepositProductWritePlatformServiceJpaRepositoryImpl` | `org.apache.fineract.accounting.productaccountmapping.service.ProductToGLAccountMappingWritePlatformServiceImpl` | FOUND | code at fineract-savings/src/main/java/org/apache/fineract/portfolio/savings/service/FixedDepositProductWritePlatformServiceJpaRepositoryImpl.java:65 |
+| AC-046 | injected_implementation | `org.apache.fineract.portfolio.shareproducts.service.ShareProductWritePlatformServiceJpaRepositoryImpl` | `org.apache.fineract.accounting.productaccountmapping.service.ProductToGLAccountMappingWritePlatformServiceImpl` | FOUND | code at fineract-provider/src/main/java/org/apache/fineract/portfolio/shareproducts/service/ShareProductWritePlatformServiceJpaRepositoryImpl.java:57 |
 | AC-047 | bean_by_name | `org.apache.fineract.accounting.journalentry.service.AccountingProcessorForLoanFactory` | `org.apache.fineract.accounting.journalentry.service.CashBasedAccountingProcessorForLoan` | MISSING |  |
 | AC-048 | bean_by_name | `org.apache.fineract.accounting.journalentry.service.AccountingProcessorForSharesFactory` | `org.apache.fineract.accounting.journalentry.service.CashBasedAccountingProcessorForShares` | MISSING |  |
 | AC-049 | bean_by_name | `org.apache.fineract.accounting.journalentry.service.AccountingProcessorForSavingsFactory` | `org.apache.fineract.accounting.journalentry.service.CashBasedAccountingProcessorForSavings` | MISSING |  |

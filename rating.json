@@ -1,6 +1,6 @@
 {
   "schema" : 2,
-  "commit" : "46c86f42c9ab31868a2ec1e8e172ed2d82065d3f",
+  "commit" : "9cca1eff1f639fe305ce381feb42cc42768dcded",
   "score_formula" : "score = w_load * load / max_load + w_change * commits / max_commits + w_separability * separability; max — по ранжируемым кандидатам; separability = 1 - (depends_on_in + depends_on_out) / (depends_on_internal + depends_on_in + depends_on_out)",
   "weights" : {
     "load" : 0.4,
@@ -241,12 +241,14 @@
       "not_in_score" : {
         "formula" : "связи через границу кандидата по видам; источник в имени (code, suspected, history); в балл не входят. client_of — кандидат клиент куска: число команд, которые он отправляет этому куску (code)",
         "value" : {
-          "table_writes_from_outside_code" : 0,
+          "table_writes_from_outside_code" : 2,
           "table_writes_from_outside_suspected" : 1,
           "commands_across_code" : 11,
           "changes_with_across_history" : 2,
           "duplicates_across_code" : 12,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 270,
+          "injects_across_suspected" : 9
         },
         "client_of" : {
           "portfolio.delinquency" : 2
@@ -443,12 +445,14 @@
       "not_in_score" : {
         "formula" : "связи через границу кандидата по видам; источник в имени (code, suspected, history); в балл не входят. client_of — кандидат клиент куска: число команд, которые он отправляет этому куску (code)",
         "value" : {
-          "table_writes_from_outside_code" : 0,
+          "table_writes_from_outside_code" : 4,
           "table_writes_from_outside_suspected" : 1,
           "commands_across_code" : 16,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 33,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 201,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -600,7 +604,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 22,
           "duplicates_across_code" : 2,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 73,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -727,7 +733,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 2,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 4
+          "dynamic_lookups_suspected" : 4,
+          "injects_across_code" : 82,
+          "injects_across_suspected" : 3
         },
         "client_of" : { }
       }
@@ -907,12 +915,14 @@
       "not_in_score" : {
         "formula" : "связи через границу кандидата по видам; источник в имени (code, suspected, history); в балл не входят. client_of — кандидат клиент куска: число команд, которые он отправляет этому куску (code)",
         "value" : {
-          "table_writes_from_outside_code" : 0,
+          "table_writes_from_outside_code" : 1,
           "table_writes_from_outside_suspected" : 0,
           "commands_across_code" : 9,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 13,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 85,
+          "injects_across_suspected" : 9
         },
         "client_of" : {
           "portfolio.address" : 2,
@@ -1009,7 +1019,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 7,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -1106,7 +1118,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 3,
+          "injects_across_suspected" : 3
         },
         "client_of" : { }
       }
@@ -1237,7 +1251,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 3,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 31,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -1364,7 +1380,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 19,
+          "injects_across_suspected" : 2
         },
         "client_of" : { }
       }
@@ -1469,7 +1487,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 4
+          "dynamic_lookups_suspected" : 4,
+          "injects_across_code" : 5,
+          "injects_across_suspected" : 3
         },
         "client_of" : { }
       }
@@ -1611,7 +1631,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 1,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 66,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -1714,7 +1736,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 8,
+          "injects_across_suspected" : 4
         },
         "client_of" : { }
       }
@@ -1819,7 +1843,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 3,
+          "injects_across_suspected" : 9
         },
         "client_of" : { }
       }
@@ -1964,7 +1990,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 7,
-          "dynamic_lookups_suspected" : 1
+          "dynamic_lookups_suspected" : 1,
+          "injects_across_code" : 50,
+          "injects_across_suspected" : 3
         },
         "client_of" : { }
       }
@@ -2138,7 +2166,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 2,
           "duplicates_across_code" : 2,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 46,
+          "injects_across_suspected" : 3
         },
         "client_of" : { }
       }
@@ -2289,7 +2319,9 @@
           "commands_across_code" : 2,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 4,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 61,
+          "injects_across_suspected" : 6
         },
         "client_of" : { }
       }
@@ -2445,7 +2477,9 @@
           "commands_across_code" : 36,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 19
+          "dynamic_lookups_suspected" : 19,
+          "injects_across_code" : 71,
+          "injects_across_suspected" : 15
         },
         "client_of" : {
           "accounting.glaccount" : 1,
@@ -2561,7 +2595,9 @@
           "commands_across_code" : 1,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 6,
+          "injects_across_suspected" : 14
         },
         "client_of" : { }
       }
@@ -2649,7 +2685,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 6,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -2805,12 +2843,14 @@
       "not_in_score" : {
         "formula" : "связи через границу кандидата по видам; источник в имени (code, suspected, history); в балл не входят. client_of — кандидат клиент куска: число команд, которые он отправляет этому куску (code)",
         "value" : {
-          "table_writes_from_outside_code" : 0,
+          "table_writes_from_outside_code" : 2,
           "table_writes_from_outside_suspected" : 1,
           "commands_across_code" : 2,
           "changes_with_across_history" : 2,
           "duplicates_across_code" : 4,
-          "dynamic_lookups_suspected" : 5
+          "dynamic_lookups_suspected" : 5,
+          "injects_across_code" : 36,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -2903,7 +2943,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 3,
+          "injects_across_suspected" : 8
         },
         "client_of" : { }
       }
@@ -3005,7 +3047,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 3,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 8,
+          "injects_across_suspected" : 6
         },
         "client_of" : { }
       }
@@ -3100,7 +3144,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 4,
+          "injects_across_suspected" : 3
         },
         "client_of" : { }
       }
@@ -3212,7 +3258,9 @@
           "commands_across_code" : 2,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 5,
+          "injects_across_suspected" : 0
         },
         "client_of" : {
           "portfolio.loanaccount" : 2
@@ -3328,7 +3376,9 @@
           "commands_across_code" : 2,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 28,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -3462,12 +3512,14 @@
       "not_in_score" : {
         "formula" : "связи через границу кандидата по видам; источник в имени (code, suspected, history); в балл не входят. client_of — кандидат клиент куска: число команд, которые он отправляет этому куску (code)",
         "value" : {
-          "table_writes_from_outside_code" : 0,
+          "table_writes_from_outside_code" : 6,
           "table_writes_from_outside_suspected" : 0,
           "commands_across_code" : 1,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 15,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 62,
+          "injects_across_suspected" : 3
         },
         "client_of" : { }
       }
@@ -3570,7 +3622,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 7,
+          "injects_across_suspected" : 3
         },
         "client_of" : { }
       }
@@ -3664,7 +3718,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 15,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -3763,7 +3819,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 2,
+          "injects_across_suspected" : 3
         },
         "client_of" : { }
       }
@@ -3914,12 +3972,14 @@
       "not_in_score" : {
         "formula" : "связи через границу кандидата по видам; источник в имени (code, suspected, history); в балл не входят. client_of — кандидат клиент куска: число команд, которые он отправляет этому куску (code)",
         "value" : {
-          "table_writes_from_outside_code" : 0,
+          "table_writes_from_outside_code" : 4,
           "table_writes_from_outside_suspected" : 1,
           "commands_across_code" : 2,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 24,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -4028,7 +4088,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 7,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -4120,12 +4182,14 @@
       "not_in_score" : {
         "formula" : "связи через границу кандидата по видам; источник в имени (code, suspected, history); в балл не входят. client_of — кандидат клиент куска: число команд, которые он отправляет этому куску (code)",
         "value" : {
-          "table_writes_from_outside_code" : 0,
+          "table_writes_from_outside_code" : 1,
           "table_writes_from_outside_suspected" : 0,
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 3,
+          "injects_across_suspected" : 3
         },
         "client_of" : { }
       }
@@ -4238,7 +4302,9 @@
           "commands_across_code" : 1,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 1
+          "dynamic_lookups_suspected" : 1,
+          "injects_across_code" : 2,
+          "injects_across_suspected" : 0
         },
         "client_of" : {
           "portfolio.account" : 1
@@ -4392,7 +4458,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 1
+          "dynamic_lookups_suspected" : 1,
+          "injects_across_code" : 125,
+          "injects_across_suspected" : 3
         },
         "client_of" : { }
       }
@@ -4686,7 +4754,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 2,
           "duplicates_across_code" : 1,
-          "dynamic_lookups_suspected" : 3
+          "dynamic_lookups_suspected" : 3,
+          "injects_across_code" : 38,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -4791,7 +4861,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 10,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -4898,7 +4970,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 8,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -5054,7 +5128,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 107,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -5182,7 +5258,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 12,
           "duplicates_across_code" : 1,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 10,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -5276,7 +5354,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 12,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -5389,7 +5469,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 9,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -5493,7 +5575,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 11,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -5593,7 +5677,9 @@
           "commands_across_code" : 2,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 7,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -5689,12 +5775,14 @@
       "not_in_score" : {
         "formula" : "связи через границу кандидата по видам; источник в имени (code, suspected, history); в балл не входят. client_of — кандидат клиент куска: число команд, которые он отправляет этому куску (code)",
         "value" : {
-          "table_writes_from_outside_code" : 0,
+          "table_writes_from_outside_code" : 2,
           "table_writes_from_outside_suspected" : 0,
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 2,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 8,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -5789,7 +5877,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 15,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -5895,12 +5985,14 @@
       "not_in_score" : {
         "formula" : "связи через границу кандидата по видам; источник в имени (code, suspected, history); в балл не входят. client_of — кандидат клиент куска: число команд, которые он отправляет этому куску (code)",
         "value" : {
-          "table_writes_from_outside_code" : 0,
+          "table_writes_from_outside_code" : 15,
           "table_writes_from_outside_suspected" : 0,
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 2,
+          "injects_across_suspected" : 3
         },
         "client_of" : { }
       }
@@ -6113,7 +6205,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 7,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 20
+          "dynamic_lookups_suspected" : 20,
+          "injects_across_code" : 132,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -6219,7 +6313,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 6,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -6314,7 +6410,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 6,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -6427,7 +6525,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 8,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -6656,7 +6756,9 @@
           "commands_across_code" : 1,
           "changes_with_across_history" : 1,
           "duplicates_across_code" : 1,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 334,
+          "injects_across_suspected" : 0
         },
         "client_of" : {
           "useradministration" : 1
@@ -6794,7 +6896,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 36,
+          "injects_across_suspected" : 3
         },
         "client_of" : { }
       }
@@ -6896,7 +7000,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 5,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -6998,7 +7104,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 0,
+          "injects_across_suspected" : 3
         },
         "client_of" : { }
       }
@@ -7103,7 +7211,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 14,
+          "injects_across_suspected" : 3
         },
         "client_of" : { }
       }
@@ -7211,7 +7321,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 3,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -7334,7 +7446,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 15,
+          "injects_across_suspected" : 3
         },
         "client_of" : { }
       }
@@ -7454,12 +7568,14 @@
       "not_in_score" : {
         "formula" : "связи через границу кандидата по видам; источник в имени (code, suspected, history); в балл не входят. client_of — кандидат клиент куска: число команд, которые он отправляет этому куску (code)",
         "value" : {
-          "table_writes_from_outside_code" : 0,
+          "table_writes_from_outside_code" : 6,
           "table_writes_from_outside_suspected" : 0,
           "commands_across_code" : 2,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 14,
+          "injects_across_suspected" : 3
         },
         "client_of" : { }
       }
@@ -7561,7 +7677,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 7,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -7665,7 +7783,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 3,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -7788,7 +7908,9 @@
           "commands_across_code" : 1,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 15,
+          "injects_across_suspected" : 3
         },
         "client_of" : { }
       }
@@ -7933,7 +8055,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 14,
-          "dynamic_lookups_suspected" : 1
+          "dynamic_lookups_suspected" : 1,
+          "injects_across_code" : 15,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -8075,7 +8199,9 @@
           "commands_across_code" : 1,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 29,
+          "injects_across_suspected" : 3
         },
         "client_of" : { }
       }
@@ -8191,7 +8317,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 7,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 15,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -8285,7 +8413,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 4,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -8376,12 +8506,14 @@
       "not_in_score" : {
         "formula" : "связи через границу кандидата по видам; источник в имени (code, suspected, history); в балл не входят. client_of — кандидат клиент куска: число команд, которые он отправляет этому куску (code)",
         "value" : {
-          "table_writes_from_outside_code" : 0,
+          "table_writes_from_outside_code" : 2,
           "table_writes_from_outside_suspected" : 0,
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 2,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -8522,7 +8654,9 @@
           "commands_across_code" : 1,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 13,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -8625,7 +8759,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 4,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -8743,7 +8879,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 16,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -8846,12 +8984,14 @@
       "not_in_score" : {
         "formula" : "связи через границу кандидата по видам; источник в имени (code, suspected, history); в балл не входят. client_of — кандидат клиент куска: число команд, которые он отправляет этому куску (code)",
         "value" : {
-          "table_writes_from_outside_code" : 0,
+          "table_writes_from_outside_code" : 7,
           "table_writes_from_outside_suspected" : 0,
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 2,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 9,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -8986,7 +9126,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 31,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -9089,7 +9231,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 5,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -9204,7 +9348,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 3,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -9307,7 +9453,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 5,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -9410,7 +9558,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 9,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -9508,7 +9658,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 5,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -9612,7 +9764,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 5,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -9727,7 +9881,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 4,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 11,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -9841,12 +9997,14 @@
       "not_in_score" : {
         "formula" : "связи через границу кандидата по видам; источник в имени (code, suspected, history); в балл не входят. client_of — кандидат клиент куска: число команд, которые он отправляет этому куску (code)",
         "value" : {
-          "table_writes_from_outside_code" : 0,
+          "table_writes_from_outside_code" : 1,
           "table_writes_from_outside_suspected" : 0,
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 1,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 10,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -9958,7 +10116,9 @@
           "commands_across_code" : 5,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 4,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -10104,7 +10264,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 13,
+          "injects_across_suspected" : 3
         },
         "client_of" : { }
       }
@@ -10260,7 +10422,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 0,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
@@ -10377,7 +10541,9 @@
           "commands_across_code" : 0,
           "changes_with_across_history" : 0,
           "duplicates_across_code" : 0,
-          "dynamic_lookups_suspected" : 0
+          "dynamic_lookups_suspected" : 0,
+          "injects_across_code" : 8,
+          "injects_across_suspected" : 0
         },
         "client_of" : { }
       }
