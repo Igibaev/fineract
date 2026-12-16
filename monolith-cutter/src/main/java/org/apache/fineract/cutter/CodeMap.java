@@ -39,7 +39,7 @@ public final class CodeMap {
 
     /** Происхождение связи: видна в коде или только подозревается (SQL из строк). */
     public enum Origin {
-        CODE, SUSPECTED;
+        CODE, SUSPECTED, HISTORY;
 
         String json() {
             return name().toLowerCase(java.util.Locale.ROOT);
@@ -73,7 +73,20 @@ public final class CodeMap {
             merged.putAll(old.attrs());
         }
         merged.putAll(attrs);
-        nodes.put(id, new Node(id, kind, inPiece || (old != null && old.inPiece()), true, merged));
+        nodes.put(id, new Node(id, kind, inPiece || (old != null && old.inPiece()), old == null || old.modelVisible(), merged));
+    }
+
+    /** Помечает узел невидимым для модели-архитектора (скрытый пакет). */
+    public void hide(String id) {
+        Node old = nodes.get(id);
+        if (old != null) {
+            nodes.put(id, new Node(old.id(), old.kind(), old.inPiece(), false, old.attrs()));
+        }
+    }
+
+    /** Снимает пункт «не построено», когда построитель это построил. */
+    public void built(String what) {
+        notBuilt.remove(what);
     }
 
     public boolean hasNode(String id) {

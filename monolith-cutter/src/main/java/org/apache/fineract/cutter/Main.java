@@ -36,6 +36,7 @@ import java.util.UUID;
  *
  * <pre>
  * map            --repo DIR --piece PACKAGE --commit SHA --out FILE
+ * map-whole      --repo DIR --config cutter.yaml --commit SHA --out FILE [--history]
  * stage0         --repo DIR --piece PACKAGE --commit SHA --golden FILE --out-dir DIR
  * rate           --map FILE --repo DIR --out-dir DIR
  * boundary-diff  --base MAP --head MAP --boundary FILE --out FILE.md
@@ -67,6 +68,8 @@ public final class Main {
                 CodeMap map = MapBuilder.build(Path.of(required(options, "repo")), required(options, "piece"), required(options, "commit"));
                 write(Path.of(required(options, "out")), map.toJson());
             }
+            case "map-whole" -> write(Path.of(required(options, "out")), MapBuilder.buildWhole(Path.of(required(options, "repo")),
+                    CutterConfig.read(Path.of(required(options, "config"))), required(options, "commit"), options.containsKey("history")).toJson());
             case "stage0" -> stage0(options);
             case "rate" -> rate(MapFile.read(Path.of(required(options, "map"))), Path.of(required(options, "repo")),
                     Path.of(required(options, "out-dir")));
@@ -199,7 +202,7 @@ public final class Main {
     }
 
     private static void usage() {
-        fail("usage: map|stage0|rate|boundary-diff|board|slice2, see the class comment of Main");
+        fail("usage: map|map-whole|stage0|rate|boundary-diff|board|slice2, see the class comment of Main");
     }
 
     private static void fail(String message) {

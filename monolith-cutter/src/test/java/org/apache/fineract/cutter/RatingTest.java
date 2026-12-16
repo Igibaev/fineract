@@ -104,13 +104,13 @@ class RatingTest {
         assertTrue(error.getMessage().contains("shallow"), error.getMessage());
     }
 
-    private static void touch(Path repo, String... files) throws IOException {
+    static void touch(Path repo, String... files) throws IOException {
         for (String file : files) {
             Files.writeString(repo.resolve(file), "\n// changed\n", StandardCharsets.UTF_8, java.nio.file.StandardOpenOption.APPEND);
         }
     }
 
-    private static void commit(Path repo, String date, String email, String message, String... paths) throws IOException {
+    static void commit(Path repo, String date, String email, String message, String... paths) throws IOException {
         List<String> add = new ArrayList<>(List.of("add"));
         add.addAll(List.of(paths));
         git(repo, null, add.toArray(String[]::new));
