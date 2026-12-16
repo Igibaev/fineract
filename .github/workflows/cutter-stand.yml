@@ -109,9 +109,10 @@ jobs:
           distribution: 'zulu'
 
       # Как в build-e2e-tests.yml: сначала Avro SDK, клиентские SDK и сборка; jibDockerBuild ниже идёт с -x buildJavaSdk
-      # и без этого шага не находит сгенерированные классы (org.apache.fineract.avro.MessageV1).
+      # и без этого шага не находит сгенерированные классы (org.apache.fineract.avro.MessageV1). Action берётся из этого
+      # репозитория ($/), working-directory указывает на checkout монолита.
       - name: Build Fineract and its generated SDKs
-        uses: ./mono/.github/actions/setup-and-build-fineract
+        uses: $/.github/actions/setup-and-build-fineract
         with:
           working-directory: mono
 
