@@ -36,6 +36,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -44,7 +46,10 @@ import java.util.stream.Stream;
  *
  * Строки таблицы сопоставляются по первому столбцу (выгрузка идёт {@code order by 1}, обычно это {@code id}); при
  * повторе ключа — по строке целиком. Столбцы из файла нормализации ({@code ignore_columns: {table: [{column, reason}]}},
- * таблица {@code "*"} — для всех) не сравниваются. Ответы сравниваются попарно по порядку как JSON.
+ * таблица {@code "*"} — для всех) не сравниваются; в имени столбца {@code *} означает любую строку ({@code *_id}).
+ * Если нормализован сам первый столбец (суррогатный {@code id}, порядок выдачи которого между прогонами не
+ * гарантирован), ключа у таблицы нет: строки сравниваются как мультимножество, ключ в отчёте — {@code *}.
+ * Ответы сравниваются попарно по порядку как JSON.
  *
  * Статусы: PASS — всё совпало; FAIL — есть расхождения; INVALID — сравнивать нечего (нет папки, нет {@code db/},
  * нормализация без причины, битый CSV).
@@ -268,7 +273,7 @@ public final class ReplayDiff {
     }
 
     /** Таблица из CSV без нормализованных столбцов. */
-    private record Table(List<String> header, List<List<String>> rows) {
+    private record Table(List<String> header, List<List<String>> rows, boolean keyed) {
 
         static Table read(Path file, Set<String> skip) throws IOException {
             List<List<String>> records = parseCsv(Files.readString(file, StandardCharsets.UTF_8), file);
@@ -276,9 +281,10 @@ public final class ReplayDiff {
                 throw new IllegalArgumentException("пустой CSV без заголовка: " + file);
             }
             List<String> fullHeader = records.get(0);
+            boolean keyed = !fullHeader.isEmpty() && !skipped(fullHeader.get(0), skip);
             List<Integer> keep = new ArrayList<>();
             for (int i = 0; i < fullHeader.size(); i++) {
-                if (i == 0 || !skip.contains(fullHeader.get(i))) {
+                if ((i == 0 && keyed) || !skipped(fullHeader.get(i), skip)) {
                     keep.add(i);
                 }
             }
@@ -289,12 +295,25 @@ public final class ReplayDiff {
                 }
                 rows.add(keep.stream().map(row::get).toList());
             }
-            return new Table(keep.stream().map(fullHeader::get).toList(), rows);
+            return new Table(keep.stream().map(fullHeader::get).toList(), rows, keyed);
+        }
+
+        static boolean skipped(String column, Set<String> skip) {
+            for (String pattern : skip) {
+                if (pattern.equals(column) || (pattern.contains("*") && column.matches(globRegex(pattern)))) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static String globRegex(String pattern) {
+            return Stream.of(pattern.split("\\*", -1)).map(Pattern::quote).collect(Collectors.joining(".*"));
         }
 
         Map<String, List<List<String>>> byKey() {
             Map<String, List<List<String>>> result = new LinkedHashMap<>();
-            rows.forEach(row -> result.computeIfAbsent(row.get(0), k -> new ArrayList<>()).add(row));
+            rows.forEach(row -> result.computeIfAbsent(keyed ? row.get(0) : "*", k -> new ArrayList<>()).add(row));
             return result;
         }
     }

@@ -143,4 +143,37 @@ class ReplayDiffTest {
         Files.writeString(file, "ignore_columns:\n  m_loan:\n    - column: created_on_utc\n");
         assertEquals("INVALID", ReplayDiff.compare(record, record, file).status());
     }
+
+    private Path surrogateNormalize() throws IOException {
+        Path file = tmp.resolve("normalize-surrogate.yaml");
+        Files.writeString(file, """
+                ignore_columns:
+                  "*":
+                    - column: id
+                      reason: суррогатный ключ, порядок выдачи между прогонами не гарантирован
+                    - column: "*_id"
+                      reason: ссылки на суррогатные ключи
+                """, StandardCharsets.UTF_8);
+        return file;
+    }
+
+    private static final String SCHEDULE = "id,loan_id,installment,principal_amount\n1,7,1,10.00\n2,7,2,20.00\n3,8,1,5.00\n";
+
+    @Test
+    void sameRowsUnderOtherSurrogateIdsPassWhenIdsAreNormalized() throws IOException {
+        Path record = dir("record", SCHEDULE, JOURNAL);
+        Path replay = dir("replay", "id,loan_id,installment,principal_amount\n1,9,1,5.00\n2,8,2,20.00\n3,8,1,10.00\n", JOURNAL);
+        assertEquals("FAIL", ReplayDiff.compare(record, replay, null).status());
+        assertEquals("PASS", ReplayDiff.compare(record, replay, surrogateNormalize()).status());
+    }
+
+    @Test
+    void changedValueStillFailsWithoutKeyAndIsReportedUnderStar() throws IOException {
+        Path record = dir("record", SCHEDULE, JOURNAL);
+        Path replay = dir("replay", SCHEDULE.replace("20.00", "21.00"), JOURNAL);
+        ReplayDiff.Result result = ReplayDiff.compare(record, replay, surrogateNormalize());
+        assertEquals("FAIL", result.status());
+        assertEquals(List.of(new ReplayDiff.Difference("missing_row", "m_loan", "*", "", "2,20.00", ""),
+                new ReplayDiff.Difference("extra_row", "m_loan", "*", "", "", "2,21.00")), result.tables().get(1).shown());
+    }
 }
