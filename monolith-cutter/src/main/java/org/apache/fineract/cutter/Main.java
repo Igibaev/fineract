@@ -48,6 +48,7 @@ import java.util.UUID;
  * board setup|sync --dry-run|--apply --config FILE [--rating-dir DIR --cutter-config cutter.yaml] [--summary FILE.md]
  *                [--journal FILE] [--api-url URL]
  * slice2         --repo DIR --piece PACKAGE --service NAME --commit SHA --boundary FILE --out-dir DIR
+ * coupling       --piece P (--before MAP --after MAP | --what-if --map MAP) --config cutter.yaml --out-dir DIR [--boundary FILE]
  * replay-diff    --record DIR --replay DIR --normalize FILE --out-dir DIR   (код выхода: 0 PASS, 1 FAIL, 2 INVALID)
  * codeowners     --config cutter.yaml --repo DIR --codeowners FILE [--write]
  * card-scope     --body FILE --files FILE
@@ -93,6 +94,7 @@ public final class Main {
             case "pr-check" -> prCheck(options);
             case "pr-publish" -> prPublish(options);
             case "slice2" -> slice2(options);
+            case "coupling" -> Coupling.run(options);
             case "replay-diff" -> replayDiff(options);
             case "codeowners" -> System.exit(Codeowners.run(options));
             case "card-scope" -> System.exit(CardScope.run(options));
