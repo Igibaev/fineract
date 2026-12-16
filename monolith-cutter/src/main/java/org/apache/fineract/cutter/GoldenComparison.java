@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Predicate;
 import org.apache.fineract.cutter.CodeMap.Edge;
@@ -57,7 +58,7 @@ public final class GoldenComparison {
     public List<Result> compare(Path goldenFile) throws IOException {
         JsonNode golden = new ObjectMapper().readTree(goldenFile.toFile());
         String goldenPiece = golden.path("piece").asText();
-        if (!goldenPiece.equals(map.piece())) {
+        if (!goldenPiece.equals(map.piece()) && !map.piece().equals(MapBuilder.WHOLE)) {
             throw new IllegalArgumentException("golden is for piece " + goldenPiece + ", map is for " + map.piece());
         }
         List<Result> results = new ArrayList<>();
@@ -95,6 +96,27 @@ public final class GoldenComparison {
                         .map(n -> new Result(id, kind, subject, object, Status.FOUND, n.attrs().getOrDefault("path", "")))
                         .orElseGet(() -> new Result(id, kind, subject, object, Status.MISSING, ""));
             }
+            case "typed_command_handler" -> edge = edge("handled_by", e -> e.from().equals("typed_command:" + subject) && sameClass(e.to(), object));
+            case "typed_command_dispatch" -> edge = edge("dispatches_command",
+                    e -> sameClass(e.from(), subject) && e.to().equals("typed_command:" + object));
+            case "job_name_use" -> edge = edge("uses_job_name", e -> sameClass(e.from(), subject) && e.to().equals("job_name:" + object));
+            case "injected_implementation" -> edge = edge("depends_on", e -> sameClass(e.from(), subject) && sameClass(e.to(), object));
+            case "bean_by_name" -> {
+                expected = Origin.SUSPECTED;
+                edge = edge("dynamic_lookup", e -> sameClass(e.from(), subject) && sameClass(e.to(), object));
+            }
+            case "job_table", "jpql_entity_use" -> edge = map.edges().stream()
+                    .filter(e -> Set.of("sql_write", "sql_read", "accesses_table").contains(e.kind()))
+                    .filter(e -> sameClass(e.from(), subject) && e.to().equals("table:" + object)).findFirst();
+            case "background_job" -> {
+                return node(n -> n.kind().equals("class") && sameClass(n.id(), subject)
+                        && List.of(n.attrs().getOrDefault("background_job", "").split(",")).contains(object))
+                        .map(n -> new Result(id, kind, subject, object, Status.FOUND, n.attrs().get("background_job")))
+                        .orElseGet(() -> new Result(id, kind, subject, object, Status.MISSING, ""));
+            }
+            case "boundary_allowed_dependency", "boundary_forbidden_dependency" -> {
+                return new Result(id, kind, subject, object, Status.MISSING, "карта не хранит правил границ из тестов монолита");
+            }
             default -> {
                 return new Result(id, kind, subject, object, Status.UNSUPPORTED, "unknown fact kind");
             }
@@ -131,7 +153,7 @@ public final class GoldenComparison {
         StringBuilder out = new StringBuilder();
         out.append("# Сверка карты с эталоном\n\n");
         out.append("Кусок: `").append(map.piece()).append("`. Коммит монолита: `").append(commit).append("`.\n\n");
-        out.append("Файл создан командой `stage0`, руками не правится.\n\n");
+        out.append("Файл создан командой `stage0` или `measure`, руками не правится.\n\n");
         out.append("## Сводка\n\n| Статус | Фактов |\n|---|---|\n");
         for (Status status : Status.values()) {
             out.append("| ").append(status).append(" | ").append(totals.getOrDefault(status, 0)).append(" |\n");
