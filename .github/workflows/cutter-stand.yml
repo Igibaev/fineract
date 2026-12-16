@@ -216,7 +216,7 @@ jobs:
           status=0
           JAVA_HOME="$JAVA_HOME_21_X64" monolith-cutter/build/install/monolith-cutter/bin/monolith-cutter replay-diff \
             --record ../record --replay ../out --normalize monolith-cutter/stand/normalize.yaml --out-dir ../diff || status=$?
-          cat ../diff/diff.md >> "$GITHUB_STEP_SUMMARY" || echo "diff.md not written" >> "$GITHUB_STEP_SUMMARY"
+          bash monolith-cutter/stand/diff-summary.sh ../diff/diff.md | tee -a "$GITHUB_STEP_SUMMARY"
           exit $status
 
       - name: Upload diff

@@ -1,0 +1,95 @@
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements. See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership. The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License. You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied. See the License for the
+# specific language governing permissions and limitations
+# under the License.
+
+# Пересравнение двух уже снятых снимков стенда без повторного прогона (около 2 минут вместо 25).
+# Нужен для калибровки stand/normalize.yaml: правим список, перезапускаем сравнение тех же артефактов.
+name: Cutter stand compare
+
+on:
+  workflow_dispatch:
+    inputs:
+      record_run_id:
+        description: run id прогона record (артефакт stand-record-<run_id>)
+        required: true
+      replay_run_id:
+        description: run id прогона replay (артефакт stand-replay-<run_id>)
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  compare:
+    name: Stand compare
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    env:
+      RECORD_RUN_ID: ${{ inputs.record_run_id }}
+      REPLAY_RUN_ID: ${{ inputs.replay_run_id }}
+    steps:
+      - name: Validate inputs
+        run: |
+          set -euo pipefail
+          [[ "$RECORD_RUN_ID" =~ ^[0-9]+$ && "$REPLAY_RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::run ids must be numeric"; exit 1; }
+
+      - name: Checkout cutter
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: tool
+          persist-credentials: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: 21
+          distribution: 'zulu'
+
+      - name: Download record
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: stand-record-${{ inputs.record_run_id }}
+          run-id: ${{ inputs.record_run_id }}
+          github-token: ${{ github.token }}
+          path: record/
+
+      - name: Download replay
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: stand-replay-${{ inputs.replay_run_id }}
+          run-id: ${{ inputs.replay_run_id }}
+          github-token: ${{ github.token }}
+          path: replay/
+
+      - name: Compare
+        working-directory: tool
+        run: |
+          set -uo pipefail
+          ./gradlew -p monolith-cutter installDist -x test --no-daemon
+          status=0
+          monolith-cutter/build/install/monolith-cutter/bin/monolith-cutter replay-diff \
+            --record ../record --replay ../replay --normalize monolith-cutter/stand/normalize.yaml --out-dir ../diff || status=$?
+          bash monolith-cutter/stand/diff-summary.sh ../diff/diff.md | tee -a "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+      - name: Upload diff
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: stand-diff-${{ github.run_id }}
+          path: diff/
+          retention-days: 30
