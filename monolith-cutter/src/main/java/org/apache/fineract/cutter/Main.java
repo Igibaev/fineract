@@ -48,6 +48,8 @@ import java.util.UUID;
  * board setup|sync --dry-run|--apply --config FILE [--rating-dir DIR --cutter-config cutter.yaml] [--summary FILE.md]
  *                [--journal FILE] [--api-url URL]
  * slice2         --repo DIR --piece PACKAGE --service NAME --commit SHA --boundary FILE --out-dir DIR
+ * codeowners     --config cutter.yaml --repo DIR --codeowners FILE [--write]
+ * card-scope     --body FILE --files FILE
  * </pre>
  *
  * {@code board} берёт токены только из окружения: {@code CUTTER_PROJECT_TOKEN} для проекта, {@code GITHUB_TOKEN} для
@@ -90,6 +92,8 @@ public final class Main {
             case "pr-check" -> prCheck(options);
             case "pr-publish" -> prPublish(options);
             case "slice2" -> slice2(options);
+            case "codeowners" -> System.exit(Codeowners.run(options));
+            case "card-scope" -> System.exit(CardScope.run(options));
             default -> usage();
         }
     }
@@ -352,7 +356,7 @@ public final class Main {
     }
 
     private static void usage() {
-        fail("usage: map|map-whole|measure|stage0|rate|boundary-diff|pr-check|pr-publish|board|slice2, see the class comment of Main");
+        fail("usage: map|map-whole|measure|stage0|rate|boundary-diff|pr-check|pr-publish|board|slice2|codeowners|card-scope, see the class comment of Main");
     }
 
     private static void fail(String message) {

@@ -49,6 +49,20 @@ public record Boundary(String status, String piece, Set<String> tables, Set<Stri
         return new Boundary(status, piece, strings(root, "tables", file), strings(root, "command_entities", file));
     }
 
+    /** Владельцы кода куска: необязательное поле {@code owners} файла границы (список), по умолчанию {@code @Igibaev}. */
+    public static List<String> owners(Path file) throws IOException {
+        JsonNode list = new ObjectMapper(new YAMLFactory()).readTree(file.toFile()).path("owners");
+        if (list.isMissingNode() || list.isNull()) {
+            return List.of("@Igibaev");
+        }
+        if (!list.isArray() || list.isEmpty()) {
+            throw new IOException("boundary file: owners must be a non-empty list: " + file);
+        }
+        List<String> result = new ArrayList<>();
+        list.forEach(item -> result.add(item.asText()));
+        return List.copyOf(result);
+    }
+
     private static Set<String> strings(JsonNode root, String field, Path file) throws IOException {
         JsonNode list = root.path(field);
         if (!list.isArray()) {
