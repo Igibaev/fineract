@@ -1,0 +1,212 @@
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements. See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership. The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License. You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied. See the License for the
+# specific language governing permissions and limitations
+# under the License.
+
+# Стенд среза 7 (monolith-cutter): поднимает монолит и Postgres как build-e2e-tests.yml, гонит выбранные
+# сценарии E2E в один поток на чистой базе и выгружает снимок таблиц куска. Режим record сохраняет снимок
+# артефактом stand-record-<run_id>; режим replay делает то же на сборке-кандидате и сравнивает с записью
+# командой replay-diff. Только ручной запуск.
+name: Cutter stand
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Ветка, тег или SHA монолита для сборки стенда
+        required: true
+        default: develop
+      features:
+        description: Имена файлов .feature из fineract-e2e-tests-runner через пробел
+        required: true
+        default: LoanBulletBalloon.feature LoanSemiMonthlyRepayment.feature LoanRegressionSafety.feature LoanOverrideFileds.feature LoanProgressiveModelRebuild.feature
+      mode:
+        description: record — эталонный прогон; replay — прогон кандидата и сравнение с записью
+        required: true
+        default: record
+        type: choice
+        options:
+          - record
+          - replay
+      record_run_id:
+        description: Для replay — run id прогона record (артефакт stand-record-<run_id>)
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  stand:
+    name: Stand (${{ inputs.mode }})
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    env:
+      REF: ${{ inputs.ref }}
+      FEATURES: ${{ inputs.features }}
+      MODE: ${{ inputs.mode }}
+      RECORD_RUN_ID: ${{ inputs.record_run_id }}
+      IMAGE_NAME: fineract
+      COMPOSE_FILE: docker-compose-postgresql-test-activemq.yml
+      DB_USER: root
+      DB_NAME: fineract_default
+      BASE_URL: https://localhost:8443
+      TEST_USERNAME: mifos
+      TEST_PASSWORD: password
+      TEST_STRONG_PASSWORD: A1b2c3d4e5f$
+      TEST_TENANT_ID: default
+      INITIALIZATION_ENABLED: true
+      EVENT_VERIFICATION_ENABLED: true
+      EVENT_FAILURE_DIAGNOSTICS_ENABLED: true
+      ACTIVEMQ_BROKER_URL: tcp://localhost:61616
+      ACTIVEMQ_TOPIC_NAME: events
+    steps:
+      - name: Validate inputs
+        run: |
+          set -euo pipefail
+          for f in $FEATURES; do
+            [[ "$f" =~ ^[A-Za-z0-9._-]+\.feature$ ]] || { echo "::error::bad feature name: $f"; exit 1; }
+          done
+          if [[ "$MODE" == "replay" && ! "$RECORD_RUN_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::replay needs numeric record_run_id"; exit 1
+          fi
+
+      - name: Checkout monolith
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          path: mono
+          persist-credentials: false
+          fetch-depth: 0
+          fetch-tags: true
+
+      # Список таблиц и сам сравниватель берутся из ветки по умолчанию, а не из проверяемой сборки.
+      - name: Checkout cutter
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: tool
+          persist-credentials: false
+
+      - name: Set up JDK 21 and 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: |
+            21
+            25
+          distribution: 'zulu'
+
+      - name: Build the image
+        working-directory: mono
+        run: ./gradlew --no-daemon --console=plain :fineract-provider:jibDockerBuild -Djib.to.image=$IMAGE_NAME -x test -x cucumber -x buildJavaSdk
+
+      - name: Start the Fineract stack
+        working-directory: mono
+        run: docker compose -f "$COMPOSE_FILE" up -d
+
+      - name: Wait for Fineract to be healthy
+        run: |
+          timeout 300 bash -c 'until docker ps --filter "health=healthy" --filter "name=fineract" --format "{{.Status}}" | grep -q "healthy"; do
+            if docker ps --filter "name=fineract" --format "{{.Status}}" | grep -q "unhealthy"; then
+              docker ps -a
+              exit 1
+            fi
+            sleep 5
+          done'
+          curl -f -k --retry 30 --retry-all-errors --connect-timeout 10 --retry-delay 10 \
+            https://localhost:8443/fineract-provider/actuator/health
+
+      # Один поток, по одному файлу, в заданном порядке: тогда id в записи и воспроизведении совпадают.
+      - name: Run scenarios single-threaded
+        id: scenarios
+        working-directory: mono
+        run: |
+          set -uo pipefail
+          FAILED=0
+          start=$(date +%s)
+          for f in $FEATURES; do
+            echo "::group::$f"
+            if ! ./gradlew --no-daemon --console=plain --max-workers=1 \
+              :fineract-e2e-tests-runner:cucumber \
+              -Pcucumber.features="fineract-e2e-tests-runner/src/test/resources/features/$f" \
+              -x buildJavaSdk -x :fineract-client:buildJavaSdk -x :fineract-client-feign:buildJavaSdk \
+              -x :fineract-avro-schemas:buildJavaSdk; then
+              echo "::error::scenario failed: $f"
+              FAILED=1
+            fi
+            echo "::endgroup::"
+          done
+          echo "scenarios took $(( $(date +%s) - start )) s" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit $FAILED
+
+      - name: Dump piece tables
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          mkdir -p out/db
+          while IFS= read -r t || [ -n "$t" ]; do
+            t="${t%%#*}"; t="$(echo "$t" | tr -d '[:space:]')"
+            [ -z "$t" ] && continue
+            [[ "$t" =~ ^[a-z_][a-z0-9_]*$ ]] || { echo "::error::bad table name: $t"; exit 1; }
+            if ! docker compose -f "mono/$COMPOSE_FILE" exec -T db \
+                psql -U "$DB_USER" -d "$DB_NAME" -v ON_ERROR_STOP=1 \
+                -c "\copy (select * from $t order by 1) to stdout with csv header" > "out/db/$t.csv"; then
+              echo "::warning::table not dumped: $t"
+              rm -f "out/db/$t.csv"
+            fi
+          done < tool/monolith-cutter/stand/tables-loanaccount.txt
+          ls -la out/db
+
+      - name: Upload snapshot
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: stand-${{ inputs.mode }}-${{ github.run_id }}
+          path: out/
+          retention-days: 30
+
+      - name: Download record
+        if: ${{ !cancelled() && inputs.mode == 'replay' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: stand-record-${{ inputs.record_run_id }}
+          run-id: ${{ inputs.record_run_id }}
+          github-token: ${{ github.token }}
+          path: record/
+
+      - name: Compare with record
+        if: ${{ !cancelled() && inputs.mode == 'replay' }}
+        working-directory: tool
+        run: |
+          set -uo pipefail
+          JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew -p monolith-cutter installDist -x test --no-daemon
+          status=0
+          JAVA_HOME="$JAVA_HOME_21_X64" monolith-cutter/build/install/monolith-cutter/bin/monolith-cutter replay-diff \
+            --record ../record --replay ../out --normalize monolith-cutter/stand/normalize.yaml --out-dir ../diff || status=$?
+          cat ../diff/diff.md >> "$GITHUB_STEP_SUMMARY" || echo "diff.md not written" >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+      - name: Upload diff
+        if: ${{ !cancelled() && inputs.mode == 'replay' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: stand-diff-${{ github.run_id }}
+          path: diff/
+          retention-days: 30
+
+      - name: Stop the stack
+        if: always()
+        working-directory: mono
+        run: docker compose -f "$COMPOSE_FILE" down -v || true
