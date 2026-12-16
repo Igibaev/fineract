@@ -1,6 +1,6 @@
 {
   "schema" : 2,
-  "commit" : "b2d0b0e7cb23ef4f8d2f36219e7bb2d818dde55a",
+  "commit" : "382d31b190609b14422bc519585442c2290c3cba",
   "score_formula" : "score = w_load * load / max_load + w_change * commits / max_commits + w_separability * separability; max — по ранжируемым кандидатам; separability = 1 - (depends_on_in + depends_on_out) / (depends_on_internal + depends_on_in + depends_on_out)",
   "weights" : {
     "load" : 0.4,
