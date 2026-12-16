@@ -43,6 +43,7 @@ import java.util.UUID;
  * boundary-diff  --base MAP --head MAP --boundary FILE --out FILE.md
  * pr-check       --base-repo DIR --head-repo DIR --config cutter.yaml --base-sha SHA --head-sha SHA --out-dir DIR
  *                [--pr-head SHA --merge-parent SHA] [--repo OWNER/NAME]
+ * pr-check       --config cutter.yaml --out-dir DIR --unavailable REASON      (кандидата нет: BLOCKED с причиной)
  * pr-publish     --out-dir DIR --repo OWNER/NAME --pr N --pr-head SHA --dry-run|--apply [--journal FILE] [--api-url URL]
  * board setup|sync --dry-run|--apply --config FILE [--rating-dir DIR] [--journal FILE] [--api-url URL]
  * slice2         --repo DIR --piece PACKAGE --service NAME --commit SHA --boundary FILE --out-dir DIR
@@ -140,7 +141,6 @@ public final class Main {
         CutterConfig config = CutterConfig.read(configFile);
         boolean blocking = config.prCheckBlocking();
         Path outDir = Path.of(required(options, "out-dir"));
-        String headSha = required(options, "head-sha");
         List<Boundary> boundaries = new java.util.ArrayList<>();
         try (var list = Files.list(configFile.toAbsolutePath().getParent().resolve(config.raw().path("boundaries_dir").asText()))) {
             for (Path file : list.filter(p -> p.toString().endsWith(".yaml")).sorted().toList()) {
@@ -150,12 +150,15 @@ public final class Main {
         PrCheck.Result result;
         String prHead = options.get("pr-head");
         String mergeParent = options.get("merge-parent");
-        if (boundaries.isEmpty()) {
+        if (options.containsKey("unavailable")) {
+            result = PrCheck.blocked(required(options, "unavailable"), blocking);
+        } else if (boundaries.isEmpty()) {
             result = PrCheck.blocked("в " + config.raw().path("boundaries_dir").asText() + " нет ни одного файла границы", blocking);
         } else if (prHead != null && mergeParent != null && !prHead.equals(mergeParent)) {
             result = PrCheck.invalid("кандидат слияния построен для головы " + mergeParent + ", а голова PR — " + prHead
                     + ": GitHub ещё не обновил refs/pull/N/merge, результат был бы от другого коммита", blocking);
         } else {
+            String headSha = required(options, "head-sha");
             MapFile base;
             MapFile head;
             try {
