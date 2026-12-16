@@ -254,7 +254,8 @@ public final class Ranking {
         Map<String, Integer> extra = new LinkedHashMap<>();
         Map<String, Integer> clientOf = new TreeMap<>();
         for (String k : List.of("table_writes_from_outside_code", "table_writes_from_outside_suspected", "commands_across_code",
-                "changes_with_across_history", "duplicates_across_code", "dynamic_lookups_suspected")) {
+                "changes_with_across_history", "duplicates_across_code", "dynamic_lookups_suspected", "injects_across_code",
+                "injects_across_suspected")) {
             extra.put(k, 0);
         }
         for (CodeMap.Edge e : map.edges()) {
@@ -287,6 +288,8 @@ public final class Ranking {
                 case "changes_with" -> count(extra, "changes_with_across_history", fromIn != toIn);
                 case "duplicates" -> count(extra, "duplicates_across_code", fromIn != toIn);
                 case "dynamic_lookup" -> count(extra, "dynamic_lookups_suspected", fromIn);
+                case "injects" -> count(extra, e.origin() == CodeMap.Origin.CODE ? "injects_across_code" : "injects_across_suspected",
+                        fromIn != toIn && a != null && b != null);
                 default -> {
                 }
             }

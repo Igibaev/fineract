@@ -44,6 +44,7 @@ import org.junit.jupiter.api.Test;
  * dispatches_command: b2→c3 и c2→b3 — команды в обе стороны, B и C объединяются (merge_min_links 2);
  *   в варианте «в одну сторону» b2→c3 дважды — B клиент C, объединения нет
  * sql_write: a2→tB один раз — меньше порога, но считается в not_in_score у B + C
+ * injects: a4→c1 (code) — в балл не входит, в not_in_score у A
  * коммиты окна: 1 {A1} x, 2 {A1, B1} y, 3 {C1} x, 4 {D1} z, 5 {A2} x
  * </pre>
  */
@@ -77,6 +78,7 @@ class RankingTest {
         edges.add(edge("b2", "c3", "dispatches_command", CodeMap.Origin.CODE));
         edges.add(twoWay ? edge("c2", "b3", "dispatches_command", CodeMap.Origin.CODE) : edge("b2", "c3", "dispatches_command", CodeMap.Origin.CODE));
         edges.add(edge("a2", "tB", "sql_write", CodeMap.Origin.SUSPECTED));
+        edges.add(edge("a4", "c1", "injects", CodeMap.Origin.CODE));
         return new MapFile("*", "abc", nodes, edges);
     }
 
@@ -113,6 +115,7 @@ class RankingTest {
         assertEquals(0.85, c.get(0).path("score").asDouble(), 1e-9);
         assertEquals(2, c.get(0).path("numbers").path("change_frequency").path("value").path("authors").asInt());
         assertEquals("{\"B\":1,\"C\":1}", c.get(0).path("numbers").path("separability").path("inputs").path("neighbors").toString());
+        assertEquals(1, c.get(0).path("numbers").path("not_in_score").path("value").path("injects_across_code").asInt());
         // B + C: нагрузка 1 + 1 + 0 = 2 из 4 → 0,2; коммиты 2, 3 = 2 из 3 → 0,3 × 0,6667 = 0,2;
         // внутри 1 (b1→b2), внутрь 2 (a3→b1, d1→c2), наружу 1 (c1→a1) → 1 - 3/4 = 0,25 → 0,075
         assertEquals("B + C", c.get(1).path("candidate").asText());

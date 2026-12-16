@@ -100,7 +100,7 @@ public final class GoldenComparison {
             case "typed_command_dispatch" -> edge = edge("dispatches_command",
                     e -> sameClass(e.from(), subject) && e.to().equals("typed_command:" + object));
             case "job_name_use" -> edge = edge("uses_job_name", e -> sameClass(e.from(), subject) && e.to().equals("job_name:" + object));
-            case "injected_implementation" -> edge = edge("depends_on", e -> sameClass(e.from(), subject) && sameClass(e.to(), object));
+            case "injected_implementation" -> edge = edge("injects", e -> sameClass(e.from(), subject) && sameClass(e.to(), object));
             case "bean_by_name" -> {
                 expected = Origin.SUSPECTED;
                 edge = edge("dynamic_lookup", e -> sameClass(e.from(), subject) && sameClass(e.to(), object));

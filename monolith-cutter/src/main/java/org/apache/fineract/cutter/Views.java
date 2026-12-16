@@ -42,7 +42,8 @@ public final class Views {
     private static final Map<String, String> EXTRA = Map.of("table_writes_from_outside_code", "чужих записей в таблицы (code)",
             "table_writes_from_outside_suspected", "чужих записей в таблицы (suspected)", "commands_across_code",
             "команд через границу (code)", "changes_with_across_history", "совместных изменений с соседями (history)",
-            "duplicates_across_code", "дублей кода с соседями (code)", "dynamic_lookups_suspected", "поисков класса по имени (suspected)");
+            "duplicates_across_code", "дублей кода с соседями (code)", "dynamic_lookups_suspected", "поисков класса по имени (suspected)", "injects_across_code",
+            "внедрений реализации через границу (code)", "injects_across_suspected", "внедрений, где реализаций несколько (suspected)");
 
     private Views() {}
 
