@@ -74,7 +74,7 @@ class WholeMapTest {
     @Test
     void seededDefectWithoutChangelogTableIsNotOfPiece(@TempDir Path dir) throws IOException {
         Path copy = FixtureTest.copy(whole(), dir.resolve("whole"));
-        Files.delete(copy.resolve("loan/src/main/resources/db/changelog/tenant/parts/0001_loan.xml"));
+        Files.delete(copy.resolve("loan/src/main/resources/db/changelog/tenant/parts/loan.xml"));
         CodeMap map = MapBuilder.build(copy, PIECE, COMMIT);
         // без createTable в модуле loan таблица m_demo_loan_tag неизвестна карте: остаётся только правило «пишет только кусок»,
         // но её пишет и acct
