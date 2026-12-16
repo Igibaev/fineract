@@ -82,6 +82,15 @@ public final class Board {
                 views.add(new View(v.path("name").asText(), v.path("layout").asText("table"), text(v, "filter"), text(v, "group_by"),
                         text(v, "columns_by"), List.copyOf(shown), List.copyOf(sort)));
             }
+            List<String> labels = new ArrayList<>();
+            for (int i = 0; i < steps.size(); i++) {
+                labels.add(BoardPlan.stepLabel(i + 1, steps.get(i).name()));
+            }
+            fields.stream().filter(f -> f.name().equals(BoardPlan.STEP) && !steps.isEmpty() && !f.options().equals(labels)).findFirst()
+                    .ifPresent(f -> {
+                        throw new IllegalArgumentException("field '" + BoardPlan.STEP + "' options must be " + labels + " (path.steps), got "
+                                + f.options());
+                    });
             return new Config(root.path("owner").asText(), root.path("project").asInt(), root.path("repo").asText(),
                     root.path("branch").asText("develop"), root.path("issue_author").asText(), List.copyOf(fields), List.copyOf(services),
                     List.copyOf(steps), root.path("path").path("lookahead").asInt(3), root.path("path").path("agents_enabled").asBoolean(false),
@@ -117,6 +126,11 @@ public final class Board {
     private static final String CREATE_FIELD = """
             mutation($input: CreateProjectV2FieldInput!) {
               createProjectV2Field(input: $input) { projectV2Field { ... on ProjectV2FieldCommon { id } } }
+            }""";
+
+    private static final String UPDATE_FIELD = """
+            mutation($input: UpdateProjectV2FieldInput!) {
+              updateProjectV2Field(input: $input) { projectV2Field { ... on ProjectV2FieldCommon { id } } }
             }""";
 
     private static final ObjectMapper JSON = new ObjectMapper();
@@ -168,7 +182,14 @@ public final class Board {
             } else {
                 List<String> missing = field.options().stream().filter(o -> !existing.options().containsKey(o)).toList();
                 if (!missing.isEmpty()) {
-                    out.println("WARN project field '" + field.name() + "' lacks options " + missing + ": setup does not change existing fields");
+                    // Варианты заменяются целиком списком из конфига: поле принадлежит системе. Значения карточек с убранными
+                    // вариантами GitHub очищает, следующий sync ставит их заново по плану.
+                    List<String> removed = existing.options().keySet().stream().filter(o -> !field.options().contains(o)).toList();
+                    ObjectNode input = JSON.createObjectNode().put("fieldId", existing.id());
+                    ArrayNode options = input.putArray("singleSelectOptions");
+                    field.options().forEach(o -> options.addObject().put("name", o).put("color", "GRAY").put("description", ""));
+                    write("update_field", "project field '" + field.name() + "' options " + field.options() + ", removed " + removed,
+                            () -> github.graphql("update field " + field.name(), UPDATE_FIELD, wrap(input)));
                 }
             }
         }

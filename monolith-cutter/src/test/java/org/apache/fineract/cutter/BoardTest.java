@@ -97,6 +97,36 @@ class BoardTest {
     }
 
     @Test
+    void stepFieldWithOldNumberOptionsIsUpdatedToStepLabelsOnce() throws IOException {
+        // доска 16.12: поле «Шаг пути» создано с вариантами "1".."10"; колонки вида «Путь сервиса» были голыми цифрами
+        ObjectNode step = fake.fields.addObject().put("id", "F_step").put("databaseId", 1004).put("name", "Шаг пути")
+                .put("dataType", "SINGLE_SELECT");
+        ArrayNode old = step.putArray("options");
+        for (int i = 1; i <= 10; i++) {
+            old.addObject().put("id", "O_" + i).put("name", String.valueOf(i));
+        }
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        board(true, PROJECT_TOKEN, out).setup();
+        String log = out.toString(StandardCharsets.UTF_8);
+        assertTrue(log.contains("APPLY update_field project field 'Шаг пути' options [1 · Выбор куска и граница"), log);
+        assertTrue(log.contains("removed [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]"), log);
+        List<String> names = new java.util.ArrayList<>();
+        step.path("options").forEach(o -> names.add(o.path("name").asText()));
+        assertEquals(config.fields().get(1).options(), names);
+        Board second = board(true);
+        second.setup();
+        assertEquals(0, second.planned());
+    }
+
+    @Test
+    void configStepOptionsMustMatchPathSteps() throws IOException {
+        Path bad = dir.resolve("board.yaml");
+        Files.writeString(bad, Files.readString(Path.of("config/board.yaml")).replace("\"2 · Тесты на границу\"", "\"2\""));
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> Board.Config.read(bad));
+        assertTrue(e.getMessage().contains("2 · Тесты на границу"), e.getMessage());
+    }
+
+    @Test
     void dryRunWritesNothing() throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         Board setup = board(false, PROJECT_TOKEN, out);
@@ -329,6 +359,11 @@ class BoardTest {
                     input.path("singleSelectOptions").forEach(o -> options.addObject().put("id", id("O")).put("name", o.path("name").asText()));
                 }
                 data.putObject("createProjectV2Field").putObject("projectV2Field").put("id", field.path("id").asText());
+            } else if (query.contains("updateProjectV2Field(")) {
+                ObjectNode field = (ObjectNode) find(input.path("fieldId").asText());
+                ArrayNode options = field.putArray("options");
+                input.path("singleSelectOptions").forEach(o -> options.addObject().put("id", id("O")).put("name", o.path("name").asText()));
+                data.putObject("updateProjectV2Field").putObject("projectV2Field").put("id", field.path("id").asText());
             } else if (query.contains("addProjectV2ItemById")) {
                 items.put(input.path("contentId").asText(), new LinkedHashMap<>());
                 data.putObject("addProjectV2ItemById").putObject("item").put("id", "ITEM:" + input.path("contentId").asText());

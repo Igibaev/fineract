@@ -71,6 +71,16 @@ public final class BoardPlan {
         String executor(Step step) {
             return agentsEnabled ? step.executor() : "Человек";
         }
+
+        /** Значение поля «Шаг пути» для шага {@code s} (с 1): номер и имя, это и есть подпись колонки на доске. */
+        public String stepLabel(int s) {
+            return BoardPlan.stepLabel(s, steps.get(s - 1).name());
+        }
+    }
+
+    /** «1 · Выбор куска и граница»: подпись колонки вида «Путь сервиса» и вариант поля «Шаг пути». */
+    public static String stepLabel(int s, String name) {
+        return s + " · " + name;
     }
 
     /** Событие карточки или её PR: время по GitHub, вид, автор, системное ли, текст или итог проверки. */
@@ -213,7 +223,7 @@ public final class BoardPlan {
             Map<String, String> fields = card == null ? Map.of() : card.fields();
             Step def = desired.steps().get(s - 1);
             want(out, stepKey(name, s), fields, SERVICE, name);
-            want(out, stepKey(name, s), fields, STEP, String.valueOf(s));
+            want(out, stepKey(name, s), fields, STEP, desired.stepLabel(s));
             if (fields.get(EXECUTOR) == null) {
                 out.add(set(stepKey(name, s), EXECUTOR, desired.executor(def)));
             }
@@ -230,7 +240,7 @@ public final class BoardPlan {
         // Карточка сервиса: поля и расход по шагам.
         Map<String, String> fields = parent == null ? Map.of() : parent.fields();
         want(out, name, fields, SERVICE, name);
-        want(out, name, fields, STEP, String.valueOf(Math.min(current, steps)));
+        want(out, name, fields, STEP, desired.stepLabel(Math.min(current, steps)));
         if (fields.get(STATUS) == null) {
             out.add(set(name, STATUS, PROPOSED));
         }
