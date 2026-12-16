@@ -20,6 +20,8 @@ package org.apache.fineract.accounting.journalentry.service;
 
 import org.apache.fineract.portfolio.loanaccount.domain.Loan;
 import org.apache.fineract.portfolio.loanaccount.domain.LoanRepository;
+import org.apache.fineract.portfolio.loanaccount.domain.LoanTransaction;
+import org.apache.fineract.portfolio.loanaccount.domain.LoanTransactionRepository;
 import org.apache.fineract.portfolio.loanaccount.service.LoanWritePlatformService;
 import org.springframework.stereotype.Service;
 
@@ -32,13 +34,20 @@ public class DemoLoanCloser {
 
     private final LoanWritePlatformService loanWritePlatformService;
     private final LoanRepository loanRepository;
+    private final LoanTransactionRepository loanTransactionRepository;
 
-    public DemoLoanCloser(LoanWritePlatformService loanWritePlatformService, LoanRepository loanRepository) {
+    public DemoLoanCloser(LoanWritePlatformService loanWritePlatformService, LoanRepository loanRepository,
+            LoanTransactionRepository loanTransactionRepository) {
         this.loanWritePlatformService = loanWritePlatformService;
         this.loanRepository = loanRepository;
+        this.loanTransactionRepository = loanTransactionRepository;
     }
 
     public void close(Loan loan) {
         loanRepository.save(loan);
+    }
+
+    public void drop(LoanTransaction transaction) {
+        loanTransactionRepository.delete(transaction);
     }
 }
